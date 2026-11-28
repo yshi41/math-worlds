@@ -697,6 +697,54 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
   check(await ev(p, () => { const R = window.__mw.RD; return !document.querySelector('#play').hidden && !!R && R.kind === 'pre' && R.phase === 'ask'; }), 'leaving the tutorial goes on to the next assessment question');
   await p.close();
 
+  /* a parent sets how long practice blocks are; the coach's tailoring profile warms up a focus concept, with Undo and Pause */
+  { const mt = create(); const q = await newPage(mt); await until(() => ev(q, () => !document.querySelector('.profile-card').disabled));
+    await ev(q, () => document.querySelectorAll('.profile-card')[1].click()); await wait(200);
+    const ids = await ev(q, () => { const pl = window.__mw.saves.riley, CO = window.COACH; pl.pre = CO.pretestStart(3); pl.pre.done = true; const out = [];
+      for (let id; (id = CO.current(pl)) && out.length < 6; ) { CO.master(pl, id, Date.now() - 3 * 864e5, 30 * 864e5); out.push(id); } return out; });
+    await ev(q, () => window.__mw.openParent('riley')); await wait(250);
+    const s0 = await ev(q, () => { const r = document.querySelector('#pvBmin'), b = document.querySelector('#pvBody').textContent; return r && { v: r.value, min: r.min, max: r.max, lab: document.querySelector('#pvBminV').textContent, tc: /Tailored for Riley/.test(b) && /Nothing adjusted yet/.test(b) }; });
+    check(s0 && s0.v === '20' && s0.min === '5' && s0.max === '60' && s0.lab === '20 minutes' && s0.tc, 'the parent view has a block-length slider (5 to 60, at 20) and a Tailored card (' + JSON.stringify(s0) + ')');
+    const g20 = await ev(q, () => window.COACH.blockGoal(window.__mw.saves.riley));
+    await ev(q, () => { const r = document.querySelector('#pvBmin'); r.value = '40'; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); }); await wait(100);
+    const s1 = await ev(q, () => ({ lab: document.querySelector('#pvBminV').textContent, note: document.querySelector('#pvBminN').textContent, ps: window.__mw.saves.riley.pset, g: window.COACH.blockGoal(window.__mw.saves.riley) }));
+    check(s1.lab === '40 minutes' && s1.ps.bmin === 40 && s1.ps.t > 0 && Math.abs(s1.g - 2 * g20) <= 1 && /About \d+ problems/.test(s1.note), 'moving it to 40 minutes saves the setting and doubles the next block (' + g20 + ' → ' + s1.g + ', ' + s1.note + ')');
+    await until(() => ev(q, () => window.__mw.net.idle())); check(mt.store.riley.state.pset && mt.store.riley.state.pset.bmin === 40, 'the setting is saved online');
+    await ev(q, () => window.__mw.openHub()); await wait(150);
+    check(await ev(q, () => /About 40 minutes/.test(document.querySelector('#nextSub').textContent)), 'the map says the next block is about 40 minutes');
+    await ev(q, () => window.__mw.startBlock()); await wait(200);
+    const b0 = await ev(q, () => ({ bmin: window.__mw.blk.bmin, goal: window.__mw.blk.goal })); check(b0.bmin === 40 && b0.goal === s1.g, 'the block is planned at 40 minutes (' + JSON.stringify(b0) + ')');
+    /* a profile from the coach: a warm-up on a mastered concept comes first (no memory check is due), tagged in the block */
+    const foc = ids[1];
+    await ev(q, f => { const pl = window.__mw.saves.riley; window.__mw.saves.riley.round = { done: true, t: Date.now() }; pl.blk = null; pl.tune = { v: 1, t: Date.now() - 1000, by: 'skill', bk: 'p1@1', why: 'Riley is strong in Adding, so it moves up faster.', strand: { add: { up: 2, why: 'Riley: 19 of 20 right first try.' } }, focus: [{ id: f, n: 2, why: 'Misses pointed here.' }], review: {} };
+      window.__mw.openHub(); }, foc); await wait(150);
+    check(await ev(q, () => /A short warm-up, then/.test(document.querySelector('#nextSub').textContent)), 'the map says the block starts with a warm-up');
+    await ev(q, () => window.__mw.startBlock()); await wait(250);
+    const w0 = await ev(q, () => { const R = window.__mw.RD; return R && { kind: R.kind, n: R.mainTotal, skill: R.cur && R.cur.p.skill, d: R.cur && R.cur.p.d, title: document.querySelector('#playTitle').textContent, badge: document.querySelector('#qBadge').textContent }; });
+    check(w0 && w0.kind === 'warm' && w0.n === 2 && w0.skill === foc && w0.d === 1 && w0.title === 'Warm-up' && /^Warm-up: /.test(w0.badge), 'the block opens with a 2-problem warm-up on the focus concept (' + JSON.stringify(w0) + ')');
+    const lv0 = await ev(q, f => JSON.stringify(window.__mw.saves.riley.cs[f]), foc);
+    await answer(q, false); await answer(q, false); for (let i = 0; i < 12; i++) { const c = await cur(q); if (!c || c.roundKind !== 'warm') break; if (c.phase === 'ask') await answer(q, true); await next(q); }
+    const w1 = await ev(q, f => { const b = window.__mw.blk, R = window.__mw.RD; return { tags: (b.q || []).filter(x => x[4] === 'w').map(x => x[5]), warmed: b.warmed, n: b.n, next: R && R.kind, lesson: !document.querySelector('#lesson').hidden, res: !document.querySelector('#results').hidden, same: JSON.stringify(window.__mw.saves.riley.cs[f]) }; }, foc);
+    check(w1.tags.length === 2 && w1.tags[0] === 0 && w1.tags[1] === 1 && w1.warmed === 1 && w1.n >= 2 && !w1.res && (w1.next === 'learn' || w1.lesson), 'warm-ups are kept in the block as warm-ups and the block runs straight on into learning (' + JSON.stringify(w1) + ')');
+    check(JSON.parse(w1.same).m === JSON.parse(lv0).m && JSON.parse(w1.same).lv === JSON.parse(lv0).lv, 'a warm-up never changes the concept’s level or mastery');
+    check(await ev(q, () => window.COACH.upOf(window.__mw.saves.riley, window.COACH.ORDER.find(id => window.MWC.S[id].s === 'add')) === 2), 'the profile’s streak is in force');
+    /* the parent's Tailored card: what changed and why; Undo (two taps) and Pause */
+    await ev(q, () => window.__mw.openParent('riley')); await wait(250);
+    const t0 = await ev(q, () => { const b = document.querySelector('#pvBody').textContent; return { strong: /Riley is strong in Adding/.test(b), up: /2 right in a row to move up a level/.test(b), warm: /Warm-up: 2 problems of/.test(b), why: /Misses pointed here/.test(b), undo: !!document.querySelector('#pvTuneUndo'), pause: !!document.querySelector('#pvTuneOff') }; });
+    check(Object.values(t0).every(Boolean), 'the Tailored card says what is adjusted and why, with Undo and Pause (' + JSON.stringify(t0) + ')');
+    await ev(q, () => document.querySelector('#pvTuneUndo').click()); const arm = await ev(q, () => document.querySelector('#pvTuneUndo').textContent); await ev(q, () => document.querySelector('#pvTuneUndo').click()); await wait(150);
+    const t1 = await ev(q, () => { const t = window.__mw.saves.riley.tune; return { arm: 0, by: t.by, focus: t.focus.length, strand: Object.keys(t.strand).length, undo: t.undo && t.undo.focus.length, up: window.COACH.upOf(window.__mw.saves.riley, window.COACH.ORDER.find(id => window.MWC.S[id].s === 'add')) }; });
+    check(/Tap again/.test(arm) && t1.by === 'parent' && t1.focus === 0 && t1.strand === 0 && t1.undo === 1 && t1.up === 3, 'Undo takes two taps and puts back the usual rules, keeping what was undone (' + JSON.stringify(t1) + ')');
+    await ev(q, () => document.querySelector('#pvTuneOff').click()); await wait(150);
+    const t2 = await ev(q, () => ({ off: window.__mw.saves.riley.pset.off, bmin: window.__mw.saves.riley.pset.bmin, txt: /Tailoring is paused/.test(document.querySelector('#pvBody').textContent), on: !!document.querySelector('#pvTuneOff') && /back on/.test(document.querySelector('#pvTuneOff').textContent) }));
+    check(t2.off === true && t2.bmin === 40 && t2.txt && t2.on, 'Pause turns tailoring off and keeps the block length (' + JSON.stringify(t2) + ')');
+    await until(() => ev(q, () => window.__mw.net.idle()));
+    check(mt.store.riley.state.pset.off === true && mt.store.riley.state.tune && mt.store.riley.state.tune.by === 'parent', 'the undo and the pause are saved online');
+    /* a profile written by the coach on the save service reaches the open page */
+    mt.store.riley = { rev: mt.store.riley.rev + 1, state: Object.assign({}, mt.store.riley.state, { tune: { v: 1, t: Date.now() + 5000, by: 'skill', bk: 'p2@2', why: 'Newer from the coach.', strand: {}, focus: [], review: { weak: 0.5 } } }) };
+    await ev(q, () => window.__mw.net.refresh()); await until(() => ev(q, () => { const t = window.__mw.saves.riley.tune; return t && t.why === 'Newer from the coach.'; }), 8000);
+    check(await ev(q, () => window.__mw.saves.riley.tune.review.weak === 0.5), 'a newer profile from the coach reaches the page');
+    await q.close(); }
   check(errs.length === 0, 'no page errors: ' + errs.slice(0, 5).join(' | '));
   await browser.close();
   console.log(`${n - failed} of ${n} checks passed${failed ? ', ' + failed + ' FAILED' : ''}`);

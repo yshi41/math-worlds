@@ -65,5 +65,15 @@ const assert = require('assert');
     ok(m2.reset.t === 1000 && !m2.cs.c_coins && !m2.cs.m_x9 && m2.cur === 60 && m2.look === 'candy' && lowersProgress(m2, reset) === false, 'another device reset: this page\'s older progress is dropped, its treats kept');
     const a = mergeState({ ...reset, asm: [{ t0: 1, t: 4 }, { t0: 9, t: 9 }] }, reset, reset);
     eq(a.asm.map(x => x.t0 + ':' + x.t), ['1:4', '9:9'], 'assessment history merges by start time, newer copy wins'); }
+  /* the tailoring profile and the parent's settings: whichever copy was changed last wins */
+  { const tA = { t: 500, strand: { frac: { up: 4 } } }, tB = { t: 900, strand: { frac: { up: 2 } } }, sA = { bmin: 30, t: 100 }, sB = { bmin: 45, t: 800 };
+    const x = mergeState({ cur: 1, tune: tA, pset: sB }, { cur: 1, tune: tB, pset: sA }, { cur: 1 });
+    ok(x.tune.t === 900 && x.pset.bmin === 45, 'newer profile and newer setting win, whichever device has them');
+    const y = mergeState({ cur: 1 }, { cur: 1, tune: tB, pset: sB }, { cur: 1 });
+    ok(y.tune.t === 900 && y.pset.bmin === 45, 'a device that never saw them does not drop them');
+    const z = mergeState({ cur: 1, tune: tB }, { cur: 1, tune: tA }, { cur: 1 }); ok(z.tune.t === 900, 'a newer profile from this page wins');
+    const rs = { reset: { t: 50 }, cs: {}, owned: [], tune: tA, pset: sA }, ro = { reset: { t: 10 }, cs: {}, owned: [], tune: tB, pset: sB };
+    const r1 = mergeState(rs, ro, {}); ok(r1.reset.t === 50 && r1.tune.t === 900 && r1.pset.bmin === 45, 'after a reset, the newest profile and setting are kept');
+    ok(lowersProgress({ cs: {}, owned: [] , tune: null }, { cs: {}, owned: [], tune: tB }) === false, 'a profile is not progress'); }
   console.log('logic: ' + n + ' checks ok');
 })().catch(e => { console.error(e); process.exit(1); });

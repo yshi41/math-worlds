@@ -53,7 +53,8 @@ function record(p, id, ok, first, hinted, now) {
   if (live(s)) return ev; /* practising a mastered concept does not change its level */
   if (ok && first && !hinted) {
     s.st++;
-    if (s.st >= 3) { if (s.lv < 2) { s.lv++; s.st = 0; s.ml = 0; ev.levelUp = s.lv; } else { if (s.lx) { s.lx = 0; s.rm = now; ev.refreshed = true; } else s.m = now; s.iv = 1; s.due = now + DAY; s.st = 0; ev.mastered = true; } }
+    /* the streak to move up is 3, or 2 to 5 where her tailoring profile says so (upOf) */
+    if (s.st >= upOf(p, id)) { if (s.lv < 2) { s.lv++; s.st = 0; s.ml = 0; ev.levelUp = s.lv; } else { if (s.lx) { s.lx = 0; s.rm = now; ev.refreshed = true; } else s.m = now; s.iv = 1; s.due = now + waitFor(p, id, 1); s.st = 0; ev.mastered = true; } }
   } else if (!ok) {
     s.st = 0; s.ml++;
     if (s.ml >= 2 && s.lv > 0) { s.lv--; s.ml = 0; s.dn = (s.dn | 0) + 1; ev.levelDown = s.lv; }
@@ -67,9 +68,73 @@ const assumed = s => live(s) && !!s.pl && !s.at;
 function due(p, now) { now = now || Date.now(); return Object.keys(p.cs).filter(id => S[id] && live(p.cs[id]) && !assumed(p.cs[id]) && p.cs[id].due <= now).sort((a, b) => p.cs[a].due - p.cs[b].due); }
 function reviewResult(p, id, ok, now) {
   now = now || Date.now(); const s = cs(p, id); if (!live(s)) return;
-  if (ok) { s.iv = Math.min(81, (s.iv || 1) * 3); s.due = now + s.iv * DAY; } else { s.iv = 1; s.due = now + DAY / 2; }
+  if (ok) { s.iv = Math.min(81, (s.iv || 1) * 3); s.due = now + waitFor(p, id, s.iv); } else { s.iv = 1; s.due = now + DAY / 2; }
 }
 function masteredCount(p) { let k = 0; for (const id in p.cs) if (S[id] && live(p.cs[id])) k++; return k; }
+
+/* ---------- tailoring ----------
+   Each kid can carry a tailoring profile (p.tune), written after her blocks by the math-worlds-tune skill
+   (tools/tune.js) from how she is doing in each strand. It only turns a few knobs, each held to safe limits here, so
+   a bad write cannot break play, and it never marks anything mastered or not, nor touches assessments or how a memory
+   check is judged:
+   - strand[sid].up: first-try answers in a row to move up a level and to master (2 to 5; 3 for everyone else).
+     Fewer where she is strong, more where mastery does not hold (memory checks keep slipping).
+   - strand[sid].start: 1 opens a new concept of that strand at the medium level (only where she is strong).
+   - strand[sid].iv: memory-check waits times this (0.5 to 2): sooner where ideas slip, later where they hold.
+   - focus: up to 4 concepts she can reach, each warmed up with 1 to 3 problems near the start of every practice
+     block, until 3 warm-ups in a row are right first try (focusLive).
+   - review.weak: the share of a review mix that comes from tricky spots and focus concepts (0.1 to 0.6; 0.35).
+   prev keeps the profile before the last change (Undo in the parent view) and undo the one a parent undid. The
+   parent's settings (p.pset: bmin, the minutes a practice block is planned at, and off, which pauses tailoring) are
+   the parent's alone. */
+const TUNE_DEF = { up: 3, iv: 1, weak: 0.35 }, FOCUS_MAX = 4, WARM_MAX = 6;
+const numIn = (v, lo, hi, def) => { v = +v; return typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+const txt = (s, n) => typeof s === 'string' ? s.slice(0, n || 300) : '';
+const isObjE = o => !!o && typeof o === 'object' && !Array.isArray(o);
+/* the profile held to its limits; anything unknown is dropped. With p, focus concepts she cannot reach are dropped too. */
+function tuneClean(t, p, inner) {
+  if (!isObjE(t)) return null;
+  const o = { v: 1, t: +t.t > 0 ? +t.t : 0, bk: txt(t.bk, 60), by: txt(t.by, 30), why: txt(t.why, 800), strand: {}, focus: [], review: {} };
+  if (isObjE(t.strand)) for (const sid in t.strand) { const x = t.strand[sid]; if (!STRANDS.some(s => s.id === sid) || !isObjE(x)) continue; const y = {};
+    if (x.up != null) { const u = Math.round(numIn(x.up, 2, 5, 3)); if (u !== TUNE_DEF.up) y.up = u; }
+    if (+x.start >= 1) y.start = 1;
+    if (x.iv != null) { const v = Math.round(numIn(x.iv, 0.5, 2, 1) * 100) / 100; if (v !== TUNE_DEF.iv) y.iv = v; }
+    if (Object.keys(y).length) { if (x.why) y.why = txt(x.why); o.strand[sid] = y; } }
+  if (Array.isArray(t.focus)) for (const f of t.focus) { if (o.focus.length >= FOCUS_MAX) break;
+    if (!isObjE(f) || !S[f.id] || o.focus.some(z => z.id === f.id) || (p && p.cs && !isOpen(p, f.id))) continue;
+    const z = { id: f.id, n: Math.round(numIn(f.n, 1, 3, 2)), t: +f.t > 0 ? +f.t : o.t }; if (f.why) z.why = txt(f.why); o.focus.push(z); }
+  if (isObjE(t.review) && t.review.weak != null) { const w = Math.round(numIn(t.review.weak, 0.1, 0.6, TUNE_DEF.weak) * 100) / 100; if (w !== TUNE_DEF.weak) o.review.weak = w; }
+  if (!inner) for (const k of ['prev', 'undo']) { const c = tuneClean(t[k], null, true); if (c) o[k] = c; }
+  return o;
+}
+/* the profile in force for a kid: none when there is none or a parent paused tailoring */
+function tuneOf(p) { if (!p || !isObjE(p.tune) || (isObjE(p.pset) && p.pset.off)) return null; return tuneClean(p.tune, p); }
+const tuneFor = (p, id) => { const t = tuneOf(p); return t && S[id] ? t.strand[S[id].s] || null : null; };
+function upOf(p, id) { const s = tuneFor(p, id); return s && s.up ? s.up : TUNE_DEF.up; }
+/* how long until a concept's next memory check: days on the usual ladder (1, 3, 9, 27, 81) times her strand's iv,
+   never under half a day */
+function waitFor(p, id, days) { const s = tuneFor(p, id), k = s && s.iv ? s.iv : 1; return Math.max(0.5, days * k) * DAY; }
+/* a concept she has never started opens at the medium level in a strand she is strong in (strand start). Returns the level. */
+function openLevel(p, id) { const c = p.cs[id]; if (started(p, id) || (c && c.m)) return c ? c.lv : 0; const s = tuneFor(p, id); if (!s || !s.start) return c ? c.lv : 0;
+  const x = cs(p, id); if (x.lv < 1) x.lv = 1; return x.lv; }
+function reviewWeak(p) { const t = tuneOf(p); return t && t.review.weak != null ? t.review.weak : TUNE_DEF.weak; }
+/* every warm-up answer on a concept since it became a focus, oldest first: [right first try] from the practice blocks */
+function warmRows(p, id, since) {
+  const B = (Array.isArray(p.bhist) ? p.bhist : []).filter(b => b && b.t0).slice(); if (p.blk && p.blk.t0 && !B.some(b => b.t0 === p.blk.t0)) B.push(p.blk);
+  return B.filter(b => (b.t || b.t0) >= (since || 0) && Array.isArray(b.q)).sort((a, b) => a.t0 - b.t0).flatMap(b => b.q.filter(q => q && q[4] === 'w' && q[0] === id).map(q => !!q[5]));
+}
+/* the focus concepts still being warmed up: done once 3 warm-ups in a row are right first try */
+function focusLive(p) {
+  const t = tuneOf(p); if (!t) return [];
+  return t.focus.filter(f => { let run = 0; for (const ok of warmRows(p, f.id, f.t)) { run = ok ? run + 1 : 0; if (run >= 3) return false; } return true; });
+}
+/* the warm-up for this block: focus concepts (not the one she is learning, which the block practises anyway), at most
+   WARM_MAX problems and a quarter of the block */
+function warmPick(p, blk) {
+  const cur = current(p), cap = Math.min(WARM_MAX, Math.max(1, Math.floor((blk && blk.goal ? blk.goal : 20) / 4))), out = []; let n = 0;
+  for (const f of focusLive(p)) { if (f.id === cur) continue; const k = Math.min(f.n, cap - n); if (k <= 0) break; out.push({ id: f.id, n: k }); n += k; }
+  return out;
+}
 
 /* ---------- memory checks ----------
    Mastered concepts are audited for retention when they come due (1, 3, 9, 27, 81 days after mastery). A check is two
@@ -115,7 +180,7 @@ function auditResult(p, id, oks, now) {
   now = now || Date.now(); const s = cs(p, id); if (!live(s) || !oks || !oks.length) return null;
   const right = oks.filter(Boolean).length, was = assumed(s); s.at = now; if (was) s.pa = 1;
   if (right === oks.length) { s.ap = (s.ap | 0) + 1; s.sh = 0;
-    if (was) { s.iv = 27; s.due = now + 27 * DAY; vouch(p, id, now); } else { s.iv = Math.min(81, Math.max(1, s.iv || 1) * 3); s.due = now + s.iv * DAY; }
+    if (was) { s.iv = 27; s.due = now + waitFor(p, id, 27); vouch(p, id, now); } else { s.iv = Math.min(81, Math.max(1, s.iv || 1) * 3); s.due = now + waitFor(p, id, s.iv); }
     return 'pass'; }
   if (right > 0 && !s.sh) { s.sh = 1; s.as = (s.as | 0) + 1; s.iv = 1; s.due = now + DAY; return 'shaky'; }
   s.lx = now; s.al = (s.al | 0) + 1; s.sh = 0; s.lv = right > 0 ? 1 : 0; s.st = 0; s.ml = 0; s.pl = 0; s.iv = 0; s.due = 0;
@@ -123,7 +188,7 @@ function auditResult(p, id, oks, now) {
 }
 
 /* ---------- practice blocks ----------
-   Practice comes in blocks planned to take about 20 minutes. A block is a number of problems (its goal), set when it
+   Practice comes in blocks planned to take about 20 minutes (or the 5 to 60 a parent sets, bminOf). A block is a number of problems (its goal), set when it
    starts from the concept she is on and her pace; the block is never cut off by a clock, it ends when its problems are
    done, at the end of a round. Her pace is the time she really took over the time an average kid takes on the same
    problems, so harder concepts (written methods, word problems), break-down steps, hints and help lessons all make the
@@ -135,9 +200,16 @@ function auditResult(p, id, oks, now) {
    3 minutes counted as 3 (a walk-away is not her pace). Her pace comes from her last 5 blocks, the newest counting
    most (calPace), so one slow or fast block moves it without throwing it. Inside a block, at the end of every round,
    blockStretch re-plans from how this block is going: when she is working faster than planned it adds problems so
-   the block still fills about 20 minutes. It never takes problems away (a block is never cut short), so a block
+   the block still fills its planned time. It never takes problems away (a block is never cut short), so a block
    that runs long shows up in her pace and the next block is planned smaller. */
-const SESSION_MS = 20 * 60000, AUDIT_CAP = 6, GOAL_MIN = 6, GOAL_MAX = 80, GAP_MS = 3 * 60000, PACE_N = 5;
+const SESSION_MS = 20 * 60000, AUDIT_CAP = 6, GOAL_MIN = 3, GAP_MS = 3 * 60000, PACE_N = 5;
+/* a parent sets how long a practice block is planned at, for each kid: 5 to 60 minutes (p.pset.bmin), 20 when not set.
+   The biggest block grows with it: 4 problems a minute, 80 at 20 minutes. Assessment blocks stay at about 20 minutes. */
+const bminOf = p => { const v = p && p.pset ? +p.pset.bmin : NaN; return isFinite(v) && v > 0 ? Math.round(Math.min(60, Math.max(5, v))) : 20; };
+const blockMs = p => bminOf(p) * 60000;
+const goalMax = ms => Math.max(20, Math.round(ms / 60000 * 4));
+/* the time a block was planned at when it started (a change to the setting applies from the next block) */
+const blkMs = (p, blk) => blk && +blk.bmin > 0 ? Math.min(60, Math.max(5, +blk.bmin)) * 60000 : blockMs(p);
 /* about how long an average kid takes on one practice problem, reading the feedback included */
 const pracSec = id => Math.round(avgSec(id) * 1.3);
 const clampPace = r => Math.min(3, Math.max(0.25, r));
@@ -163,16 +235,16 @@ function calPace(p, extra) {
   for (let i = L.length - 1; i >= 0; i--, k++) { const x = blockRate(L[i]); if (!x) continue; const w = Math.pow(0.5, k) * Math.min(1, Math.max(x.n, 1) / 10); sw += w; sr += w * clampPace(x.r); }
   return sw ? clampPace(sr / sw) : clampPace(p.ppace || 1);
 }
-function blockGoal(p) { const id = current(p) || ORDER[0], pace = calPace(p); return Math.max(GOAL_MIN, Math.min(GOAL_MAX, Math.round(SESSION_MS / (pracSec(id) * 1000 * pace)))); }
+function blockGoal(p) { const id = current(p) || ORDER[0], pace = calPace(p), ms = blockMs(p); return Math.max(GOAL_MIN, Math.min(goalMax(ms), Math.round(ms / (pracSec(id) * 1000 * pace)))); }
 /* at the end of a block: her pace is worked out again with this block in */
 function blockPace(p, blk) { if (!blockRate(blk)) return p.ppace || 1; p.ppace = Math.round(calPace(p, blk) * 100) / 100; return p.ppace; }
 /* at the end of each round of a block: when she is going faster than planned, add problems so the block still runs
-   about 20 minutes. This block's own pace counts more as it goes on; problems are never taken away. */
+   its planned time (blkMs). This block's own pace counts more as it goes on; problems are never taken away. */
 function blockStretch(p, blk) {
   if (!blk || !blk.goal || (blk.n | 0) < 4 || !(blk.el > 0) || !(blk.exp > 0)) return 0;
-  const left = SESSION_MS - blk.el; if (left < 90000) return 0;
+  const ms = blkMs(p, blk), left = ms - blk.el; if (left < 90000) return 0;
   const w = Math.min(1, blk.n / 12), pace = clampPace(w * (blk.el / blk.exp) + (1 - w) * calPace(p));
-  const want = Math.min(GOAL_MAX, blk.n + Math.round(left / (pracSec(current(p) || ORDER[0]) * 1000 * pace)));
+  const want = Math.min(goalMax(ms), blk.n +Math.round(left / (pracSec(current(p) || ORDER[0]) * 1000 * pace)));
   if (want <= blk.goal) return 0; const add = want - blk.goal; blk.goal = want; blk.grew = (blk.grew | 0) + add; return add;
 }
 /* about how many minutes a block took (for the parent view) */
@@ -182,7 +254,7 @@ const blockLeft = blk => Math.max(0, (blk.goal || 0) - (blk.n || 0));
 function blockNext(p, blk, now) {
   now = now || Date.now(); blk = blk || {};
   if (blk.goal && (blk.n || 0) >= blk.goal) return { kind: 'done' };
-  const cur = current(p), seen = blk.seen || [], fc = blk.fc || [], left = blk.goal ? blockLeft(blk) : GOAL_MAX, room = Math.min(AUDIT_CAP - seen.length, Math.floor((left - 2) / 2));
+  const cur = current(p), seen = blk.seen || [], fc = blk.fc || [], left = blk.goal ? blockLeft(blk) : goalMax(blockMs(p)), room = Math.min(AUDIT_CAP - seen.length, Math.floor((left - 2) / 2));
   if (room > 0 && left >= 6) {
     const focus = cur && struggling(p, cur) && !fc.includes(cur) ? cur : null, start = !(blk.rounds | 0), after = !!blk.justMastered;
     if (focus) { const ids = auditPick(p, now, Math.min(3, room), focus, seen).filter(id => prereqs(focus).includes(id)); if (ids.length) return { kind: 'audit', ids, focus }; }
@@ -191,6 +263,8 @@ function blockNext(p, blk, now) {
       const e = earlyPick(p, Math.min(EARLY_CAP - (blk.early | 0), start ? (nd >= max - 1 ? 1 : 2) : 1, max), seen, now);
       const ids = e.concat(auditPick(p, now, max - e.length, null, seen.concat(e))); if (ids.length) return { kind: 'audit', ids, focus: null, early: e.length }; }
   }
+  /* a short warm-up on her focus concepts (her tailoring profile), once a block, after the opening memory check */
+  if (!blk.warmed && left >= 6) { const items = warmPick(p, blk); if (items.length) return { kind: 'warm', items }; }
   if (cur) return { kind: 'learn', id: cur };
   if (masteredCount(p)) return { kind: 'review' };
   return { kind: 'done' };
@@ -578,7 +652,7 @@ function history(p, grade, range, now) {
   return { range, unit, n, start: start.getTime(), buckets, tot, asm: (Array.isArray(p.asm) ? p.asm : []).filter(x => x && x.t >= start.getTime()) };
 }
 
-const API = { init, asmQuestions, blockList, blockTotals, assumedList, earlyPick, EARLY_CAP, applyFloor, pretestFloor, rushed, strandReopen, resetToAssessment, asmNote, history, floorIdx, RUSH_MS, isExtra, strandOf, prereqs, cs, live, isMastered, isLapsed, struggling, auditPick, auditResult, blockNext, blockGoal, blockPace, blockLeft, blockStretch, blockRate, blockMin, calPace, GAP_MS, pracSec, SESSION_MS, AUDIT_CAP, isOpen, started, levelsDone, whyLocked, current, record, master, due, reviewResult,
+const API = { init, tuneClean, tuneOf, upOf, waitFor, openLevel, reviewWeak, focusLive, warmPick, warmRows, FOCUS_MAX, WARM_MAX, bminOf, blockMs, goalMax, GOAL_MIN,asmQuestions, blockList, blockTotals, assumedList, earlyPick, EARLY_CAP, applyFloor, pretestFloor, rushed, strandReopen, resetToAssessment, asmNote, history, floorIdx, RUSH_MS, isExtra, strandOf, prereqs, cs, live, isMastered, isLapsed, struggling, auditPick, auditResult, blockNext, blockGoal, blockPace, blockLeft, blockStretch, blockRate, blockMin, calPace, GAP_MS, pracSec, SESSION_MS, AUDIT_CAP, isOpen, started, levelsDone, whyLocked, current, record, master, due, reviewResult,
   masteredCount, diagnose, generic, spotFor, fixSet, deeper, pretestStart, pretestNext, pretestRecord, pretestSkip, pretestProgress, pretestApply, pretestAdvance, pretestFix, planBlocks, BLOCK_MS,
   capLen, DAY, STR, ORDER, DOMAINS, NORMS, gradeLevel, normAt, phi, percentileFor, schoolTime, dayKey, report };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.COACH = API;

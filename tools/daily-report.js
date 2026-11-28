@@ -44,7 +44,7 @@ function blockWords(b) {
     const M = Object.entries(miss).sort((a, c) => c[1] - a[1]).slice(0, 4); if (M.length) L.push(`Missed on the first try: ${M.map(([id, n]) => title(id) + (n > 1 ? ` (${n})` : '')).join('; ')}.`); }
   return L.join(' ');
 }
-function kidSection(k, p, day, now, fresh) {
+function kidSection(k, p, day, now, fresh, prevT) {
   fresh = fresh || [];
   const grade = gradeOf(k, now), R = E.report(p, grade, now), O = R.overall, BT = R.blocks;
   const start = new Date(day + 'T00:00:00').getTime(), end = start + 864e5;
@@ -69,7 +69,7 @@ function kidSection(k, p, day, now, fresh) {
     if (e.ar) lines.push(`${e.ar} memory check${e.ar === 1 ? ' was' : 's were'} answered too fast to count (under 7 seconds a problem), so nothing changed.`);
     { const EA = R.retention.early; if (EA.left) lines.push(`Earlier-grade spot checks: ${EA.checked + EA.vouched} of ${EA.checked + EA.vouched + EA.left} covered so far; one or two more in each practice block.`); }
     const blocksToday = E.blockList(p).filter(b => b.done && b.t >= start && b.t < end);
-    if (blocksToday.length) lines.push(`Blocks finished today: ${blocksToday.length} (${blocksToday.filter(b => b.kind === 'practice').length} practice, ${blocksToday.filter(b => b.kind === 'asm').length} assessment). Next practice block: about ${E.blockGoal(p)} problems.`);
+    if (blocksToday.length) lines.push(`Blocks finished today: ${blocksToday.length} (${blocksToday.filter(b => b.kind === 'practice').length} practice, ${blocksToday.filter(b => b.kind === 'asm').length} assessment). Next practice block: about ${E.blockGoal(p)} problems (${E.bminOf(p)} minutes).`);
     if (spotsToday.length) lines.push(`New tricky spots: ${spotsToday.map(s => title(s.id)).join('; ')}.`);
   }
   if (preTxt) lines.push(preTxt);
@@ -81,12 +81,16 @@ function kidSection(k, p, day, now, fresh) {
   helpToday.filter(h => h.lesson === 'no').forEach(h => flags.push(`${k.name} said she still doesn't get "${title(h.id)}" after a help lesson. Sitting with her on it would help.`));
   if (e.n >= 8 && e.ok / e.n < 0.5) flags.push(`Under half right on the first try today.`);
   if (R.placement && R.placement.done && R.placement.parts.reduce((a, x) => a + x.asked, 0) >= 8 && R.placement.parts.reduce((a, x) => a + x.right, 0) / R.placement.parts.reduce((a, x) => a + x.asked, 0) < 0.5 && !(pre && !pre.done)) flags.push(`Her last placement check was under half right, so her grade level may read low. A new assessment can be started from the Parent view.`);
+  /* tailoring: what the coach has adjusted for this kid (tools/tune.js), and whether it changed since the last report */
+  const TN = E.tuneClean(p.tune, p), tailorH = p.pset && p.pset.off ? 'Tailoring' : TN && TN.t ? `Tailoring${TN.t > (prevT || 0) ? ', updated ' + dayTm(TN.t) : ''}` : '';
+  const tailorB = p.pset && p.pset.off ? 'paused from the Parent view; the usual practice rules apply.' : TN && TN.t ? TN.why || 'the usual practice rules.' : '', tailor = tailorH ? tailorH + ': ' + tailorB : '';
   const cur = R.current, known = R.placed || R.mastered > 0;
   const html = `
 <tr><td style="padding:18px 20px;border-top:1px solid #d5dbe0">
 <h2 style="margin:0 0 4px;font:700 20px Verdana,sans-serif;color:#162b31">${esc(k.name)} <span style="font-weight:400;font-size:14px;color:#44585e">${ord(grade)} grade</span></h2>
 ${justDone.length ? `<p style="margin:8px 0;padding:8px 10px;background:#e6f2ea;border-radius:8px;font:15px/1.5 Verdana,sans-serif;color:#162b31"><b>Just finished:</b><br>${justDone.map(esc).join('<br>')}</p>` : ''}
 <p style="margin:8px 0;font:15px/1.5 Verdana,sans-serif;color:#162b31"><b>Today:</b> ${lines.map(esc).join('<br>')}</p>
+${tailor ? `<p style="margin:8px 0;font:14px/1.5 Verdana,sans-serif;color:#162b31"><b>${esc(tailorH)}:</b> ${esc(tailorB)}</p>` : ''}
 ${flags.length ? `<p style="margin:8px 0;padding:8px 10px;background:#fbe5e2;border-radius:8px;font:14px/1.45 Verdana,sans-serif;color:#5a1d17">${flags.map(esc).join('<br>')}</p>` : ''}
 ${known ? `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:10px 0;font:14px Verdana,sans-serif;color:#162b31;border-collapse:collapse">
 <tr><td style="padding:6px 8px;background:#eef4f5;border-radius:6px 0 0 6px"><b style="font-size:18px">${fmtGE(O.ge)}${O.ceil ? '+' : ''}</b><br><span style="color:#44585e;font-size:12px">grade level (${esc(gradeWords(O.ge))}, ${esc(diffWords(O.diff))})</span></td>
@@ -100,7 +104,7 @@ ${R.domains.map(d => `<tr><td style="padding:5px 6px;border-bottom:1px solid #e3
 </table>` : `<p style="margin:8px 0;font:14px/1.5 Verdana,sans-serif;color:#44585e">Grade levels and the percentile show once the placement check is done.</p>`}
 ${R.spots.length ? `<p style="margin:10px 0 0;font:13px/1.5 Verdana,sans-serif;color:#162b31"><b>Tricky spots:</b> ${R.spots.slice(0, 5).map(s => esc(title(s.id))).join('; ')}</p>` : ''}
 </td></tr>`;
-  const text = `${k.name} (${ord(grade)} grade)\n${justDone.length ? 'Just finished:\n' + justDone.map(x => '  ' + x).join('\n') + '\nToday:\n' : ''}${lines.join('\n')}\n${basis}\n${flags.map(f => '! ' + f).join('\n')}${flags.length ? '\n' : ''}${known ? '' : 'Grade levels show once the placement check is done.\n'}Grade level ${fmtGE(O.ge)}${O.ceil ? '+' : ''} (${gradeWords(O.ge)}, ${diffWords(O.diff)})${R.placed ? ', about the ' + pctWord(R.pct.pct) + ' percentile (estimate)' : ''}. ${R.mastered} concepts mastered.\nLast 7 days: ${R.week7.n} problems, ${acc(R.week7.ok, R.week7.n)} right first try, ${mins(R.week7.ms)}.\n` + R.domains.map(d => `  ${d.name}: ${fmtGE(d.ge)} (${diffWords(d.diff)})`).join('\n') + '\n';
+  const text = `${k.name} (${ord(grade)} grade)\n${justDone.length ? 'Just finished:\n' + justDone.map(x => '  ' + x).join('\n') + '\nToday:\n' : ''}${lines.join('\n')}\n${basis}\n${tailor ? tailor + '\n' : ''}${flags.map(f => '! ' + f).join('\n')}${flags.length ? '\n' : ''}${known ? '' : 'Grade levels show once the placement check is done.\n'}Grade level ${fmtGE(O.ge)}${O.ceil ? '+' : ''} (${gradeWords(O.ge)}, ${diffWords(O.diff)})${R.placed ? ', about the ' + pctWord(R.pct.pct) + ' percentile (estimate)' : ''}. ${R.mastered} concepts mastered.\nLast 7 days: ${R.week7.n} problems, ${acc(R.week7.ok, R.week7.n)} right first try, ${mins(R.week7.ms)}.\n` + R.domains.map(d => `  ${d.name}: ${fmtGE(d.ge)} (${diffWords(d.diff)})`).join('\n') + '\n';
   return { html, text: known ? text : text.replace(/Grade level \d[\s\S]*$/, ''), short: fresh.length ? `${k.name} finished ${fresh.length === 1 ? (fresh[0].kind === 'asm' ? 'an assessment block' : 'a practice block') : fresh.length + ' blocks'}` : `${k.name} ${played ? (e.n | 0) + preToday + ' problems today' : 'no practice today'}`, played };
 }
 
@@ -115,18 +119,18 @@ ${R.spots.length ? `<p style="margin:10px 0 0;font:13px/1.5 Verdana,sans-serif;c
      block is reported again if she later goes on with it */
   const IDLE = 45 * 60000;
   const doneBlocks = k => E.blockList(saveOf(k)).filter(b => b.t && (b.done || now - b.t >= IDLE) && (b.n || (b.q && b.q.length))).map(b => b.done ? b : Object.assign({}, b, { stopped: 1, key: b.key + '@' + (b.n | 0) }));
-  let fresh = {}, state = null;
+  let fresh = {}, state = null, prevT = 0;
   if (AFTER) {
     if (!STATE) throw new Error('--after-block needs --state <file>');
     try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { state = null; }
-    const first = !state; state = state || { seen: {} };
+    const first = !state; state = state || { seen: {} }; prevT = state.t || 0;
     KIDS.forEach(k => { const seen = new Set(state.seen[k.id] || []); fresh[k.id] = first ? [] : doneBlocks(k).filter(b => !seen.has(b.key)).sort((a, b) => a.t - b.t); });
     const any = KIDS.some(k => fresh[k.id].length);
     const record = () => { KIDS.forEach(k => { state.seen[k.id] = doneBlocks(k).map(b => b.key); }); state.t = now; fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify(state)); };
     if (!any && !FORCE) { if (first) record(); console.log(first ? 'NO NEW BLOCK (first run: the blocks done so far are recorded)' : 'NO NEW BLOCK'); return; }
     record();
   }
-  const parts = KIDS.map(k => kidSection(k, saveOf(k), day, now, fresh[k.id]));
+  const parts = KIDS.map(k => kidSection(k, saveOf(k), day, now, fresh[k.id], prevT || now - 864e5));
   const dateTxt = new Date(day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const anyFresh = KIDS.some(k => (fresh[k.id] || []).length), when = AFTER ? dayTm(now) : new Date(day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const subject = `Math Worlds ${AFTER ? 'report' : 'daily report'}, ${when}: ${parts.map(x => x.short).join(', ')}`;

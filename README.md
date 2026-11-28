@@ -151,15 +151,22 @@ Common Core concept never waits on an extra, and the placement check only tests 
 Each concept has three levels: easy, medium and hard. Three first-try answers in a row with no hint move up a level.
 Three in a row at the hard level masters the concept, and the game moves on to the next concept on the path. Two misses
 at a level move back down one. A round is 10 problems on one concept. The path never moves past a concept until it is
-mastered.
+mastered. Tailoring (below) can make the streak 2 in a strand a kid is strong in, or 4 to 5 in one where mastery does
+not hold.
 
 ## Practice blocks
 
-Practice comes in blocks planned at about 20 minutes. A block is a number of problems (6 to 40), set when it starts
-(`COACH.blockGoal`): 20 minutes divided by how long one problem on her current concept takes an average kid (about
-45 s in her head, 100 s on paper, 115 s for a word problem), times her pace. No clock ever ends a block: each round is
-sized to the problems left (4 to 10), and the block ends with the round that finishes them, with a summary that says
-how big the next block will be. Another block can be started from the map. The block lives in the online save.
+Practice comes in blocks planned at about 20 minutes, or the length a parent sets for each kid in the parent view's
+**Practice blocks** card: a slider from 5 to 60 minutes in steps of 5 (`p.pset.bmin`, `COACH.bminOf`; Yan, 11/28/2026).
+It applies from the next block (each block keeps the minutes it started with, `blk.bmin`), the map says "About N
+minutes", and the parent email gives the next block's size and minutes. Assessment blocks stay at about 20 minutes. A
+block is a number of problems (3 up to 4 a minute, so 80 at 20 minutes), set when it starts (`COACH.blockGoal`): the
+minutes divided by how long one problem on her current concept takes an average kid (about 45 s in her head, 100 s on
+paper, 115 s for a word problem), times her pace. No clock ever ends a block: each round is sized to the problems
+left (up to 10, at least 4 unless fewer are left), and the block ends with the round that finishes them, with a
+summary that says how big the next block will be. Another block can be started from the map. The block lives in the
+online save. A block keeps up to 300 problems, and the block history keeps the problems of the newest blocks, 1500 in
+all, so long blocks never push a save past the save service's 200 KB (every block is also in the block archive).
 
 A block runs straight through (11/23/2026). The end of a round or of a concept is not a stop: when a concept is
 mastered its last problem says so ("Concept mastered", confetti, the button reads **Keep going**) and the next thing
@@ -175,7 +182,7 @@ is the real time from its start to her last answer, lesson screens, feedback and
 over 3 minutes counted as 3 (a walk-away is not her pace). Her pace is that time over an average kid's time for the
 same problems, taken from her last 5 blocks with the newest counting most (`COACH.calPace`; blocks from before 11/24
 are read from their saved problems). At the end of every round, `COACH.blockStretch` re-plans the block from how it is
-going: when she is working faster than planned it adds problems so the block still fills about 20 minutes (`grew`,
+going: when she is working faster than planned it adds problems so the block still fills its planned minutes (`grew`,
 `goal0` keeps the plan). It never takes problems away, so a block that ran long, because the concept was hard or she
 needed break-downs, hints or a help lesson, makes the next block smaller, and a harder concept (written methods, word
 problems) gets fewer problems. The parent view lists her last blocks in minutes. Finished blocks are kept in `bhist`.
@@ -188,7 +195,59 @@ What the block does next depends on how the kid is doing:
   earlier-grade concepts that are only assumed (see Earlier-grade spot checks below), at most 2 a block.
 - When she is struggling with the concept she is learning (under 60% right after 8 tries, or she dropped a level), the
   concepts it is built on are checked, even before they are due (each at most every 3 days).
+- After the opening memory check, a short warm-up on her focus concepts when her tailoring profile has any (below).
 - Levels, tricky spots, break-downs and help lessons adapt within each round, as below.
+
+## Tailoring: each kid's own practice rules
+
+After every block a Claude skill, `math-worlds-tune` (`.claude/skills/math-worlds-tune/SKILL.md`, with
+`tools/tune.js`), looks at how each kid is doing and writes a small profile into their save (`p.tune`; Yan,
+11/28/2026: "analyse the children's progress and update the question engine ... adaptive for each individual
+player"). The engine reads it only through `COACH.tuneOf`, which holds every value to its limits (`COACH.tuneClean`),
+so a bad write cannot break play. The profile never marks anything mastered or not mastered, and never changes
+assessments or how a memory check is judged. Its knobs:
+
+| Knob | Effect | Range (usual) |
+|---|---|---|
+| `strand[sid].up` | first-try answers in a row to move up a level and to master (`record`) | 2–5 (3) |
+| `strand[sid].start` | a new concept in the strand opens at the medium level (`openLevel`) | 0/1 (0) |
+| `strand[sid].iv` | memory-check waits × this (`waitFor`), never under half a day | 0.5–2 (1) |
+| `focus` | up to 4 concepts she can reach. Each gets 1–3 medium warm-up problems in every practice block, after the opening memory check, at most 6 problems and a quarter of the block (`warmPick`). This runs until 3 warm-ups in a row are right first try (`focusLive`) | none |
+| `review.weak` | share of a review mix from tricky spots and focus concepts | 0.1–0.6 (0.35) |
+
+A warm-up round (`startWarm`) works like practice: hints, a second try, the worked answer and break-down steps. Its
+problems count toward the block and are kept as `w` (warm-up in the parent's block review). It never changes a
+concept's level, and fixes a tricky spot like tricky-spot practice does.
+
+The rules behind the proposal (`propose` in `tools/tune.js`) need at least 12 problems in a strand and 6 new ones since
+the last change, and they move a knob one step at a time:
+
+- **Strong:** 90% or more right first try, no drops back a level, and memory checks holding. The streak becomes 2. New
+  concepts open at medium once 2 in the strand were mastered in practice. Memory checks wait 1.5 times as long.
+- **Hard while learning:** under 65% right first try, 3 or more drops with under 80% right, or a help lesson that ended
+  in "not yet". She gets support, not a higher bar: memory checks come sooner (0.6), and the foundations get warm-ups.
+  A longer streak at 65% would only keep her stuck and dropping levels.
+- **Mastery not holding:** 30% or more of the strand's memory checks slipped. The streak becomes 4, then 5, and checks
+  come sooner.
+- **Focus:** concepts that her first-try misses point to (each missed problem is rebuilt from its seed and run through
+  `COACH.diagnose`), from at least 3 misses on other concepts, plus a mastered foundation of a concept she is stuck on.
+  Never the concept she is learning.
+- **Review mixes:** half from tricky spots when 3 or more are open.
+
+Claude reads the analysis (the strand numbers, the rebuilt mistakes with what she typed, warm-up results, help lessons)
+before writing. It checks each change against the evidence, may add a focus for a slip the rules miss, and writes
+the plain-word reasons a parent sees. `tools/tune.js analyse` skips a kid with no block finished since the profile's
+`bk` (the last block analysed). `apply` keeps the replaced profile as `prev` and posts it as a normal save; the save
+service keeps whichever `tune` (and `pset`) was changed last (`logic.mjs`).
+
+The parent view's **Tailored for** card lists what is adjusted and why, and has two buttons:
+
+- **Undo last change** (two taps) puts back the profile from before. It keeps the undone one as `undo`, and the rules
+  hold that back for 2 blocks.
+- **Pause tailoring** (`pset.off`) gives the kid the usual rules until it is turned back on.
+
+The parent email has a Tailoring line for each kid, marked "updated" when it changed since the last report. A Claude
+scheduled task, "Math Worlds tailoring after each block", runs `/math-worlds-tune` every hour from 6 AM to 10 PM Central.
 
 ## Going over mistakes
 
@@ -389,6 +448,9 @@ Sentences are regular weight; headings, numbers and buttons are bold. The layout
   - `node engine.test.js`: the path, mastery, placement and the coach.
   - `node standards.test.js`: Common Core coverage.
   - `node logic.test.js`: the merge rules.
+  - `node tune.test.js`: the tailoring rules in `tools/tune.js` (strong, hard, slipping, one step at a time, undo,
+    mistakes rebuilt from their seeds). `node tune-shot.js ../index.html <saves.json> <folder> [kid]` takes phone and
+    laptop screenshots of the Practice blocks and Tailored cards.
   - `node phone-shots.js <folder> .`: phone-size screenshots of each screen, for a look by eye.
   - `node test.js ../index.html`: headless Chrome, against an in-memory stand-in for the save service. It calls the
     game's own functions to answer, so it passes even when the keys or the answer box on screen are broken.

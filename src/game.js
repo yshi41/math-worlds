@@ -79,7 +79,7 @@ function applyWorld(k,lv){CUR_WORLD=k;document.documentElement.setAttribute('dat
 /* ---------- saves (online only) ---------- */
 let screen='menu',ready=false,saveMode='loading';
 const saves={};let player=null;
-function blank(){return {cur:0,cs:{},mist:{},owned:[],char:{},look:null,games:0,pre:null,now:null,round:null,set:null,log:{},apace:null,help:[],blk:null,ppace:null,bhist:[],asm:[],reset:null,sg:0,tut:null}}
+function blank(){return {cur:0,cs:{},mist:{},owned:[],char:{},look:null,games:0,pre:null,now:null,round:null,set:null,log:{},apace:null,help:[],blk:null,ppace:null,bhist:[],asm:[],reset:null,sg:0,tut:null,tune:null,pset:null}}
 /* a save from the first version (lessons and stars) keeps its treats and characters; the concept path and the
    placement check start fresh because the concepts are new */
 function normalize(d){const o=JSON.parse(JSON.stringify(d||{}));const b=Object.assign(blank(),o);
@@ -90,6 +90,8 @@ function normalize(d){const o=JSON.parse(JSON.stringify(d||{}));const b=Object.a
   b.look=WORLDS[o.look]?o.look:null;b.pre=o.pre&&typeof o.pre==='object'&&o.pre.v===2&&o.pre.st?CO.pretestFix(o.pre):null;b.apace=typeof o.apace==='number'&&isFinite(o.apace)?o.apace:null;b.help=Array.isArray(o.help)?o.help.filter(h=>h&&typeof h==='object'&&S[h.id]&&h.t).slice(-60):[];b.now=S[o.now]?o.now:null;
   b.round=o.round&&typeof o.round==='object'?o.round:null;b.hl=o.hl&&typeof o.hl==='object'&&!Array.isArray(o.hl)?o.hl:null;b.blk=o.blk&&typeof o.blk==='object'&&!Array.isArray(o.blk)?o.blk:null;b.ppace=typeof o.ppace==='number'&&isFinite(o.ppace)?o.ppace:null;b.bhist=Array.isArray(o.bhist)?o.bhist.filter(x=>x&&typeof x==='object'&&x.t0).slice(-30):[];b.set=o.set&&typeof o.set==='object'?{snd:o.set.snd!==false,voice:!!o.set.voice}:null;
   b.asm=Array.isArray(o.asm)?o.asm.filter(x=>x&&typeof x==='object'&&x.t0).slice(-50):[];b.reset=o.reset&&typeof o.reset==='object'&&typeof o.reset.t==='number'?o.reset:null;b.sg=o.sg|0;
+  /* the tailoring profile (written by the coach skill) and the parent's settings; both carry the time they were changed */
+  b.tune=CO.tuneClean(o.tune);b.pset=o.pset&&typeof o.pset==='object'&&!Array.isArray(o.pset)?{bmin:CO.bminOf(o),off:!!o.pset.off,t:+o.pset.t||0}:null;
   b.tut=o.tut&&typeof o.tut==='object'&&Array.isArray(o.tut.items)?{t:+o.tut.t||0,from:o.tut.from||'practice',i:o.tut.i|0,done:!!o.tut.done,items:o.tut.items.filter(x=>x&&S[x.id]&&typeof x.seed==='number').slice(0,10)}:null;
   const lg={};if(o.log&&typeof o.log==='object')for(const d in o.log){const e=o.log[d];if(!/^\d{4}-\d\d-\d\d$/.test(d)||!e||typeof e!=='object')continue;const x={};for(const f in e)if(typeof e[f]==='number'&&isFinite(e[f]))x[f]=Math.max(0,e[f]);lg[d]=x}b.log=lg;
   delete b.stars;delete b.best;delete b.sk;return b}
@@ -165,7 +167,7 @@ const itemRef=it=>it&&it.p&&it.p.ref?{r:it.p.ref,kind:it.kind,concept:it.concept
 function saveRound(){const o={v:1,t:Date.now()};ROUND_KEYS.forEach(k=>{if(RD[k]!==undefined)o[k]=RD[k]});
   o.queue=RD.queue.map(itemRef).filter(Boolean);o.endQ=RD.endQ.map(itemRef).filter(Boolean);o.cur=RD.phase==='ask'?itemRef(RD.cur):null;P().round=o}
 function endRound(){if(player)P().round={done:true,t:Date.now()}}
-function liveRound(p){const r=p&&p.round;return r&&!r.done&&r.v===1&&Date.now()-r.t<14*864e5&&(r.kind==='review'||(r.kind==='audit'&&Array.isArray(r.ids))||S[r.skill]||S[r.concept])?r:null}
+function liveRound(p){const r=p&&p.round;return r&&!r.done&&r.v===1&&Date.now()-r.t<14*864e5&&(r.kind==='review'||((r.kind==='audit'||r.kind==='warm')&&Array.isArray(r.ids))||S[r.skill]||S[r.concept])?r:null}
 function itemFrom(x){const q=fromRef(x.r);if(!q)return null;if(x.concept)q.concept=x.concept;return {p:q,kind:x.kind,concept:x.concept||undefined,aid:x.aid||undefined}}
 function resumeRound(){const r=liveRound(P());if(!r)return;Snd.init();Snd.click();newRound({});ROUND_KEYS.forEach(k=>{if(r[k]!==undefined)RD[k]=r[k]});
   RD.missed=RD.missed||{};RD.inserted=RD.inserted||{};RD.results=RD.results||[];
@@ -224,23 +226,26 @@ const BLK_CAP=4*60000;
 function blkLive(p){const b=p&&p.blk;return b&&!b.done&&b.day===CO.dayKey(Date.now())?b:null}
 function ensureBlock(){const p=P();let b=blkLive(p);if(b)return b;const day=CO.dayKey(Date.now()),n=p.blk&&p.blk.day===day?(p.blk.num|0):0;
   if(p.blk&&!p.blk.done&&(p.blk.n|0)>0)blkArchive(p,p.blk,true);
-  const nb={num:n+1,day,t0:Date.now(),t:Date.now(),goal:CO.blockGoal(p),goal0:0,el:0,ms:0,exp:0,n:0,ok:0,rounds:0,seen:[],fc:[],mastered:[],refreshed:[],held:0,lapsed:[],justMastered:false,done:false};nb.goal0=nb.goal;return p.blk=nb}
+  const nb={num:n+1,day,t0:Date.now(),t:Date.now(),goal:CO.blockGoal(p),bmin:CO.bminOf(p),goal0:0,el:0,ms:0,exp:0,n:0,ok:0,rounds:0,seen:[],fc:[],mastered:[],refreshed:[],held:0,lapsed:[],justMastered:false,done:false};nb.goal0=nb.goal;return p.blk=nb}
 /* every problem of a practice block is kept for the parent view: [concept, level, seed, break-down step, kind (m practice,
    r review, a memory check, f tricky spot, t test-out, s break-down step), right first try, right in the end, ms, what she
    typed first when it was wrong, skipped]; the seed rebuilds the exact problem */
-function blkQ(first,right){const b=blkLive(P()),it=RD&&RD.cur;if(!b||!it||!it.p)return;const p=it.p,r=p.ref||{},Q=b.q||(b.q=[]);if(Q.length>=160)return;
-  const tag=it.kind==='step'?'s':it.kind==='aud'?'a':(RD.kind==='fix'||it.kind==='fix'||it.kind==='prac')?'f':RD.kind==='test'?'t':(it.kind==='rev'||RD.kind==='review')?'r':'m';
+function blkQ(first,right){const b=blkLive(P()),it=RD&&RD.cur;if(!b||!it||!it.p)return;const p=it.p,r=p.ref||{},Q=b.q||(b.q=[]);if(Q.length>=300)return;
+  const tag=it.kind==='step'?'s':it.kind==='aud'?'a':it.kind==='warm'?'w':(RD.kind==='fix'||it.kind==='fix'||it.kind==='prac')?'f':RD.kind==='test'?'t':(it.kind==='rev'||RD.kind==='review')?'r':'m';
   Q.push([r.id||p.skill||null,r.d!=null?r.d:null,r.seed!=null?r.seed:null,r.step!=null?r.step:null,tag,first&&right?1:0,right?1:0,Math.round(clamp(Date.now()-(RD.t0||Date.now()),0,300000)),it.typed!=null?String(it.typed).slice(0,24):null,it.skip?1:0])}
-/* a finished block (or one left unfinished on an earlier day) goes into the history the parent view lists; the last 15
+/* a finished block (or one left unfinished on an earlier day) goes into the history the parent view lists; the newest
    keep their problems */
-function blkArchive(p,bk,partial){if(!bk||!bk.t0||!(bk.n|0))return;const e={t0:bk.t0,t:bk.t||Date.now(),n:bk.n|0,ok:bk.ok|0,ms:Math.round(bk.ms||0),el:Math.round(bk.el||0),exp:Math.round(bk.exp||0),goal:bk.goal,goal0:bk.goal0||null,next:bk.next||null,pace:p.ppace,rounds:bk.rounds|0,
+function blkArchive(p,bk,partial){if(!bk||!bk.t0||!(bk.n|0))return;const e={t0:bk.t0,t:bk.t||Date.now(),n:bk.n|0,ok:bk.ok|0,ms:Math.round(bk.ms||0),el:Math.round(bk.el||0),exp:Math.round(bk.exp||0),goal:bk.goal,goal0:bk.goal0||null,bmin:bk.bmin||null,next:bk.next||null,pace:p.ppace,rounds:bk.rounds|0,
   mastered:(bk.mastered||[]).slice(),refreshed:(bk.refreshed||[]).slice(),seen:(bk.seen||[]).length,held:bk.held|0,lapsed:(bk.lapsed||[]).slice(),q:(bk.q||[]).slice()};if(partial)e.partial=1;
-  const L=(p.bhist||[]).filter(x=>x&&x.t0!==bk.t0).concat([e]).sort((a,b)=>a.t0-b.t0).slice(-30);L.forEach((x,i)=>{if(i<L.length-15)delete x.q});p.bhist=L}
+  const L=(p.bhist||[]).filter(x=>x&&x.t0!==bk.t0).concat([e]).sort((a,b)=>a.t0-b.t0).slice(-30);
+  /* the newest blocks keep their problems, 1500 in all (long blocks are big; every block is also in the block archive) */
+  let rows=0;for(let i=L.length-1;i>=0;i--){const x=L[i];if(!Array.isArray(x.q))continue;if(L.length-i>15||rows+x.q.length>1500)delete x.q;else rows+=x.q.length}p.bhist=L}
 function blkAdd(ms,n,ok,capMs,exp){const b=blkLive(P());if(!b)return;const now=Date.now();b.el=(b.el||0)+clamp(now-(b.t||now),0,capMs||CO.GAP_MS);b.ms+=clamp(ms,0,capMs||BLK_CAP);b.exp=(b.exp||0)+(exp||0);b.n+=n|0;b.ok+=ok|0;b.t=Date.now()}
 const probs=n=>n+' problem'+(n===1?'':'s');
 const doneToday=p=>!!(p.blk&&p.blk.done&&p.blk.day===CO.dayKey(Date.now()));
 function startBlock(){Snd.init();if(tutPending(P())){startTut();return}const p=P(),b=ensureBlock(),nx=CO.blockNext(p,b);b.justMastered=false;
   if(nx.kind==='audit'){if(nx.focus)b.fc.push(nx.focus);b.early=(b.early|0)+(nx.early|0);startAudit(nx.ids,nx.focus);return}
+  if(nx.kind==='warm'){b.warmed=1;startWarm(nx.items);return}
   if(nx.kind==='learn'){Snd.click();playConcept(nx.id);return}
   if(nx.kind==='review'){startReview();return}
   b.done=true;b.t=Date.now();blkArchive(p,b);persist();openHub();toast('Today’s block is done. Great work!')}
@@ -300,9 +305,9 @@ function renderHub(){const p=P(),k=lookOf(player),mc=CO.masteredCount(p),lv=scen
   else if(liveRound(p)){const r=liveRound(p),t=r.kind==='review'?'Review mix':r.kind==='fix'?'Tricky spot: '+conceptName(r.concept):r.kind==='test'?'Test out: '+conceptName(r.skill):conceptName(r.skill);
     $('#nextTitle').textContent='Continue where you left off';$('#nextSub').textContent=`${t} · ${r.kind==='fix'?(r.results||[]).length:r.mainDone} of ${r.mainTotal} done`;$('#nextBtn').onclick=resumeRound}
   else{const b=blkLive(p),fin=!b&&doneToday(p),nx=CO.blockNext(p,b||{}),c=cur&&S[cur];
-    const what=(nx.kind==='audit'?'A memory check, then ':'')+(c?`<span class="nx-c">${esc(c.title)}</span> · grade ${c.g} · ${CO.isLapsed(p,cur)?'needs a refresh':pips(CO.levelsDone(p,cur))} · ${MW.paperAt(cur,(p.cs[cur]||{}).lv|0)?'✎ pencil and paper':'in your head'}`:'a review mix');
+    const what=(nx.kind==='audit'?'A memory check, then ':nx.kind==='warm'?'A short warm-up, then ':'')+(c?`<span class="nx-c">${esc(c.title)}</span> · grade ${c.g} · ${CO.isLapsed(p,cur)?'needs a refresh':pips(CO.levelsDone(p,cur))} · ${MW.paperAt(cur,(p.cs[cur]||{}).lv|0)?'✎ pencil and paper':'in your head'}`:'a review mix');
     $('#nextTitle').textContent=fin?'Today’s block is done ✓':b?'Keep going':'Today’s practice';
-    $('#nextSub').innerHTML=fin?'Great work! Start another block any time.':b?`${probs(CO.blockLeft(b))} left in this block · ${what}`:`About 20 minutes (${probs(CO.blockGoal(p))}) · ${what}`;$('#nextBtn').onclick=startBlock}
+    $('#nextSub').innerHTML=fin?'Great work! Start another block any time.':b?`${probs(CO.blockLeft(b))} left in this block · ${what}`:`About ${CO.bminOf(p)} minutes (${probs(CO.blockGoal(p))}) · ${what}`;$('#nextBtn').onclick=startBlock}
   const dueN=CO.due(p).length;$('#reviewBtn').disabled=!(mc>0||mistList(p).length);
   $('#reviewSub').textContent='10 problems from concepts you have mastered, with extra practice on tricky spots';
   $('#sumLine').textContent=`${mc} of ${CO.ORDER.length} concepts mastered, from 2nd to 12th grade`;
@@ -400,12 +405,16 @@ function mk(id,d,concept){const seed=Math.floor(Math.random()*2147483647),q=MW.g
 function fromRef(r){let q=MW.gen(r.id,r.d,MW.makeR(r.seed));q.ref={id:r.id,d:r.d,seed:r.seed};if(r.step!=null){const st=q.steps[r.step];if(!st)return null;st.ref=Object.assign({},q.ref,{step:r.step});q=st}return q}
 function fixItems(id,two){return (two?[0,1]:[0,0,1,1,2,2]).map(d=>mk(id,d,id))}
 function uniqueGen(id,d){let p;for(let i=0;i<14;i++){p=mk(id,d);if(!RD.keys.has(p.key))break}RD.keys.add(p.key);return p}
-function startLearn(id){Snd.init();Snd.click();const p=P();if(!CO.isMastered(p,id))p.now=id;newRound(Object.assign({kind:'learn',skill:id},carried()));beginPlay()}
+function startLearn(id){Snd.init();Snd.click();const p=P();if(!CO.isMastered(p,id))p.now=id;CO.openLevel(p,id);newRound(Object.assign({kind:'learn',skill:id},carried()));beginPlay()}
 function startTest(id){Snd.init();Snd.click();newRound({kind:'test',skill:id,mainTotal:5});beginPlay()}
 function startReview(){Snd.init();Snd.click();newRound(Object.assign({kind:'review'},carried()));beginPlay()}
 /* a memory check: two problems on each concept (medium, then hard), mixed together, with no feedback until the end */
 function startAudit(ids,focus){Snd.init();Snd.click();newRound(Object.assign({kind:'audit',ids:ids.slice(),focus:focus||null,aud:{}},carried(true)));const b=ensureBlock();ids.forEach(id=>{if(!b.seen.includes(id))b.seen.push(id)});
   RD.queue=[1,2].flatMap(d=>ids.map(id=>({p:mk(id,d),kind:'aud',aid:id})));RD.mainTotal=RD.queue.length;beginPlay()}
+/* a warm-up: a few medium problems on the concepts her tailoring profile puts in focus (CO.warmPick), near the start of a
+   block. Feedback, hints and break-downs as in practice; it counts toward the block but never changes a concept's level. */
+function startWarm(items){Snd.init();Snd.click();newRound(Object.assign({kind:'warm',ids:items.map(x=>x.id)},carried()));
+  RD.queue=items.flatMap(x=>Array.from({length:x.n},()=>({p:uniqueGen(x.id,1),kind:'warm'})));RD.mainTotal=RD.queue.length;beginPlay()}
 function startFix(cid){Snd.init();Snd.click();newRound({kind:'fix',concept:cid});
   RD.queue=fixItems(cid).map(q=>({p:q,kind:'prac',concept:cid}));RD.fixTotal=RD.queue.length;RD.mainTotal=RD.fixTotal;beginPlay()}
 /* a kid set to start at a grade (KIDS start) gets a first check that counts everything below it as known */
@@ -444,17 +453,19 @@ function showTut(it){const p=it.p,x=it.x,T=P().tut,n=T.items.length;T.i=it.ti;RD
 const quiet=()=>!!RD&&(RD.kind==='pre'||RD.kind==='audit');
 /* a round of practice (a concept, a review mix, a memory check that counted) inside a block that still has problems
    left runs straight on into whatever comes next, with no results screen in between */
-const runsOn=(R,b)=>!!R&&!!b&&!b.done&&!(b.goal&&b.n>=b.goal)&&(R.kind==='learn'||R.kind==='review'||(R.kind==='audit'&&!R.fast));
+const runsOn=(R,b)=>!!R&&!!b&&!b.done&&!(b.goal&&b.n>=b.goal)&&(R.kind==='learn'||R.kind==='review'||R.kind==='warm'||(R.kind==='audit'&&!R.fast));
 function beginPlay(){const p=P(),k=lookOf(player);if(RD.kind!=='pre'&&RD.kind!=='tut'){const b=ensureBlock();
     /* a practice round fits the problems left in the block (4 to 10), so the block ends at the end of a round */
     if((RD.kind==='learn'||RD.kind==='review')&&!RD.sized){RD.mainTotal=clamp(CO.blockLeft(b),4,10);RD.sized=1}}applyWorld(k,sceneLevel(p));show('play');$('#playHero').innerHTML=charSVG(charOf(p,k),'neutral');
-  $('#playTitle').textContent=RD.kind==='learn'?conceptName(RD.skill):RD.kind==='test'?'Test out: '+conceptName(RD.skill):RD.kind==='review'?'Review mix':RD.kind==='fix'?'Tricky spot: '+conceptName(RD.concept):RD.kind==='audit'?'Memory check':RD.kind==='tut'?'Going over your mistakes':checkName(p.pre);
+  $('#playTitle').textContent=RD.kind==='warm'?'Warm-up':RD.kind==='learn'?conceptName(RD.skill):RD.kind==='test'?'Test out: '+conceptName(RD.skill):RD.kind==='review'?'Review mix':RD.kind==='fix'?'Tricky spot: '+conceptName(RD.concept):RD.kind==='audit'?'Memory check':RD.kind==='tut'?'Going over your mistakes':checkName(p.pre);
   /* an assessment keeps the treat counter out of sight, because a counter that ticks up gives the answer away */
   $('#playCur').hidden=quiet();$('#playHero').classList.remove('jump','shake');
   bubble($('#playBubble'),RD.kind==='pre'?'Do your best! You will see how you did at the end.':RD.kind==='audit'?'Ideas you learned before. Do your best: you will see how you did at the end.':'You can do it!');nextQ()}
 function pickWeighted(list,wf){const w=list.map(wf);let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){r-=w[i];if(r<=0)return list[i]}return list[list.length-1]}
-function reviewProblem(){const p=P(),ml=mistList(p),dl=CO.due(p);
-  if(ml.length&&Math.random()<.35){const [cid]=pickOne(ml.slice(0,3));const q=mk(cid,ri(2),cid);RD.keys.add(q.key);return {p:q,kind:'main',concept:cid}}
+function reviewProblem(){const p=P(),ml=mistList(p).slice(0,3),dl=CO.due(p);
+  /* tricky spots and her focus concepts (tailoring) take a share of the mix: 35%, or what her profile says */
+  CO.focusLive(p).forEach(f=>{if(!ml.some(([id])=>id===f.id))ml.push([f.id,{n:0,ok:0}])});
+  if(ml.length&&Math.random()<CO.reviewWeak(p)){const [cid]=pickOne(ml);const q=mk(cid,ri(2),cid);RD.keys.add(q.key);return {p:q,kind:'main',concept:cid}}
   const mast=Object.keys(p.cs).filter(id=>S[id]&&CO.live(p.cs[id]));
   if(!mast.length){if(!ml.length)return null;const [cid]=ml[0];const q=mk(cid,1,cid);return {p:q,kind:'main',concept:cid}}
   const id=dl.length&&Math.random()<.7?pickOne(dl.slice(0,4)):pickWeighted(mast,x=>{const s=p.cs[x];return 1+4*s.w/(s.r+s.w+1)+Math.min(3,(Date.now()-(s.t||0))/864e5)});
@@ -469,7 +480,7 @@ function makeMain(){const p=P();
 function nextItem(){if(RD.queue.length)return RD.queue.shift();if(RD.stop)return null;const m=makeMain();if(m)return m;if(RD.endQ.length)return RD.endQ.shift();return null}
 
 let KP=null,ANS=null;
-const counted=it=>it.kind==='main'||it.kind==='rev'||it.kind==='prac';
+const counted=it=>it.kind==='main'||it.kind==='rev'||it.kind==='prac'||it.kind==='warm';
 function nextQ(){const it=nextItem();if(!it){finishRound();return}
   if(it.kind==='help'){openHelp(it.p.skill,true);return}
   disarm();RD.cur=it;RD.tries=it.tries0|0;delete it.tries0;RD.usedHint=false;RD.phase='ask';RD.t0=Date.now();KP=null;
@@ -477,7 +488,7 @@ function nextQ(){const it=nextItem();if(!it){finishRound();return}
   $('#backBtn').hidden=!((it.kind==='pre'||it.kind==='aud')&&RD.undo&&RD.undo.length);
   const p=it.p,cid=it.concept||p.concept;
   const bd=$('#qBadge');bd.hidden=false;bd.className='q-badge'+(it.kind==='step'?' build':it.kind==='fix'||it.kind==='prac'||cid?' fix':'');
-  bd.textContent=it.kind==='tut'?'Going over a mistake':RD.kind==='tut'&&it.kind==='step'?`Mistake ${it.ti+1} of ${P().tut.items.length} · step by step`:it.kind==='aud'?'Memory check':it.kind==='step'?'Step by step':cid?'Tricky spot: '+conceptName(cid):it.kind==='rev'?'Review: '+conceptName(p.skill):it.kind==='pre'?`${P().pre&&P().pre.by==='parent'?'Assessment':'Placement'} · ${CO.STR.find(s=>s.id===it.nx.strand).name}`:RD.kind==='test'?'Test out · hard':['Easy','Medium','Hard'][p.d]+` · level ${p.d+1} of 3`;
+  bd.textContent=it.kind==='warm'?'Warm-up: '+conceptName(p.skill):it.kind==='tut'?'Going over a mistake':RD.kind==='tut'&&it.kind==='step'?`Mistake ${it.ti+1} of ${P().tut.items.length} · step by step`:it.kind==='aud'?'Memory check':it.kind==='step'?'Step by step':cid?'Tricky spot: '+conceptName(cid):it.kind==='rev'?'Review: '+conceptName(p.skill):it.kind==='pre'?`${P().pre&&P().pre.by==='parent'?'Assessment':'Placement'} · ${CO.STR.find(s=>s.id===it.nx.strand).name}`:RD.kind==='test'?'Test out · hard':['Easy','Medium','Hard'][p.d]+` · level ${p.d+1} of 3`;
   const pp=!!p.paper,mk=pp?'paper':'head';setMode($('#qMode'),pp,it.kind==='step'?(pp?'Write this step on your paper':'One small step'):'',!!RD.mode&&RD.mode!==mk);RD.mode=mk;
   const qc=$('#play .qcard');qc.classList.toggle('paper',pp);qc.classList.toggle('head',!pp);
   $('#qVis').innerHTML=p.vis||(it.kind==='step'&&p.pvis)||'';
@@ -657,7 +668,7 @@ function onRight(el){const it=RD.cur,p=it.p,first=RD.tries===0,k=lookOf(player),
     if(first){RD.streak++;RD.bestStreak=Math.max(RD.bestStreak,RD.streak)}
     if(counted(it)){RD.results.push(first);if(it.kind!=='prac'){RD.mainDone++;if(first)RD.right++}else if(first)RD.fixRight++}
     const cid=it.concept||p.concept;
-    if(first){award(it.kind==='prac'||it.kind==='fix'||cid?6:10);if(cid)recordFix(cid)}
+    if(first){award(it.kind==='prac'||it.kind==='fix'||cid?6:10);if(cid)recordFix(cid);else if(it.kind==='warm'&&pl.mist[p.skill])recordFix(p.skill)}
     if(first&&it.kind==='rev'){CO.record(pl,p.skill,true,true,RD.usedHint)}
     if(first&&RD.kind==='learn'&&it.kind==='main'){const ev=CO.record(pl,p.skill,true,true,RD.usedHint);
       if(ev.levelUp!=null){RD.lvUps++;fanfare=true;award(15);extra=`<div><b>Level ${ev.levelUp+1} of 3!</b> The problems get a little harder now.</div>`;toast(`Level up! Level ${ev.levelUp+1} of 3`)}
@@ -684,7 +695,7 @@ function onRight(el){const it=RD.cur,p=it.p,first=RD.tries===0,k=lookOf(player),
    miss, and the idea behind the mistake is noted as a tricky spot */
 function missOnce(it,diag){const p=it.p,pl=P();it.diag=diag;RD.streak=0;$('#streak').textContent='';
     if(it.kind!=='step'){
-      const learning=RD.kind==='learn'||RD.kind==='test'?RD.skill:RD.kind==='fix'?RD.concept:null,cid=it.concept||p.concept;
+      const learning=RD.kind==='learn'||RD.kind==='test'?RD.skill:RD.kind==='fix'?RD.concept:it.kind==='warm'?p.skill:null,cid=it.concept||p.concept||(it.kind==='warm'?p.skill:null);
       if(RD.kind==='learn'&&it.kind==='main'){const ev=CO.record(pl,p.skill,false,true,RD.usedHint);if(ev.levelDown!=null)toast(`Back to level ${ev.levelDown+1} for a little more practice.`)}
       if(it.kind==='rev'){CO.reviewResult(pl,p.skill,false);CO.record(pl,p.skill,false,true,false)}
       const spot=it.kind==='rev'?(CO.spotFor(pl,it.diag,null)||p.skill):CO.spotFor(pl,it.diag,learning);
@@ -736,6 +747,7 @@ function finishRound(early){const p=P(),k=lookOf(player);if(!RD)return;clearTime
   else if(R0.kind==='test'){const id=R0.skill;sub='Test out: '+conceptName(id);
     if(!early&&R0.testRight>=5){CO.master(p,id);CO.cs(p,id).to=1;title='Tested out!';starsShown=3;note=`“${conceptName(id)}” is mastered.`}else{title=ST[2];note=early?'Stopped early. Try again any time.':'Not this time. All 5 need to be right on the first try, with no hints.'}}
   else if(R0.kind==='review'){sub='Review mix';p.games++}
+  else if(R0.kind==='warm'){sub='Warm-up';note=`${R0.right} of ${R0.mainDone} warm-up problems right the first time.`}
   else if(R0.kind==='audit'){sub='Memory check';const lg=p.log[CO.dayKey(Date.now())]||(p.log[CO.dayKey(Date.now())]={n:0,ok:0,ms:0});
     /* a check answered faster than anyone can read it (under 7 s a problem on average) was tapped through: it does not
        count, nothing changes, and the same ideas come back in a later block */
@@ -817,7 +829,7 @@ function blockSummary(b){const mins=Math.max(1,Math.round(CO.blockMin(b))),g0=b.
   if(b.next)L.push(`<div>Next block: about ${probs(b.next)}${b.next<g0?' (a bit fewer: this one took longer than planned)':b.next>g0?' (a few more: you worked fast)':''}.</div>`);
   L.push('<div class="pv-soft">Take a break! Start another block from the map any time.</div>');return L.join('')}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-$('#againBtn').onclick=()=>{const L0=LAST;if(!L0)return openHub();if(L0.kind==='audit')return startBlock();if(L0.kind==='learn')startLearn(L0.skill);else if(L0.kind==='test')startTest(L0.skill);else if(L0.kind==='review')startReview();else if(L0.kind==='fix')startFix(L0.concept);else startPre()};
+$('#againBtn').onclick=()=>{const L0=LAST;if(!L0)return openHub();if(L0.kind==='audit'||L0.kind==='warm')return startBlock();if(L0.kind==='learn')startLearn(L0.skill);else if(L0.kind==='test')startTest(L0.skill);else if(L0.kind==='review')startReview();else if(L0.kind==='fix')startFix(L0.concept);else startPre()};
 $('#hubBtn').onclick=()=>{Snd.click();openHub()};
 
 /* keyboard: digits, . / − space r, Backspace, Enter */
@@ -985,7 +997,7 @@ function renderParent(){const keep=pvKeep(),k=kid(PV),p=saves[PV]?saves[PV]:blan
   $('#pvTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{Snd.click();PV=b.dataset.kid;renderParent()});
   const out=[];const card=(h,body,cls)=>out.push(`<div class="card pv-card${cls?' '+cls:''}"><h3>${h}</h3>${body}</div>`);
   const head=`<div class="pv-head"><div><div class="pv-name">${esc(k.name)}</div><div class="pv-sub">${ord(grade)} grade · report for ${dLong(R.now)} · week ${Math.round(R.week)} of 36 in the school year${p.updated?` · progress saved ${savedAt(p.updated)}, updates on its own`:''}</div></div><button type="button" class="btn btn-ghost btn-sm pv-goto" data-goto="pvBlocks">Review past blocks</button></div>`;
-  if(!R.placed&&!R.answered&&!R.mastered){out.push(`<div class="card pv-card">${head}${assessRow(k,p)}<p class="pv-p">${esc(k.name)} hasn't started yet. The report fills in once the placement check is done; it finds which concepts ${esc(k.name)} already knows.</p></div>`);$('#pvBody').innerHTML=out.join('');wireAssess(k);return}
+  if(!R.placed&&!R.answered&&!R.mastered){out.push(`<div class="card pv-card">${head}${assessRow(k,p)}<p class="pv-p">${esc(k.name)} hasn't started yet. The report fills in once the placement check is done; it finds which concepts ${esc(k.name)} already knows.</p></div>`);out.push(blockSetCard(k,p));$('#pvBody').innerHTML=out.join('');wireAssess(k);wireBlockSet(k);return}
   /* summary tiles */
   const dw=diffWords(O.diff),ceilO=O.ceil?'+':'';
   const tiles=[[fmtGE(O.ge)+ceilO,'Grade level',`${gradeWords(O.ge)}; the average ${ord(grade)} grader is at ${R.expect.toFixed(1)} now`],
@@ -1002,6 +1014,7 @@ function renderParent(){const keep=pvKeep(),k=kid(PV),p=saves[PV]?saves[PV]:blan
   const conf=(BT.count?`These numbers are worked out from every block ${esc(k.name)} has done, not from the assessment alone: ${pl_(BT.asm,'assessment block')} (${pl_(BT.asmQ,'question')}) and ${pl_(BT.prac,'practice block')} (${pl_(BT.pracN,'problem')}). Assessment blocks place what she already knows; practice blocks add what she masters, and memory checks take away anything that slipped. `:'No blocks done yet. ')+
     {none:'Until an assessment is at least half done, the grade levels only count concepts mastered in practice.',low:'With this few questions they are rough, and they firm up with every block.',medium:'That is a fair amount of work, so they are reasonably firm.',high:'That is a lot of work, so they are firm.'}[R.confidence];
   out.push(`<div class="card pv-card">${head}${assessRow(k,p)}<div class="pv-tiles">${tiles.map(t=>`<div class="sbox pv-tile"><b>${t[0]}</b><span>${t[1]}</span><small>${t[2]}</small></div>`).join('')}</div><p class="pv-p">${sum}</p>${R.partial?`<p class="pv-p"><b>The ${checkName(p.pre).toLowerCase()} is not finished:</b> ${R.placement.parts.filter(x=>x.done).length} of ${R.placement.parts.length} parts done. Its finished parts count so far, together with every practice block. The numbers update after every block, on any device, and are worked out again when ${esc(k.name)} finishes it.</p>`:''}${floorOf(k)?`<p class="pv-p pv-soft">${esc(k.name)} is set to start at ${ord(floorOf(k))} grade: every concept below that counts as known, and a memory check spot-checks one or two of them in each practice block.</p>`:''}<p class="pv-p pv-soft">${conf}</p></div>`);
+  out.push(blockSetCard(k,p),tuneCard(k,p));
   /* grade level by domain */
   const lo=2,hi=Math.max(grade+3,Math.ceil(Math.max(...R.domains.map(d=>d.ge),O.ge)+0.5)),X=v=>((clamp(v,lo,hi)-lo)/(hi-lo)*100).toFixed(2);
   const ticks=[];for(let g=lo;g<=hi;g++)ticks.push(`<span style="left:${X(g)}%">${g}</span>`);
@@ -1036,12 +1049,12 @@ function renderParent(){const keep=pvKeep(),k=kid(PV),p=saves[PV]?saves[PV]:blan
       <table class="pv-table"><tr><th>Part</th><th>Right</th><th>Starts at</th></tr>${PL.parts.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.right} of ${x.asked}${x.skipped?` (${x.skipped} skipped)`:''}</td><td>${!x.done&&x.redo?'asked again: went by too fast'+(x.prev?` (${x.prev.n} in ${Math.max(1,Math.round(x.prev.ms/1000))} s)`:''):!x.done?'not finished':x.start?esc(conceptName(x.start))+` <small class="pv-soft">${ord(S[x.start].g)}</small>`:'all mastered'}</td></tr>`).join('')}</table>`)}
   card('How these numbers are worked out',`<ul class="pv-notes">
     <li><b>Grade level</b> = 2.0 (the start of 2nd grade) plus the share of each grade's Common Core concepts that are mastered. All of 2nd grade and half of 3rd gives 3.5. Extras beyond the Common Core don't count. The average student is at their grade plus the share of the school year gone (36 weeks from mid-August, breaks left out), so ${R.expect.toFixed(1)} for a ${ord(grade)} grader today.</li>
-    <li><b>Mastered</b> means 3 right in a row, first try and no hint, at each of the 3 levels; or a test-out (5 hard ones in a row); or placed by the placement check. A concept that fails a memory check stops counting until it is mastered again.</li>
+    <li><b>Mastered</b> means 3 right in a row, first try and no hint, at each of the 3 levels (2 to 5 in an area that tailoring has adjusted, listed under Tailored above); or a test-out (5 hard ones in a row); or placed by the placement check. A concept that fails a memory check stops counting until it is mastered again.</li>
     <li><b>Blocks</b>: everything is counted across every block done so far, assessment and practice together. Assessment blocks place what she already knows; practice blocks master new concepts; memory checks inside them keep or take away what was counted before. The Blocks card lists every block and every question in it.</li>
-    <li><b>Practice</b> comes in blocks planned at about 20 minutes: a memory check when concepts are due, then the next concept on the path. The path never moves past a concept until it is mastered. A block is never cut off by the clock; it ends when its problems are done. How long it took (answering, at most 4 minutes a problem, and help lessons) compared with an average kid, and how hard the concept is (written methods and word problems take longer), set the size of the next block.</li>
+    <li><b>Practice</b> comes in blocks planned at about ${CO.bminOf(p)} minutes (set under Practice blocks above): a memory check when concepts are due, then the next concept on the path. The path never moves past a concept until it is mastered. A block is never cut off by the clock; it ends when its problems are done. How long it took (answering, at most 4 minutes a problem, and help lessons) compared with an average kid, and how hard the concept is (written methods and word problems take longer), set the size of the next block.</li>
     <li><b>Percentile</b> uses the NWEA MAP Growth 2025 national norms for math (student achievement, Technical Manual Table A.1: mean and standard deviation by grade in fall, winter and spring). The grade level becomes the average score for that point in school, compared with ${ord(grade)} graders today. It assumes ${esc(k.name)} is like a typical student at that grade level, so treat it as a rough guide.</li>
     <li><b>Right first try</b> counts every problem answered in practice, review and tricky-spot rounds; break-down steps and placement questions are left out. Time is capped at 5 minutes a problem.</li></ul>`);
-  $('#pvBody').innerHTML=out.join('');$('#pvBody').dataset.kid=PV;wireAssess(k);wireReset(k);
+  $('#pvBody').innerHTML=out.join('');$('#pvBody').dataset.kid=PV;wireAssess(k);wireReset(k);wireBlockSet(k);wireTune(k);
   $('#pvBody').querySelectorAll('details.pv-qs').forEach(d=>{d.addEventListener('toggle',()=>{const b=d.querySelector('.pv-qbody');if(d.open&&!b.innerHTML)b.innerHTML=d.dataset.bi!=null?blockBody(BSETS[+d.dataset.bi]):qsetOpen(+d.dataset.qi,+d.dataset.t0||0)});if(keep.kid===PV&&keep.open.includes(d.dataset.t0))d.open=true});window.scrollTo(0,keep.kid===PV?keep.y:0);
   $('#pvBody').querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{Snd.click();PVR=b.dataset.range;renderParent()})}
 /* ---------- every question of each assessment, for parents: the exact question when its seed was saved, otherwise
@@ -1072,7 +1085,7 @@ function qsetBody(Q,t0){let h='',last=null;
   return h||'<p class="pv-p pv-soft">The questions of this one were not saved.</p>'}
 /* ---------- every block, newest first: assessment blocks and practice blocks, each opened to review its questions ---------- */
 let BSETS=[];
-const BTAG={m:'practice',r:'review',a:'memory check',f:'tricky spot',t:'test-out',s:'break-down step'};
+const BTAG={m:'practice',r:'review',a:'memory check',f:'tricky spot',t:'test-out',s:'break-down step',w:'warm-up'};
 function blocksCard(k,p){const L0=CO.blockList(p),T=CO.blockTotals(L0),L=Arch.merge(PV,L0),xa=L.filter(b=>b.arch).length;BSETS=L;RVSRC=[];
   const pl_=(n,w)=>n+' '+w+(n===1?'':'s');
   if(!L.length)return `<div class="card pv-card" id="pvBlocks"><h3>Blocks</h3><p class="pv-p pv-soft">No blocks done yet. Each block is planned at about 20 minutes and sized to ${esc(k.name)}'s pace.</p></div>`;
@@ -1151,6 +1164,43 @@ function assessRow(k,p){const pre=p.pre;let st='';
   const canReset=pre&&pre.order.some(s=>pre.st[s].log.length);
   return `<div class="pv-assess"><p class="pv-p">${st}</p><button id="pvAssess" class="btn btn-sm" type="button">${pre&&!pre.done?'Restart the assessment':'Start a new assessment'}</button>${canReset?'<button id="pvReset" class="btn btn-sm btn-ghost" type="button">Reset to this assessment</button>':''}</div>`}
 let resetArm=0;
+/* ---------- the parent's settings: how long a practice block is, and the coach's tailoring ----------
+   Both live in the kid's save (pset, tune) with the time they were changed, so the newest change wins on every device. */
+function bminNote(p,m){const q=Object.assign({},p,{pset:Object.assign({},p.pset,{bmin:m})}),cur=CO.current(p),b=blkLive(p);
+  return `About ${probs(CO.blockGoal(q))}${cur?` on “${esc(conceptName(cur))}”`:''} at this pace. ${b?'The block in progress keeps its plan; this applies from the next one.':'Applies from the next block.'} Assessment blocks stay at about 20 minutes.`}
+function blockSetCard(k,p){const m=CO.bminOf(p);
+  return `<div class="card pv-card"><h3>Practice blocks</h3><p class="pv-p">How long each practice block should take for ${esc(k.name)}. The game sizes every block to fill this time at ${esc(k.name)}'s own pace, and a block always finishes the problem it is on.</p>
+    <div class="pv-range"><input type="range" id="pvBmin" min="5" max="60" step="5" value="${m}" aria-label="Minutes for each practice block"><b id="pvBminV">${m} minutes</b></div><p class="pv-p pv-soft" id="pvBminN">${bminNote(p,m)}</p></div>`}
+function wireBlockSet(k){const r=$('#pvBmin');if(!r)return;const lab=()=>{$('#pvBminV').textContent=r.value+' minutes';$('#pvBminN').innerHTML=bminNote(saves[k.id]||blank(),+r.value)};
+  r.oninput=lab;r.onchange=()=>{const p=saves[k.id]||(saves[k.id]=blank());p.pset=Object.assign({bmin:20,off:false},p.pset,{bmin:clamp(+r.value,5,60),t:Date.now()});lab();if(CLOUD)Net.schedule(k.id);Snd.click();toast(`${k.name}'s practice blocks: about ${r.value} minutes`)}}
+const tuneEmpty=t=>!t||!(Object.keys(t.strand).length||t.focus.length||t.review.weak!=null);
+function tuneLines(p,t){const L=[],live=CO.focusLive(p).map(f=>f.id),why=w=>w?`<small class="pv-soft">${esc(w)}</small>`:'';
+  Object.entries(t.strand).forEach(([sid,x])=>{const st=CO.STR.find(s=>s.id===sid),b=[];
+    if(x.up)b.push(`${x.up} right in a row to move up a level (usually 3)`);if(x.start)b.push('new concepts start at the medium level');
+    if(x.iv)b.push(x.iv<1?'memory checks come sooner than usual':'memory checks wait longer than usual');
+    L.push(`<li><div><b>${esc(st?st.name:sid)}</b>: ${b.join('; ')}</div><span></span>${why(x.why)}</li>`)});
+  t.focus.forEach(f=>L.push(`<li><div><b>Warm-up</b>: ${f.n} problem${f.n===1?'':'s'} of “${esc(conceptName(f.id))}” near the start of each block</div><span>${live.includes(f.id)?'in progress':'done ✓'}</span>${why(f.why)}</li>`));
+  if(t.review.weak!=null)L.push(`<li><div><b>Review mixes</b>: ${Math.round(t.review.weak*100)}% from tricky spots and warm-up ideas (usually 35%)</div><span></span></li>`);
+  return L}
+function tuneCard(k,p){const off=!!(p.pset&&p.pset.off),t=CO.tuneClean(p.tune,p),n=esc(k.name);
+  const about=`<p class="pv-p pv-soft">After each block the coach looks at how ${n} is doing in each area and adjusts the practice: fewer repeats where ${n} is strong, more practice and sooner memory checks where something is hard, and short warm-ups on the ideas behind repeated mistakes. It never changes what counts as mastered, the assessments, or how memory checks are judged.</p>`;
+  const undo=t&&t.t?'<button id="pvTuneUndo" class="btn btn-sm btn-ghost" type="button">Undo last change</button>':'';
+  let body;
+  if(off)body=`<p class="pv-p"><b>Tailoring is paused.</b> ${n} gets the usual practice rules.</p>${about}<div class="pv-assess"><button id="pvTuneOff" class="btn btn-sm" type="button">Turn tailoring back on</button></div>`;
+  else if(tuneEmpty(t))body=`<p class="pv-p">${t&&t.t?`Checked ${dShort(t.t)}: ${n} has the usual practice rules for now.`:'Nothing adjusted yet. The coach looks again after the next block.'}</p>${t&&t.why?`<p class="pv-p">${esc(t.why)}</p>`:''}${about}<div class="pv-assess">${t&&t.prev&&!tuneEmpty(t.prev)?undo:''}<button id="pvTuneOff" class="btn btn-sm btn-ghost" type="button">Pause tailoring</button></div>`;
+  else body=`${t.why?`<p class="pv-p">${esc(t.why)}</p>`:''}<ul class="pv-list">${tuneLines(p,t).join('')}</ul><p class="pv-p pv-soft">Last adjusted ${dShort(t.t)}.</p>${about}<div class="pv-assess">${undo}<button id="pvTuneOff" class="btn btn-sm btn-ghost" type="button">Pause tailoring</button></div>`;
+  return `<div class="card pv-card"><h3>Tailored for ${n}</h3>${body}</div>`}
+let tuneArm=0;
+/* Undo (two taps) puts back the profile from before the last change, and keeps the one undone so the coach does not
+   simply bring it back; Pause turns tailoring off (and on) */
+function wireTune(k){const u=$('#pvTuneUndo'),o=$('#pvTuneOff');
+  if(u)u.onclick=()=>{Snd.click();const p=saves[k.id],cur=p&&CO.tuneClean(p.tune);if(!cur)return;
+    if(Date.now()-tuneArm>5000){tuneArm=Date.now();u.textContent='Tap again: undo the last change';return}tuneArm=0;
+    const back=CO.tuneClean(cur.prev||{}),gone=Object.assign({},cur);delete gone.prev;delete gone.undo;delete back.prev;delete back.undo;
+    Object.assign(back,{t:Date.now(),by:'parent',bk:cur.bk,why:`Back to the settings from before ${dShort(cur.t)}, undone by a parent.`,undo:gone});p.tune=back;
+    if(CLOUD)Net.schedule(k.id);toast('Last change undone.');renderParent()};
+  if(o)o.onclick=()=>{Snd.click();const p=saves[k.id]||(saves[k.id]=blank()),off=!(p.pset&&p.pset.off);p.pset=Object.assign({bmin:CO.bminOf(p)},p.pset,{off,t:Date.now()});
+    if(CLOUD)Net.schedule(k.id);toast(off?'Tailoring paused.':'Tailoring is on again.');renderParent()}}
 /* the reset: progress rebuilt from the latest assessment alone (COACH.resetToAssessment); two taps, like starting one */
 function wireReset(k){const b=$('#pvReset');if(!b)return;b.onclick=()=>{Snd.click();const p=saves[k.id];if(!p||!p.pre)return;
   if(Date.now()-resetArm>5000){resetArm=Date.now();b.textContent=`Tap again: rebuild ${k.name}'s progress from the ${dShort(p.pre.t||Date.now())} assessment only`;return}resetArm=0;
@@ -1216,7 +1266,7 @@ function wrongFor(p){const a=p.ans;switch(p.type){case 'frac':return {n:a.n+a.d,
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;
       if(v&&v!==window.MW_BUILD&&new URLSearchParams(location.search).get('b')!==v&&free())location.replace(location.pathname+'?b='+encodeURIComponent(v))}catch(e){}}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,6e5);setTimeout(check,5000)})();
-window.__mw={snd:Snd,startBlock,startAudit,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
+window.__mw={snd:Snd,startBlock,startAudit,startWarm,openHub,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
   answerRight(){if(!RD||!RD.cur)return;if(RD.part===1)submit(RD.cur.p.first.ans,null);submit(RD.cur.p.ans,null)},goBack,noClue,
   answerWrong(){if(!RD||!RD.cur)return;const p=RD.cur.p,t=p.traps&&p.traps[0];if(RD.part===1){submit(wrongFor(p.first),null);if(RD.part!==2||RD.phase!=='ask')return}submit(t?t.v:wrongFor(p),null)},
   type(raw){if(!KP)return false;KP.raw='';for(const ch of raw)kpPress(ch);return true}};

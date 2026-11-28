@@ -309,4 +309,67 @@ const rb = E.report(blank(), 4); ok(rb.confidence === 'none' && rb.trend.length 
   ok(P.length === 2 && P.some(b => b.open) && P.some(b => b.q && b.q.length === 1), 'practice blocks: finished ones and the one in progress');
   const T = E.blockTotals(L); ok(T.count === L.length && T.pracN === 15 && T.asm === A.length, 'block totals');
   const R = E.report(p, 3); ok(R.blocks.count === L.length && R.answered >= T.asmQ + 15, 'the report counts assessment questions and practice problems'); }
+/* a parent sets the minutes a practice block is planned at (5 to 60, p.pset.bmin); assessments are not changed */
+{
+  const head = C.LIST.find(c => !c.paper && c.s !== 'story' && !c.pre.length && !S[c.id].prev).id, mk = m => { const h = blank(); h.now = head; if (m != null) h.pset = { bmin: m, t: 1 }; return h; };
+  const g20 = E.blockGoal(mk()), g5 = E.blockGoal(mk(5)), g60 = E.blockGoal(mk(60));
+  eq(E.blockGoal(mk(20)), g20, 'no setting is 20 minutes');
+  ok(Math.abs(g5 - g20 / 4) <= 1 && g5 >= E.GOAL_MIN, 'a 5-minute block is a quarter of a 20-minute one (' + g5 + ' vs ' + g20 + ')');
+  ok(Math.abs(g60 - g20 * 3) <= 2 && g60 <= E.goalMax(60 * 60000), 'a 60-minute block is three times as big (' + g60 + ')');
+  eq([E.bminOf(mk(2)), E.bminOf(mk(90)), E.bminOf(mk(null)), E.bminOf({ pset: { bmin: 'x' } }), E.bminOf(mk(33))], [5, 60, 20, 20, 33], 'the setting is held to 5 to 60 minutes');
+  const paperId = ORDER.find(id => S[id].paper && S[id].s !== 'story'), hp = mk(5); C.LIST.forEach(c => { if (ORDER.indexOf(c.id) < ORDER.indexOf(paperId)) E.master(hp, c.id, 1); }); hp.now = paperId; hp.ppace = 3; hp.bhist = [];
+  ok(E.blockGoal(hp) === E.GOAL_MIN, 'a 5-minute block on a written method for a slow kid is ' + E.GOAL_MIN + ' problems, not 6');
+  const fast = mk(60); const b = { goal: 100, bmin: 60, n: 10, el: 10 * 15000, exp: 10 * E.pracSec(head) * 1000 }; E.blockStretch(fast, b);
+  ok(b.goal > 80 && b.goal <= 240, 'a 60-minute block can stretch past 80 problems (' + b.goal + ')');
+  const b5 = { goal: 6, bmin: 5, n: 6, el: 4.5 * 60000, exp: 6 * E.pracSec(head) * 1000 }; ok(E.blockStretch(mk(60), b5) === 0, 'a block keeps the minutes it was planned at: a 5-minute block does not stretch to the new 60');
+  const b20 = { goal: 20, n: 8, el: 8 * 15000, exp: 8 * E.pracSec(head) * 1000 }; E.blockStretch(mk(), b20); ok(b20.goal <= 80, 'a block from before the setting is 20 minutes');
+  eq(E.BLOCK_MS, 20 * 60000, 'assessment blocks stay planned at about 20 minutes');
+}
+/* tailoring: a per-kid profile (p.tune), held to its limits, that turns a few knobs and never decides mastery */
+{
+  const T = Date.now(), base = () => { const p = blank(); p.bhist = []; return p; };
+  const c0 = E.tuneClean({ t: 5, why: 'w'.repeat(2000), strand: { frac: { up: 9, iv: 7, start: 1, why: 'hard' }, add: { up: 3, iv: 1 }, nope: { up: 2 } }, focus: [{ id: 'zz' }, { id: ORDER[0], n: 9 }, { id: ORDER[0] }, { id: ORDER[1], n: 0 }, { id: ORDER[2] }, { id: ORDER[3] }, { id: ORDER[4] }], review: { weak: 2 }, junk: 1, prev: { t: 1, strand: { add: { up: 2 } }, prev: { t: 0 } } });
+  eq(c0.strand.frac, { up: 5, iv: 2, start: 1, why: 'hard' }, 'each knob is held to its limits');
+  ok(!c0.strand.add && !c0.strand.nope && !('junk' in c0), 'settings that match the usual rules, unknown strands and unknown fields are dropped');
+  ok(c0.focus.length === E.FOCUS_MAX && c0.focus[0].id === ORDER[0] && c0.focus[0].n === 3 && c0.focus[1].n === 1 && c0.focus[0].t === 5, 'focus: real concepts, each once, at most 4, 1 to 3 problems each');
+  ok(c0.review.weak === 0.6 && c0.why.length === 800 && c0.prev.strand.add.up === 2 && !c0.prev.prev, 'the review share, the text and the undo copy are held too');
+  ok(E.tuneClean(null) === null && E.tuneClean([1]) === null && E.tuneClean('x') === null, 'not a profile: nothing');
+  /* up: the streak to move up */
+  const id = E.current(blank()), sid = S[id].s, fast = base(); fast.tune = { t: T, strand: { [sid]: { up: 2 } } };
+  E.record(fast, id, true, true, false); E.record(fast, id, true, true, false); eq(fast.cs[id].lv, 1, 'strong strand: 2 in a row moves up');
+  const slow = base(); slow.tune = { t: T, strand: { [sid]: { up: 4 } } }; for (let i = 0; i < 3; i++) E.record(slow, id, true, true, false);
+  eq(slow.cs[id].lv, 0, 'hard strand: 3 in a row is not enough'); E.record(slow, id, true, true, false); eq(slow.cs[id].lv, 1, 'hard strand: 4 in a row moves up');
+  const other = base(); other.tune = { t: T, strand: { [sid === 'add' ? 'frac' : 'add']: { up: 5 } } }; for (let i = 0; i < 3; i++) E.record(other, id, true, true, false); eq(other.cs[id].lv, 1, 'other strands keep 3');
+  const paused = base(); paused.tune = slow.tune; paused.pset = { off: true, t: T }; for (let i = 0; i < 3; i++) E.record(paused, id, true, true, false); eq(paused.cs[id].lv, 1, 'paused: the usual rules');
+  /* iv: memory-check waits */
+  const iv = base(); iv.tune = { t: T, strand: { [sid]: { iv: 0.5 } } }; E.cs(iv, id).lv = 2; for (let i = 0; i < 3; i++) E.record(iv, id, true, true, false, T);
+  ok(iv.cs[id].m === T && iv.cs[id].due === T + 0.5 * E.DAY, 'ideas that slip: the first check comes after half a day');
+  E.reviewResult(iv, id, true, T); ok(iv.cs[id].iv === 3 && iv.cs[id].due === T + 1.5 * E.DAY, 'and each wait is half as long');
+  const iv2 = base(); iv2.tune = { t: T, strand: { [sid]: { iv: 2 } } }; E.master(iv2, id, T); E.cs(iv2, id).iv = 3; E.auditResult(iv2, id, [true, true], T); ok(iv2.cs[id].iv === 9 && iv2.cs[id].due === T + 18 * E.DAY, 'ideas that hold: twice as long');
+  eq(E.auditResult(iv2, id, [true, false], T + 1), 'shaky', 'how a check is judged does not change');
+  /* start: a new concept opens at the medium level in a strong strand */
+  const st = base(); st.tune = { t: T, strand: { [sid]: { start: 1 } } }; eq(E.openLevel(st, id), 1, 'strong strand: a new concept opens at medium');
+  const st2 = base(); st2.tune = st.tune; E.record(st2, id, false, true, false); st2.cs[id].lv = 0; eq(E.openLevel(st2, id), 0, 'a concept already started keeps its level');
+  const st3 = base(); eq(E.openLevel(st3, id), 0, 'no profile: easy');
+  /* focus: warm-ups once a block, after the opening memory check, until 3 in a row are right first try */
+  const g = base(); for (let k = 0, x; (x = E.current(g)) && k < 12; k++) E.master(g, x, T - 9 * E.DAY, k < 4 ? 0 : 30 * E.DAY);
+  const f1 = ORDER.find(x => E.isMastered(g, x) && g.cs[x].due > T), f2 = ORDER.filter(x => E.isMastered(g, x) && g.cs[x].due > T)[1], locked = ORDER.find(x => !E.isOpen(g, x));
+  g.tune = { t: T - 1000, focus: [{ id: f1, n: 2 }, { id: f2, n: 3 }, { id: locked, n: 3 }] };
+  ok(E.tuneOf(g).focus.length === 2, 'a focus concept she cannot reach yet is dropped');
+  const blk = { goal: 30, n: 0, rounds: 0, seen: [] }, a = E.blockNext(g, blk, T); ok(a.kind === 'audit', 'the block still opens with its memory check');
+  const w = E.blockNext(g, { goal: 30, n: 8, rounds: 1, seen: a.ids }, T); eq(w, { kind: 'warm', items: [{ id: f1, n: 2 }, { id: f2, n: 3 }] }, 'then the warm-up');
+  ok(E.blockNext(g, { goal: 30, n: 13, rounds: 2, seen: a.ids, warmed: 1 }, T).kind === 'learn', 'once a block');
+  ok(E.blockNext(g, { goal: 30, n: 26, rounds: 1, seen: a.ids }, T).kind === 'learn', 'not with only a few problems left');
+  eq(E.warmPick(g, { goal: 8 }), [{ id: f1, n: 2 }], 'at most a quarter of a small block');
+  const W = (x, ok1) => [x, 1, 9, null, 'w', ok1 ? 1 : 0, 1, 9000, null, 0];
+  g.bhist = [{ t0: T - 900, t: T - 800, q: [W(f1, 1), W(f1, 0), W(f1, 1), W(f2, 1), W(f1, 1)] }]; ok(E.focusLive(g).length === 2, 'not done while the run of right answers is under 3');
+  g.blk = { t0: T - 500, t: T - 400, q: [W(f1, 1)] }; eq(E.focusLive(g).map(f => f.id), [f2], 'done after 3 warm-ups in a row right first try');
+  const old = base(); Object.assign(old, { cs: g.cs, tune: { t: T, focus: [{ id: f1, n: 2, t: T }] }, bhist: [{ t0: T - 900, t: T - 800, q: [W(f1, 1), W(f1, 1), W(f1, 1)] }] }); eq(E.focusLive(old).length, 1, 'only warm-ups since it became a focus count');
+  const cur = E.current(g); g.tune = { t: T, focus: [{ id: cur, n: 2 }] }; eq(E.warmPick(g, { goal: 30 }), [], 'never the concept she is learning');
+  /* the review share */
+  ok(E.reviewWeak(base()) === 0.35 && E.reviewWeak(Object.assign(base(), { tune: { t: 1, review: { weak: 0.5 } } })) === 0.5 && E.reviewWeak(Object.assign(base(), { tune: { t: 1, review: { weak: 0.5 } }, pset: { off: true } })) === 0.35, 'review share: 35%, or her profile, or 35% when paused');
+  /* nothing else moves: the report and the path read the same with and without a profile */
+  const r0 = E.report(g, 3).overall.ge, gt = JSON.parse(JSON.stringify(g)); gt.tune = { t: T, strand: { add: { up: 5, iv: 0.5 } }, focus: [{ id: f1, n: 3 }] };
+  ok(E.report(gt, 3).overall.ge === r0 && E.current(gt) === E.current(g) && E.masteredCount(gt) === E.masteredCount(g), 'a profile never changes what is mastered or the path');
+}
 console.log('engine: ' + n + ' checks ok' + (warns ? ', ' + warns + ' warnings' : '') + '; ' + C.LIST.length + ' concepts');

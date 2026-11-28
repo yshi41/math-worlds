@@ -20,7 +20,15 @@ function afterReset(win, other, otherBase, choicesFrom) {
   out.char = Object.assign({}, isObj(win.char) ? win.char : {}, isObj(choicesFrom.char) ? choicesFrom.char : {});
   if ('look' in choicesFrom) out.look = choicesFrom.look;
   if ('set' in choicesFrom) out.set = clone(choicesFrom.set);
+  newerOf(out, win, other);
   out.updated = Date.now(); return out;
+}
+/* the tailoring profile (tune, written by the coach skill) and the parent's settings (pset: block minutes, tailoring
+   paused): whichever copy was changed last wins, so a device that has not caught up never undoes either */
+const STAMPED = ['tune', 'pset'];
+function newerOf(out, a, b) {
+  for (const f of STAMPED) { const x = isObj(a[f]) ? a[f] : null, y = isObj(b[f]) ? b[f] : null;
+    if (x && (!y || num(x.t) >= num(y.t))) out[f] = clone(x); else if (y) out[f] = clone(y); }
 }
 
 export function mergeState(mine, theirs, base) {
@@ -67,6 +75,7 @@ export function mergeState(mine, theirs, base) {
   if ('set' in mine) out.set = clone(mine.set);
   /* today's practice block: the newer one wins */
   if (isObj(mine.blk) && (!isObj(theirs.blk) || num(mine.blk.t) >= num(theirs.blk.t))) out.blk = clone(mine.blk);
+  newerOf(out, mine, theirs);
   if (typeof mine.apace === 'number') out.apace = mine.apace;
   if (typeof mine.ppace === 'number') out.ppace = mine.ppace;
   /* finished practice blocks from both devices, once each, the last 30 */
