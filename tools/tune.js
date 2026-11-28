@@ -55,7 +55,11 @@ function rebuild(row) {
   if (/^part 1: /.test(typed) && q.first) { part = q.first; typed = typed.slice(8); } else if (/, then /.test(typed)) typed = typed.split(', then ').pop();
   let v = null; try { v = C.parse(part, typed); } catch (e) { v = null; } if (v == null) return null;
   const dg = E.diagnose(part, v);
-  return { id, kind, d: d | 0, step, text: C.bare(part.text || '').replace(/\s+/g, ' ').slice(0, 220), ans: C.ansText(part), typed, points: dg.id, why: dg.why || null };
+  return { id, kind, d: d | 0, step, text: plain(C.bare(part.text || '')).slice(0, 220), ans: plain(C.ansText(part)), typed, points: dg.id, why: dg.why || null };
+}
+/* page markup as plain text: a drawn fraction becomes 3/4, other tags go */
+function plain(s) {
+  return String(s == null ? '' : s).replace(/<span class="fr-n">([^<]*)<\/span>\s*<span class="fr-d">([^<]*)<\/span>/g, '$1/$2').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 }
 
 function analyse(k, p, arch, now) {
