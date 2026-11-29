@@ -6,7 +6,7 @@
 <title>Math Worlds</title>
 <meta name="theme-color" content="#9BDCE0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%239BDCE0%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Arial%20Rounded%20MT%20Bold%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2234%22%20text-anchor%3D%22middle%22%20fill%3D%22%23E8809B%22%3E%2B%E2%88%92%3C%2Ftext%3E%3C%2Fsvg%3E">
-<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-11-28 22:26';</script>
+<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-11-29 19:12';</script>
 <style>:root{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#CFF0F1;color:#173A42}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -19473,7 +19473,7 @@ function normalize(d){const o=JSON.parse(JSON.stringify(d||{}));const b=Object.a
   b.asm=Array.isArray(o.asm)?o.asm.filter(x=>x&&typeof x==='object'&&x.t0).slice(-50):[];b.reset=o.reset&&typeof o.reset==='object'&&typeof o.reset.t==='number'?o.reset:null;b.sg=o.sg|0;
   /* the tailoring profile (written by the coach skill) and the parent's settings; both carry the time they were changed */
   b.tune=CO.tuneClean(o.tune);b.pset=o.pset&&typeof o.pset==='object'&&!Array.isArray(o.pset)?{bmin:CO.bminOf(o),off:!!o.pset.off,t:+o.pset.t||0}:null;
-  b.tut=o.tut&&typeof o.tut==='object'&&Array.isArray(o.tut.items)?{t:+o.tut.t||0,from:o.tut.from||'practice',i:o.tut.i|0,done:!!o.tut.done,items:o.tut.items.filter(x=>x&&S[x.id]&&typeof x.seed==='number').slice(0,10)}:null;
+  b.tut=o.tut&&typeof o.tut==='object'&&Array.isArray(o.tut.items)?{t:+o.tut.t||0,from:o.tut.from||'practice',i:o.tut.i|0,done:!!o.tut.done,ph:o.tut.ph?1:0,xn:o.tut.xn|0,xo:o.tut.xo|0,items:o.tut.items.filter(x=>x&&S[x.id]&&typeof x.seed==='number').slice(0,10)}:null;
   const lg={};if(o.log&&typeof o.log==='object')for(const d in o.log){const e=o.log[d];if(!/^\d{4}-\d\d-\d\d$/.test(d)||!e||typeof e!=='object')continue;const x={};for(const f in e)if(typeof e[f]==='number'&&isFinite(e[f]))x[f]=Math.max(0,e[f]);lg[d]=x}b.log=lg;
   delete b.stars;delete b.best;delete b.sk;return b}
 function P(){return saves[player]||(saves[player]=blank())}
@@ -19606,7 +19606,8 @@ function logAns(kind,first,right){if(!player||!RD)return;const p=P(),k=CO.dayKey
 const BLK_CAP=4*60000;
 function blkLive(p){const b=p&&p.blk;return b&&!b.done&&b.day===CO.dayKey(Date.now())?b:null}
 function ensureBlock(){const p=P();let b=blkLive(p);if(b)return b;const day=CO.dayKey(Date.now()),n=p.blk&&p.blk.day===day?(p.blk.num|0):0;
-  if(p.blk&&!p.blk.done&&(p.blk.n|0)>0)blkArchive(p,p.blk,true);
+  /* a block left part way on an earlier day: its mistakes are gone over too (startBlock opens them first) */
+  if(p.blk&&!p.blk.done&&(p.blk.n|0)>0){blkArchive(p,p.blk,true);if(!tutPending(p))tutFromBlock(p,p.blk)}
   const nb={num:n+1,day,t0:Date.now(),t:Date.now(),goal:CO.blockGoal(p),bmin:CO.bminOf(p),goal0:0,el:0,ms:0,exp:0,n:0,ok:0,rounds:0,seen:[],fc:[],mastered:[],refreshed:[],held:0,lapsed:[],justMastered:false,done:false};nb.goal0=nb.goal;return p.blk=nb}
 /* every problem of a practice block is kept for the parent view: [concept, level, seed, break-down step, kind (m practice,
    r review, a memory check, f tricky spot, t test-out, s break-down step), right first try, right in the end, ms, what she
@@ -19624,12 +19625,12 @@ function blkArchive(p,bk,partial){if(!bk||!bk.t0||!(bk.n|0))return;const e={t0:b
 function blkAdd(ms,n,ok,capMs,exp){const b=blkLive(P());if(!b)return;const now=Date.now();b.el=(b.el||0)+clamp(now-(b.t||now),0,capMs||CO.GAP_MS);b.ms+=clamp(ms,0,capMs||BLK_CAP);b.exp=(b.exp||0)+(exp||0);b.n+=n|0;b.ok+=ok|0;b.t=Date.now()}
 const probs=n=>n+' problem'+(n===1?'':'s');
 const doneToday=p=>!!(p.blk&&p.blk.done&&p.blk.day===CO.dayKey(Date.now()));
-function startBlock(){Snd.init();if(tutPending(P())){startTut();return}const p=P(),b=ensureBlock(),nx=CO.blockNext(p,b);b.justMastered=false;
+function startBlock(){Snd.init();if(tutPending(P())){startTut();return}const p=P(),b=ensureBlock();if(tutPending(p)){startTut();return}const nx=CO.blockNext(p,b);b.justMastered=false;
   if(nx.kind==='audit'){if(nx.focus)b.fc.push(nx.focus);b.early=(b.early|0)+(nx.early|0);startAudit(nx.ids,nx.focus);return}
   if(nx.kind==='warm'){b.warmed=1;startWarm(nx.items);return}
   if(nx.kind==='learn'){Snd.click();playConcept(nx.id);return}
   if(nx.kind==='review'){startReview();return}
-  b.done=true;b.t=Date.now();blkArchive(p,b);persist();openHub();toast('Today’s block is done. Great work!')}
+  b.done=true;b.t=Date.now();blkArchive(p,b);tutFromBlock(p,b);persist();openHub();toast('Today’s block is done. Great work!')}
 function recordFix(id){const m=P().mist[id];if(!m||m.ok>=3)return;m.ok++;m.t=Date.now();if(m.ok>=3){toast(`Tricky spot fixed: ${conceptName(id)}!`);Snd.win()}}
 /* every concept is either a pencil-and-paper concept (written methods, word problems, most algebra and up) or a
    shortcut done in your head; the game says which on every problem */
@@ -19680,7 +19681,9 @@ function renderHub(){const p=P(),k=lookOf(player),mc=CO.masteredCount(p),lv=scen
     $('#preBtn').textContent=pg&&(started||pg.block>1)?`Start block ${pg.block} of ${pg.blocks} (about ${clamp(pg.estMin,5,25)} minutes)`:'Start the '+nm.toLowerCase()}
   /* up next */
   const cur=CO.current(p);
-  if(!done){const pg=p.pre?CO.pretestProgress(p.pre):null;$('#nextTitle').textContent=checkName(p.pre);$('#nextSub').textContent=pg?`Block ${pg.block} of ${pg.blocks}, about 20 minutes`:'Find out where to start';$('#nextBtn').onclick=startPre}
+  if(tutPending(p)){const n=p.tut.items.length;$('#nextTitle').textContent='Go over your mistakes';
+    $('#nextSub').textContent=`First, the ${n===1?'problem':n+' problems'} you missed last time, step by step, and a few more like ${n===1?'it':'them'}`;$('#nextBtn').onclick=startTut}
+  else if(!done){const pg=p.pre?CO.pretestProgress(p.pre):null;$('#nextTitle').textContent=checkName(p.pre);$('#nextSub').textContent=pg?`Block ${pg.block} of ${pg.blocks}, about 20 minutes`:'Find out where to start';$('#nextBtn').onclick=startPre}
   else if(liveHelp(p)&&(!liveRound(p)||liveHelp(p).t>=liveRound(p).t)){const h=liveHelp(p);$('#nextTitle').textContent='Continue where you left off';
     $('#nextSub').textContent=`Help lesson: ${conceptName(h.id)} · ${h.stage==='video'?'the video':h.stage==='feel1'?'after the video':h.stage==='check'?'quick check':h.stage==='lesson'?`step ${(h.ti|0)+1} of ${(h.tasks||[]).length}`:'almost done'}`;$('#nextBtn').onclick=resumeHelp}
   else if(liveRound(p)){const r=liveRound(p),t=r.kind==='review'?'Review mix':r.kind==='fix'?'Tricky spot: '+conceptName(r.concept):r.kind==='test'?'Test out: '+conceptName(r.skill):conceptName(r.skill);
@@ -19786,9 +19789,11 @@ function mk(id,d,concept){const seed=Math.floor(Math.random()*2147483647),q=MW.g
 function fromRef(r){let q=MW.gen(r.id,r.d,MW.makeR(r.seed));q.ref={id:r.id,d:r.d,seed:r.seed};if(r.step!=null){const st=q.steps[r.step];if(!st)return null;st.ref=Object.assign({},q.ref,{step:r.step});q=st}return q}
 function fixItems(id,two){return (two?[0,1]:[0,0,1,1,2,2]).map(d=>mk(id,d,id))}
 function uniqueGen(id,d){let p;for(let i=0;i<14;i++){p=mk(id,d);if(!RD.keys.has(p.key))break}RD.keys.add(p.key);return p}
-function startLearn(id){Snd.init();Snd.click();const p=P();if(!CO.isMastered(p,id))p.now=id;CO.openLevel(p,id);newRound(Object.assign({kind:'learn',skill:id},carried()));beginPlay()}
-function startTest(id){Snd.init();Snd.click();newRound({kind:'test',skill:id,mainTotal:5});beginPlay()}
-function startReview(){Snd.init();Snd.click();newRound(Object.assign({kind:'review'},carried()));beginPlay()}
+/* mistakes left to go over come first, whichever way practice is started (the map, a concept, a review mix, a tricky spot) */
+const tutFirst=()=>{if(!tutPending(P()))return false;CARRY=null;startTut();return true};
+function startLearn(id){if(tutFirst())return;Snd.init();Snd.click();const p=P();if(!CO.isMastered(p,id))p.now=id;CO.openLevel(p,id);newRound(Object.assign({kind:'learn',skill:id},carried()));beginPlay()}
+function startTest(id){if(tutFirst())return;Snd.init();Snd.click();newRound({kind:'test',skill:id,mainTotal:5});beginPlay()}
+function startReview(){if(tutFirst())return;Snd.init();Snd.click();newRound(Object.assign({kind:'review'},carried()));beginPlay()}
 /* a memory check: two problems on each concept (medium, then hard), mixed together, with no feedback until the end */
 function startAudit(ids,focus){Snd.init();Snd.click();newRound(Object.assign({kind:'audit',ids:ids.slice(),focus:focus||null,aud:{}},carried(true)));const b=ensureBlock();ids.forEach(id=>{if(!b.seen.includes(id))b.seen.push(id)});
   RD.queue=[1,2].flatMap(d=>ids.map(id=>({p:mk(id,d),kind:'aud',aid:id})));RD.mainTotal=RD.queue.length;beginPlay()}
@@ -19796,7 +19801,7 @@ function startAudit(ids,focus){Snd.init();Snd.click();newRound(Object.assign({ki
    block. Feedback, hints and break-downs as in practice; it counts toward the block but never changes a concept's level. */
 function startWarm(items){Snd.init();Snd.click();newRound(Object.assign({kind:'warm',ids:items.map(x=>x.id)},carried()));
   RD.queue=items.flatMap(x=>Array.from({length:x.n},()=>({p:uniqueGen(x.id,1),kind:'warm'})));RD.mainTotal=RD.queue.length;beginPlay()}
-function startFix(cid){Snd.init();Snd.click();newRound({kind:'fix',concept:cid});
+function startFix(cid){if(tutFirst())return;Snd.init();Snd.click();newRound({kind:'fix',concept:cid});
   RD.queue=fixItems(cid).map(q=>({p:q,kind:'prac',concept:cid}));RD.fixTotal=RD.queue.length;RD.mainTotal=RD.fixTotal;beginPlay()}
 /* a kid set to start at a grade (KIDS start) gets a first check that counts everything below it as known */
 const floorOf=k=>k.start?Math.min(gradeOf(k),k.start+gradeOf(k)-k.grade):0;
@@ -19810,26 +19815,42 @@ function startPre(){Snd.init();Snd.click();const p=P();if(tutPending(p)){startTu
    At the end of every block (practice or assessment) she goes over each problem she got wrong, before anything else:
    the problem again, what she answered and the right answer, the worked shortcut, then the problem broken into small
    steps that she answers one at a time. The list lives in the save (p.tut) until she has been through it, so closing
-   the game doesn't skip it; it picks up at the problem she was on. */
-const TUT_MAX=8;
+   the game doesn't skip it; it picks up at the problem she was on.
+   After the last mistake on each concept come new problems like it, at the same level (Yan, 11/29/2026: "go over their
+   incorrect answers and make them do a couple extra to reinforce the concept"): practice until 2 are right on the
+   first try, at most 4. They have hints, a second try and break-down steps, like practice, and never change a level.
+   p.tut.ph is set once she is on them (picking up goes straight back to them), xn counts them and xo the right ones. */
+const TUT_MAX=8,TUT_MORE=2,TUT_MORE_MAX=4;
 const tutPending=p=>!!(p&&p.tut&&!p.tut.done&&p.tut.items&&p.tut.items.length&&p.tut.i<p.tut.items.length);
+/* the mistakes on one concept sit together, in the order the concepts first came up, so the extra problems follow them */
 function tutSet(p,from,items){if(window.__mwNoTut)return null;const seen=new Set(),L=[];items.forEach(x=>{const k=x.id+':'+x.seed;if(!S[x.id]||typeof x.seed!=='number'||seen.has(k))return;seen.add(k);L.push(x)});
-  p.tut=L.length?{t:Date.now(),from,i:0,done:false,items:L.slice(-TUT_MAX)}:null;return L.length?p.tut:null}
+  const K=L.slice(-TUT_MAX),at={};K.forEach((x,i)=>{if(at[x.id]==null)at[x.id]=i});K.sort((a,b)=>at[a.id]-at[b.id]);
+  p.tut=K.length?{t:Date.now(),from,i:0,done:false,ph:0,xn:0,xo:0,items:K}:null;return p.tut}
+/* the last mistake on its concept in the list: the extra problems come after it */
+const tutLast=(T,i)=>!T.items.slice(i+1).some(y=>y.id===T.items[i].id);
 /* the wrong answers of a practice block: problems missed twice, and memory-check problems missed or not remembered */
 function tutFromBlock(p,bk){return tutSet(p,'practice',(bk.q||[]).filter(q=>q[4]!=='s'&&!q[6]&&q[2]!=null).map(q=>({id:q[0],d:q[1]|0,seed:q[2],typed:q[9]?null:q[8],sk:q[9]?1:0,mc:q[4]==='a'?1:0})))}
 /* the wrong answers of an assessment block (not the ones she said she hasn't learned yet) */
 function tutFromPre(p,pre,bi){return tutSet(p,'asm',CO.asmQuestions(pre).filter(q=>q[9]===bi&&!q[8]&&!q[3]&&!q[4]&&q[6]!=null).map(q=>({id:q[1],d:q[2]|0,seed:q[6],typed:q[7]})))}
 function startTut(){Snd.init();Snd.click();const p=P();if(!tutPending(p))return openHub();const T=p.tut;newRound({kind:'tut'});RD.queue=[];
-  T.items.forEach((x,i)=>{if(i<T.i)return;const q=fromRef({id:x.id,d:x.d,seed:x.seed});if(!q)return;RD.queue.push({p:q,kind:'tut',ti:i,x});
-    (q.steps||[]).forEach((st,j)=>{st.ref=Object.assign({},q.ref,{step:j});RD.queue.push({p:st,kind:'step',ti:i})})});
+  T.items.forEach((x,i)=>{if(i<T.i)return;const q=fromRef({id:x.id,d:x.d,seed:x.seed});if(!q)return;RD.keys.add(q.key);const ex=tutLast(T,i);
+    if(!(i===T.i&&T.ph)){RD.queue.push({p:q,kind:'tut',ti:i,x,ex});
+      (q.steps||[]).forEach((st,j)=>{st.ref=Object.assign({},q.ref,{step:j});RD.queue.push({p:st,kind:'step',ti:i})})}
+    if(ex)RD.queue.push({kind:'more',ti:i,id:x.id,d:x.d|0})});
   RD.mainTotal=T.items.length;RD.mainDone=T.i;if(!RD.queue.length){T.done=true;T.t=Date.now();persist();return openHub()}beginPlay()}
+/* the next extra problem on a mistake's concept, made when its turn comes; null once 2 are right or 4 are done */
+function tutMore(it){const T=P().tut;if(!T||!S[it.id]||(T.xo|0)>=TUT_MORE||(T.xn|0)>=TUT_MORE_MAX)return null;
+  T.i=it.ti;T.ph=1;RD.mainDone=it.ti;return {p:uniqueGen(it.id,it.d),kind:'more',ti:it.ti,id:it.id,d:it.d}}
+/* an extra problem answered (right, or missed twice): one that wasn't right on the first try brings another */
+function moreDone(it,first){const T=P().tut;if(!T)return;T.xn=(T.xn|0)+1;if(first)T.xo=(T.xo|0)+1;
+  if((T.xo|0)<TUT_MORE&&(T.xn|0)<TUT_MORE_MAX)RD.queue.unshift({kind:'more',ti:it.ti,id:it.id,d:it.d})}
 /* one mistake, shown again: no keys, just what happened and how it works */
-function showTut(it){const p=it.p,x=it.x,T=P().tut,n=T.items.length;T.i=it.ti;RD.mainDone=it.ti;
+function showTut(it){const p=it.p,x=it.x,T=P().tut,n=T.items.length;T.i=it.ti;T.ph=0;T.xn=0;T.xo=0;RD.mainDone=it.ti;
   $('#answerArea').hidden=true;$('#checkBtn').hidden=true;$('#hintBtn').hidden=true;$('#skipBtn').hidden=true;$('#backBtn').hidden=true;
   let her='';if(x.sk)her=x.mc?'You said you didn’t remember this one.':'You skipped this one.';else if(x.typed!=null){let v=null;try{v=MW.parse(p,x.typed)}catch(e){}her=`You answered <b>${v!=null?MW.ansText(p,v):esc(x.typed)}</b>.`}else her='You missed this one.';
   const more=(p.steps||[]).length;
-  showFb('try',`<div class="fb-h">Mistake ${it.ti+1} of ${n}</div><div>${her} The answer is <b>${MW.ansText(p)}</b>.</div><div>Here is how it works:</div><ol class="steps">${p.how.map(h=>`<li>${h}</li>`).join('')}</ol>${p.howVis?`<div class="vis-wrap">${p.howVis}</div>`:''}${more?`<div>Now you try it, one small step at a time.</div>`:''}`);
-  $('#nextQBtn').hidden=false;$('#nextQBtn').textContent=more?'Step by step':it.ti+1<n?'Next mistake':'Done';RD.phase='done';
+  showFb('try',`<div class="fb-h">Mistake ${it.ti+1} of ${n}</div><div>${her} The answer is <b>${MW.ansText(p)}</b>.</div><div>Here is how it works:</div><ol class="steps">${p.how.map(h=>`<li>${h}</li>`).join('')}</ol>${p.howVis?`<div class="vis-wrap">${p.howVis}</div>`:''}${more?`<div>Now you try it, one small step at a time.${it.ex?' Then two more like it.':''}</div>`:it.ex?'<div>Now you try two more like it.</div>':''}`);
+  $('#nextQBtn').hidden=false;$('#nextQBtn').textContent=more?'Step by step':it.ex?'Try one like it':it.ti+1<n?'Next mistake':'Done';RD.phase='done';
   bubble($('#playBubble'),'Mistakes help you learn!');persist()}
 const quiet=()=>!!RD&&(RD.kind==='pre'||RD.kind==='audit');
 /* a round of practice (a concept, a review mix, a memory check that counted) inside a block that still has problems
@@ -19862,14 +19883,14 @@ function nextItem(){if(RD.queue.length)return RD.queue.shift();if(RD.stop)return
 
 let KP=null,ANS=null;
 const counted=it=>it.kind==='main'||it.kind==='rev'||it.kind==='prac'||it.kind==='warm';
-function nextQ(){const it=nextItem();if(!it){finishRound();return}
+function nextQ(){let it=nextItem();while(it&&it.kind==='more'&&!it.p)it=tutMore(it)||nextItem();if(!it){finishRound();return}
   if(it.kind==='help'){openHelp(it.p.skill,true);return}
   disarm();RD.cur=it;RD.tries=it.tries0|0;delete it.tries0;RD.usedHint=false;RD.phase='ask';RD.t0=Date.now();KP=null;
   RD.part=it.p.first&&it.kind!=='step'&&it.kind!=='tut'?1:0;delete it.t1;delete it.ok1;
   $('#backBtn').hidden=!((it.kind==='pre'||it.kind==='aud')&&RD.undo&&RD.undo.length);
   const p=it.p,cid=it.concept||p.concept;
   const bd=$('#qBadge');bd.hidden=false;bd.className='q-badge'+(it.kind==='step'?' build':it.kind==='fix'||it.kind==='prac'||cid?' fix':'');
-  bd.textContent=it.kind==='warm'?'Warm-up: '+conceptName(p.skill):it.kind==='tut'?'Going over a mistake':RD.kind==='tut'&&it.kind==='step'?`Mistake ${it.ti+1} of ${P().tut.items.length} · step by step`:it.kind==='aud'?'Memory check':it.kind==='step'?'Step by step':cid?'Tricky spot: '+conceptName(cid):it.kind==='rev'?'Review: '+conceptName(p.skill):it.kind==='pre'?`${P().pre&&P().pre.by==='parent'?'Assessment':'Placement'} · ${CO.STR.find(s=>s.id===it.nx.strand).name}`:RD.kind==='test'?'Test out · hard':['Easy','Medium','Hard'][p.d]+` · level ${p.d+1} of 3`;
+  bd.textContent=it.kind==='warm'?'Warm-up: '+conceptName(p.skill):it.kind==='more'?'More practice':it.kind==='tut'?'Going over a mistake':RD.kind==='tut'&&it.kind==='step'?`Mistake ${it.ti+1} of ${P().tut.items.length} · step by step`:it.kind==='aud'?'Memory check':it.kind==='step'?'Step by step':cid?'Tricky spot: '+conceptName(cid):it.kind==='rev'?'Review: '+conceptName(p.skill):it.kind==='pre'?`${P().pre&&P().pre.by==='parent'?'Assessment':'Placement'} · ${CO.STR.find(s=>s.id===it.nx.strand).name}`:RD.kind==='test'?'Test out · hard':['Easy','Medium','Hard'][p.d]+` · level ${p.d+1} of 3`;
   const pp=!!p.paper,mk=pp?'paper':'head';setMode($('#qMode'),pp,it.kind==='step'?(pp?'Write this step on your paper':'One small step'):'',!!RD.mode&&RD.mode!==mk);RD.mode=mk;
   const qc=$('#play .qcard');qc.classList.toggle('paper',pp);qc.classList.toggle('head',!pp);
   $('#qVis').innerHTML=p.vis||(it.kind==='step'&&p.pvis)||'';
@@ -19925,7 +19946,7 @@ let fitT=0;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(()=
 /* anything shown, hidden or redrawn in the card (feedback, hint, keys folding away, part 2, Next) fits the screen again */
 {let raf=0;fitObs=new MutationObserver(()=>{if(FITTING||screen!=='play')return;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>fitQ())});
   fitObs.observe($('#play .qcard'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})}
-function renderDots(pop){const d=$('#dots');if(RD.kind==='tut'){const n=P().tut?P().tut.items.length:0;d.innerHTML=`<span class="streak">Mistake ${Math.min((RD.cur&&RD.cur.ti|0)+1,n)} of ${n}</span>`;return}if(RD.kind==='audit'){d.innerHTML=`<span class="streak">${Math.min(RD.mainDone+1,RD.mainTotal)} of ${RD.mainTotal}</span>`;return}if(RD.kind==='pre'){const pr=CO.pretestProgress(P().pre);d.innerHTML=`<span class="streak">Part ${Math.min(pr.done+1,pr.total)} of ${pr.total}</span>`;return}
+function renderDots(pop){const d=$('#dots');if(RD.kind==='tut'){const T=P().tut,n=T?T.items.length:0,c=RD.cur;d.innerHTML=`<span class="streak">${c&&c.kind==='more'&&T?`${Math.min(T.xo|0,TUT_MORE)} of ${TUT_MORE} right`:`Mistake ${Math.min((c&&c.ti|0)+1,n)} of ${n}`}</span>`;return}if(RD.kind==='audit'){d.innerHTML=`<span class="streak">${Math.min(RD.mainDone+1,RD.mainTotal)} of ${RD.mainTotal}</span>`;return}if(RD.kind==='pre'){const pr=CO.pretestProgress(P().pre);d.innerHTML=`<span class="streak">Part ${Math.min(pr.done+1,pr.total)} of ${pr.total}</span>`;return}
   let h='';const total=RD.mainTotal;for(let i=0;i<total;i++){const r=RD.results[i];h+=`<i class="${r===true?'ok':r===false?'no':i===RD.results.length&&RD.cur&&counted(RD.cur)?'now':''}${pop&&i===RD.results.length-1?' pop':''}"></i>`}d.innerHTML=h}
 function setMood(m){const s=$('#playHero svg');if(s)s.setAttribute('data-mood',m)}
 
@@ -20007,7 +20028,8 @@ function noClue(){const it=RD.cur,p=it.p,pl=P(),quietQ=it.kind==='pre'||it.kind=
   $('#clueBtn').hidden=true;persist();openHelp(p.skill,true,null,{clue:true,d:p.d|0,back:quietQ?'questions':'problem'})}
 $('#clueBtn').onclick=()=>{if(!RD||RD.phase!=='ask'||!RD.cur)return;Snd.init();if(!armed('clueBtn','Tap again: I have no clue'))return;noClue()};
 $('#nextQBtn').onclick=()=>{Snd.click();nextQ()};
-$('#quitBtn').onclick=()=>{Snd.click();persist();if(RD&&RD.kind!=='pre'&&RD.mainDone+RD.results.length>0){finishRound(true);return}RD=null;endRound();persist();openHub()};
+/* stopping part way through going over mistakes keeps the rest for later (it used to count them all as gone over) */
+$('#quitBtn').onclick=()=>{Snd.click();persist();if(RD&&RD.kind!=='pre'&&RD.kind!=='tut'&&RD.mainDone+RD.results.length>0){finishRound(true);return}RD=null;endRound();persist();openHub()};
 function showFb(cls,html){const fb=$('#feedback');fb.hidden=false;fb.className='feedback '+cls;fb.innerHTML=html}
 
 /* ---------- checking an answer ---------- */
@@ -20048,8 +20070,9 @@ function onRight(el){const it=RD.cur,p=it.p,first=RD.tries===0,k=lookOf(player),
   if(it.kind!=='step'){
     if(first){RD.streak++;RD.bestStreak=Math.max(RD.bestStreak,RD.streak)}
     if(counted(it)){RD.results.push(first);if(it.kind!=='prac'){RD.mainDone++;if(first)RD.right++}else if(first)RD.fixRight++}
+    if(it.kind==='more'){moreDone(it,first);if(first)RD.right++}
     const cid=it.concept||p.concept;
-    if(first){award(it.kind==='prac'||it.kind==='fix'||cid?6:10);if(cid)recordFix(cid);else if(it.kind==='warm'&&pl.mist[p.skill])recordFix(p.skill)}
+    if(first){award(it.kind==='prac'||it.kind==='fix'||it.kind==='more'||cid?6:10);if(cid)recordFix(cid);else if((it.kind==='warm'||it.kind==='more')&&pl.mist[p.skill])recordFix(p.skill)}
     if(first&&it.kind==='rev'){CO.record(pl,p.skill,true,true,RD.usedHint)}
     if(first&&RD.kind==='learn'&&it.kind==='main'){const ev=CO.record(pl,p.skill,true,true,RD.usedHint);
       if(ev.levelUp!=null){RD.lvUps++;fanfare=true;award(15);extra=`<div><b>Level ${ev.levelUp+1} of 3!</b> The problems get a little harder now.</div>`;toast(`Level up! Level ${ev.levelUp+1} of 3`)}
@@ -20076,7 +20099,7 @@ function onRight(el){const it=RD.cur,p=it.p,first=RD.tries===0,k=lookOf(player),
    miss, and the idea behind the mistake is noted as a tricky spot */
 function missOnce(it,diag){const p=it.p,pl=P();it.diag=diag;RD.streak=0;$('#streak').textContent='';
     if(it.kind!=='step'){
-      const learning=RD.kind==='learn'||RD.kind==='test'?RD.skill:RD.kind==='fix'?RD.concept:it.kind==='warm'?p.skill:null,cid=it.concept||p.concept||(it.kind==='warm'?p.skill:null);
+      const own=it.kind==='warm'||it.kind==='more',learning=RD.kind==='learn'||RD.kind==='test'?RD.skill:RD.kind==='fix'?RD.concept:own?p.skill:null,cid=it.concept||p.concept||(own?p.skill:null);
       if(RD.kind==='learn'&&it.kind==='main'){const ev=CO.record(pl,p.skill,false,true,RD.usedHint);if(ev.levelDown!=null)toast(`Back to level ${ev.levelDown+1} for a little more practice.`)}
       if(it.kind==='rev'){CO.reviewResult(pl,p.skill,false);CO.record(pl,p.skill,false,true,false)}
       const spot=it.kind==='rev'?(CO.spotFor(pl,it.diag,null)||p.skill):CO.spotFor(pl,it.diag,learning);
@@ -20094,14 +20117,16 @@ function onWrong(v,el){const it=RD.cur,p=it.p,pl=P();if(it.kind==='pre'||it.kind
   /* second miss: show the worked shortcut, then break it down */
   logAns(it.kind==='step'?'step':'q',false,false);
   RD.phase='done';if(counted(it)){RD.results.push(false);if(it.kind!=='prac')RD.mainDone++}
+  if(it.kind==='more')moreDone(it,false);
   $('#answerArea').hidden=true;
   const sp=it.spot&&it.spot!==p.skill?it.spot:null;
   showFb('bad',`<div class="fb-h">The answer is ${MW.ansText(p)}</div><div>${p.paper&&it.kind!=='step'?'Compare your paper with these lines. Find the first line where your work is different: that is the step to fix.':'Here is the shortcut:'}</div><ol class="steps">${p.how.map(h=>`<li>${h}</li>`).join('')}</ol>${p.howVis?`<div class="vis-wrap">${p.howVis}</div>`:''}${sp?`<div><span class="fb-spot">Tricky spot: ${esc(conceptName(sp))}</span> We'll practice that idea too.</div>`:''}`);
   let label='Next';
   /* not getting it: the second shown answer in a round (or under half right after six tries) brings a help lesson */
   if(RD.kind==='learn'&&it.kind==='main'){RD.reveals=(RD.reveals||0)+1;if(!RD.helped&&helpTrigger(pl,p.skill)){RD.helped=1;RD.queue.unshift({kind:'help',p:{skill:p.skill}});label='Watch a short lesson'}}
-  if(label==='Next'&&it.kind!=='step'&&p.steps&&p.steps.length&&!RD.inserted[p.key]){RD.inserted[p.key]=1;RD.queue.unshift(...p.steps.map((q,i)=>{if(p.ref)q.ref=Object.assign({},p.ref,{step:i});return {p:q,kind:'step'}}));label="Let's break it down"}
-  if(it.kind!=='step'&&sp&&RD.kind!=='fix'&&!RD.inserted[sp]){RD.inserted[sp]=1;RD.endQ.push(...fixItems(sp,true).map(q=>({p:q,kind:'fix',concept:sp})))}
+  if(label==='Next'&&it.kind!=='step'&&p.steps&&p.steps.length&&!RD.inserted[p.key]){RD.inserted[p.key]=1;RD.queue.unshift(...p.steps.map((q,i)=>{if(p.ref)q.ref=Object.assign({},p.ref,{step:i});return {p:q,kind:'step',ti:it.ti}}));label="Let's break it down"}
+  /* going over mistakes stays on its own concepts: a tricky spot found there goes to the map, not onto the end */
+  if(it.kind!=='step'&&sp&&RD.kind!=='fix'&&RD.kind!=='tut'&&!RD.inserted[sp]){RD.inserted[sp]=1;RD.endQ.push(...fixItems(sp,true).map(q=>({p:q,kind:'fix',concept:sp})))}
   $('#nextQBtn').hidden=false;$('#nextQBtn').textContent=label;$('#checkBtn').hidden=true;$('#hintBtn').hidden=true;renderDots();
   bubble($('#playBubble'),label==='Next'?'Now you know the trick!':'Let’s take it one step at a time.');persist()}
 /* after an assessment answer: no word on right or wrong. The same tick, the same short note and the same pause either
@@ -20144,7 +20169,9 @@ function finishRound(early){const p=P(),k=lookOf(player);if(!RD)return;clearTime
     note=m&&m.ok>=3?'Fixed! That idea is solid now.':`${R0.fixRight} of ${R0.fixTotal} practice problems right the first time. Fixed after 3 in a row.`;
     if(R0.deeperAdded)note+=` Next, go one step back with “${conceptName(R0.deeperAdded)}”, which is in your tricky spots.`}
   else if(R0.kind==='tut'){sub='Going over your mistakes';const n=p.tut?p.tut.items.length:0;if(p.tut){p.tut.done=true;p.tut.i=n;p.tut.t=Date.now()}
-    title='All gone over!';note=`You went over ${n===1?'the problem':'all '+n+' problems'} you missed, one step at a time. Each mistake teaches you something.`}
+    /* a block opened just before it (mistakes left from an earlier day) starts its clock now */
+    {const b=blkLive(p);if(b&&!(b.n|0)){b.t0=b.t=Date.now()}}
+    title='All gone over!';note=`You went over ${n===1?'the problem':'all '+n+' problems'} you missed, one step at a time, and practised more like ${n===1?'it':'them'}. Each mistake teaches you something.`}
   else if(R0.kind==='pre'){const pre=p.pre;sub=checkName(pre);
     if(pre&&!CO.pretestNext(pre)){const more=CO.pretestAdvance(pre);pre.t=Date.now();tutFromPre(p,pre,pre.bi-1);
       if(!more){pre.done=true;const res=CO.pretestApply(p,pre);p.apace=Math.round((p.apace?(p.apace+pre.pace)/2:pre.pace)*100)/100;title='All done!';note=`${res.total} concepts you already know are marked mastered. They'll come back now and then for review.`}
@@ -20196,7 +20223,7 @@ function finishRound(early){const p=P(),k=lookOf(player);if(!RD)return;clearTime
   $('#hubBtn').textContent=bEnd?'Back to the map':'Map';$('#hubBtn').hidden=false;
   if(R0.kind==='tut'){nb.hidden=true;$('#againBtn').hidden=true;$('#hubBtn').textContent='Back to the map';rb.hidden=true}
   if(tutPending(p)&&R0.kind!=='tut'){const n=p.tut.items.length;nb.hidden=false;nb.textContent=`Go over my mistakes (${n})`;nb.onclick=()=>startTut();$('#againBtn').hidden=true;$('#hubBtn').hidden=true;
-    $('#resNote').textContent=($('#resNote').textContent+' ').trimStart()+`First, let’s go over the ${n===1?'problem':n+' problems'} you missed, step by step.`}
+    $('#resNote').textContent=($('#resNote').textContent+' ').trimStart()+`First, let’s go over the ${n===1?'problem':n+' problems'} you missed, step by step, and try a few more like ${n===1?'it':'them'}.`}
   if(starsShown)for(let i=0;i<starsShown;i++)setTimeout(()=>Snd.star(i),300+i*250);
   if(!early)setTimeout(()=>fxConfetti(R0.masteredNow||(R0.kind==='pre'&&preDone(p))?160:70),250);Snd.win()}
 let LAST=null;const AUD={};

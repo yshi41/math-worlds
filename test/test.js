@@ -553,10 +553,38 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
     await ev(p, () => document.querySelector('#nextLessonBtn').click()); await wait(200);
     const t1 = await ev(p, () => ({ kind: window.__mw.RD.kind, cur: window.__mw.RD.cur.kind, fb: document.querySelector('#feedback').textContent, keys: document.querySelector('#answerArea').hidden, btn: document.querySelector('#nextQBtn').textContent }));
     check(t1.kind === 'tut' && t1.cur === 'tut' && /Mistake 1 of/.test(t1.fb) && /You answered/.test(t1.fb) && /The answer is/.test(t1.fb) && t1.keys, 'each mistake shows her answer, the right answer and how it works (' + JSON.stringify(t1) + ')');
-    let steps = 0;
-    for (let i = 0; i < 80 && !(await resultsShown(p)); i++) { const c = await cur(p); if (!c) break; if (c.phase === 'ask') { steps++; await answer(p, true); } await next(p); await wait(1200 * 0 + 60); }
-    const t2 = await ev(p, () => ({ res: !document.querySelector('#results').hidden, title: document.querySelector('#resTitle').textContent, done: window.__mw.saves.riley.tut.done, map: !document.querySelector('#hubBtn').hidden }));
+    /* the list keeps each concept's mistakes together, and practice can't start around it */
+    const ids0 = await ev(p, () => window.__mw.saves.riley.tut.items.map(x => x.id));
+    check(ids0.every((id, i) => ids0.indexOf(id) === i || ids0[i - 1] === id), 'the mistakes on one concept sit together (' + ids0.join(' ') + ')');
+    await ev(p, () => { window.__mw.openHub(); });
+    const hub0 = await ev(p, () => document.querySelector('#nextTitle').textContent);
+    await ev(p, () => window.__mw.startReview()); await wait(150);
+    const rk = await ev(p, () => window.__mw.RD && window.__mw.RD.kind);
+    check(/Go over your mistakes/.test(hub0) && rk === 'tut', 'the map says to go over the mistakes first, and a review mix started from it opens them instead (' + hub0 + ', ' + rk + ')');
+    /* stopping part way keeps the rest for later */
+    check(ids0.length >= 2, 'more than one mistake to go over (' + ids0.length + ')');
+    await next(p); for (let i = 0; i < 40; i++) { const c = await cur(p); if (!c || c.kind === 'tut') break; if (c.phase === 'ask') await answer(p, true); await next(p); await wait(60); }
+    const q1 = await ev(p, () => ({ i: window.__mw.saves.riley.tut.i, kind: window.__mw.RD && window.__mw.RD.cur && window.__mw.RD.cur.kind }));
+    await ev(p, () => document.querySelector('#quitBtn').click()); await wait(150);
+    const q0 = await ev(p, () => ({ hub: !document.querySelector('#hub').hidden, done: window.__mw.saves.riley.tut.done, i: window.__mw.saves.riley.tut.i }));
+    check(q0.hub && !q0.done && q0.i === q1.i && q1.i >= 1, 'leaving part way keeps the rest of the mistakes for later, from the one she was on (' + JSON.stringify([q1, q0]) + ')');
+    await ev(p, () => window.__mw.startBlock()); await wait(200);
+    /* after each concept's last mistake: new problems like it, until 2 are right first try. The first one is missed twice
+       here, so it brings a third. */
+    let steps = 0, more = [], missedOne = false;
+    for (let i = 0; i < 300 && !(await resultsShown(p)); i++) { const c = await cur(p); if (!c) break;
+      if (c.phase === 'ask') { steps++;
+        if (c.kind === 'more') { const x = await ev(p, () => { const R = window.__mw.RD, T = window.__mw.saves.riley.tut; return { id: R.cur.p.skill, d: R.cur.p.d, ti: R.cur.ti, badge: document.querySelector('#qBadge').textContent, dots: document.querySelector('#dots').textContent, last: T.items.slice(R.cur.ti + 1).every(y => y.id !== T.items[R.cur.ti].id), item: T.items[R.cur.ti] }; });
+          more.push(x);
+          if (!missedOne) { missedOne = true; await answer(p, false); await answer(p, false); } else await answer(p, true); }
+        else await answer(p, true); }
+      await next(p); await wait(60); }
+    const t2 = await ev(p, () => ({ res: !document.querySelector('#results').hidden, title: document.querySelector('#resTitle').textContent, note: document.querySelector('#resNote').textContent, done: window.__mw.saves.riley.tut.done, map: !document.querySelector('#hubBtn').hidden, items: window.__mw.saves.riley.tut.items.map(x => x.id) }));
     check(t2.res && /gone over/i.test(t2.title) && t2.done && t2.map && steps >= 1, 'she works through the steps of each mistake, then the map opens again (' + steps + ' steps, ' + JSON.stringify(t2) + ')');
+    const byC = {}; more.forEach(x => { byC[x.id] = (byC[x.id] || 0) + 1; });
+    const cs = [...new Set(t2.items.filter((id, i) => i >= q0.i && t2.items.lastIndexOf(id) === i))], firstC = more.length ? more[0].id : null;
+    check(more.length && cs.every(id => byC[id] === (id === firstC ? 3 : 2)) && more.every(x => x.last && x.id === x.item.id && x.d === (x.item.d | 0) && x.badge === 'More practice' && /^\d of 2 right$/.test(x.dots)),
+      'each concept missed gets 2 more problems like it at the same level after its last mistake, and a missed one brings one more (' + JSON.stringify(byC) + ', ' + JSON.stringify(more.map(x => [x.id, x.d, x.dots])) + ')');
     await ev(p, () => { window.__mwNoTut = true; }); }
   /* an assessment block keeps going past 20 minutes until its parts are done */
   await ev(p, () => { const pl = window.__mw.saves.riley; pl.pre = window.COACH.pretestStart(3); pl.pre.t = Date.now(); pl.pre.bt = 2 * window.COACH.BLOCK_MS; window.__mw.startPre(); }); await wait(200);

@@ -261,6 +261,19 @@ the wrong answers, not the ones she said she hasn't learned yet, and not parts s
 asked again). At most 8, the latest. The list is kept in the save (`tut`: items with concept, level, seed and what she
 typed, `i` the one she is on, `done`), so closing the game doesn't skip it, and it picks up at the problem she was on.
 
+**More like it (Yan, 11/29/2026: "make them do a couple extra to reinforce the concept").** The mistakes on one concept
+sit together, and after the last of them come new problems on that concept at the same level, badged "More practice",
+until 2 are right on the first try, at most 4 (`TUT_MORE`, `TUT_MORE_MAX`, `tutMore`, `moreDone`). They work like
+practice: a hint, a second try, the worked answer and its break-down steps. They count in the day's problems and fix a
+tricky spot like a warm-up does, but never change a concept's level or the block, and a tricky spot found in them goes to
+the map instead of the end of the review. Picking up part way through them goes straight back to them (`tut.ph`, with
+`xn` extras done and `xo` right first try).
+
+It can't be stepped around: Stop keeps the rest for later (it used to count them all as gone over), the map's top card
+becomes **Go over your mistakes**, and every way into practice (a block, a concept, a review mix, a tricky spot, a
+test-out, an assessment) opens it first. A block left part way on an earlier day has its mistakes gone over too, when
+the next block starts.
+
 ## Memory checks
 
 Every concept mastered in the game is checked again 1, 3, 9, 27 and 81 days after it is mastered, then every 81 days.
