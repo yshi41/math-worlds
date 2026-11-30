@@ -13,6 +13,14 @@ The plan, with every concept's grade and strand, is in [docs/CONCEPTS.md](docs/C
 Every answer is typed on an on-screen keypad or a keyboard. The keypad only shows the extra keys a grade needs:
 `.`, `/` and `−` come in from 4th to 6th grade, and `r` for remainders.
 
+Fractions are typed the same way every time, and the box shows it as they go (Yan, 11/30/2026: "make it less
+ambiguous as to how to input them"). The fraction key shows a stacked fraction and says "fraction", not a bare `/`.
+The mixed-number key shows `1` beside a fraction and says "mixed number". When the answer is a fraction, the answer
+box starts as an empty stacked fraction. Digits go into the top box until the fraction key is pressed, then into the
+bottom box, and the box being filled is lit. The mixed-number key moves what was typed out to the whole-number place.
+The hint under the box works an example with pictures of the keys (3, fraction key, 4 → ¾; 1, mixed-number key, 2,
+fraction key, 3 → 1⅔). The keyboard still takes `/` and space.
+
 What is typed always shows in the answer box (Yan, 11/26/2026: "sometimes stops allowing inputs in the middle of
 question blocks"). The practice screen and the help lesson each have a place for a keypad. A lesson used to leave its
 last keypad behind, hidden, and the game found the answer box by its id, which gave it the hidden one. So after any
@@ -46,7 +54,7 @@ Every problem is laid out the same way (`layout` in `src/core.js`), so a child t
   then the text, keys and gaps shrink, and last the whole card scales down until it fits. `fitHL` scales the lesson card.
   `node test/fit-states.js ../index.html` checks every grade 2-8 concept at every level in all five states on seven
   screens (360×600 and 390×664 and 430×740 phones, 820×1050 and 1180×740 tablets, 1366×657 and 1280×600 laptops): 0
-  scroll; it also lists cards scaled under 75% (12, all on the 360×600 phone, smallest 66%). `node test/fit-help.js
+  scroll; it also lists cards scaled under 75% (16, all on the 360×600 phone, smallest 66%). `node test/fit-help.js
   ../index.html` walks every lesson. `node test/fit-shot.js ../index.html <folder> id/level ...` takes screenshots.
 
 `test/concepts.test.js` holds every concept in grades 2 to 8 to reading limits, over 200 problems a level:

@@ -593,19 +593,34 @@ const typedOf=(it,v)=>{const raw=KP&&KP.raw?KP.raw:MW.rawFor(partQ(),v);return R
    in practice went into that hidden box and the box on screen stayed empty until the page was reloaded (fixed
    11/26/2026; test/keypad.js types with real taps and reads the box on screen). */
 const kpBox=()=>KP&&KP.box&&KP.box.isConnected?KP.box:null;
+const stackFr=(n,d,cls)=>`<span class="fr${cls?' '+cls:''}"><span class="fr-n">${n}</span><span class="fr-d">${d}</span></span>`;
+const KEY_FR='<span class="kfr" aria-hidden="true"><i></i><b></b><i></i></span>';
+const KEY_MIX='<span class="kmix" aria-hidden="true">1</span>'+KEY_FR;
 function buildKeypad(area,p){document.querySelectorAll('.kp').forEach(k=>k.remove());
   const kind=p.type==='money'?(p.fmt==='d'?'dollars':'cents'):p.type;KP={p,kind,raw:'',box:null};ANS={kind:'keypad'};
   const extra=MW.keysFor(p),one=extra.length===1?extra[0]:'',top=extra.length>1?extra:[];
-  const key=k=>`<button type="button" class="key${k?'':' blank'}${k===' '?' key-sm':''}" data-k="${k}" ${k?'':'tabindex="-1" aria-hidden="true"'}${k===' '?' aria-label="space, for mixed numbers"':''}>${k===' '?'space':k}</button>`;
-  const hint=kind==='time'?(p.dur?'Type hours, then minutes: 1 4 5 for 1 hour 45 minutes':'Type the time: 3 1 5 for 3:15'):kind==='rem'?'Tap r between the answer and the leftovers: 3 r 2':kind==='frac'?'Fractions: 3/4'+(p.low?', in lowest terms':extra.includes(' ')?' · mixed numbers: 1 space 2/3':''):'';
+  /* Fractions are typed top number, fraction key, bottom number, and the box draws them stacked as they go, with an
+     empty box where the next number goes (Yan, 11/30/2026: "make it less ambiguous as to how to input them"). The
+     fraction key shows a stacked fraction, not a bare "/", and the mixed-number key shows a whole number beside one. */
+  const kLabel={'/':KEY_FR,' ':KEY_MIX},kAria={'/':'fraction: top number, then this, then bottom number',' ':'mixed number: whole number, then this, then the fraction'};
+  const kWord={'/':'fraction',' ':'mixed number'};
+  const key=k=>`<button type="button" class="key${k?'':' blank'}${k===' '?' key-sm':''}${kWord[k]?' key-fr':''}" data-k="${k}" ${k?'':'tabindex="-1" aria-hidden="true"'}${kAria[k]?` aria-label="${kAria[k]}"`:''}>${kWord[k]?`<span class="kicon">${kLabel[k]}</span><small aria-hidden="true">${kWord[k]}</small>`:k}</button>`;
+  const chip=k=>`<span class="kp-chip">${kLabel[k]||k}</span>`,then=' → ';
+  const fracHint=`<span class="kp-how fr1">Fraction: 3 ${chip('/')} 4${then}${stackFr('3','4')}</span>`+(p.low?' <span class="kp-how">in lowest terms</span>':'')+(extra.includes(' ')?`<span class="kp-how mix">Mixed number: 1 ${chip(' ')} 2 ${chip('/')} 3${then}1${stackFr('2','3')}</span>`:'');
+  const hint=kind==='time'?(p.dur?'Type hours, then minutes: 1 4 5 for 1 hour 45 minutes':'Type the time: 3 1 5 for 3:15'):kind==='rem'?'Tap r between the answer and the leftovers: 3 r 2':kind==='frac'?fracHint:'';
   const wrap=document.createElement('div');wrap.className='kp';
   wrap.innerHTML=`<div class="kp-display" id="kpDisp" aria-live="polite"></div>${hint?`<div class="kp-hint">${hint}</div>`:''}${top.length?`<div class="kp-keys" style="grid-template-columns:repeat(${top.length},1fr)">${top.map(key).join('')}</div>`:''}<div class="kp-keys">${['1','2','3','4','5','6','7','8','9',one,'0','⌫'].map(key).join('')}</div>`;
   area.append(wrap);KP.box=wrap.querySelector('.kp-display');wrap.querySelectorAll('.key').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();Snd.init();kpPress(b.dataset.k)}));kpRender()}
-function kpRender(){if(!KP)return;const r=KP.raw,el=kpBox();if(!el)return;let h;
+function kpRender(){if(!KP)return;const r=KP.raw,el=kpBox();if(!el)return;let h,m;
   if(KP.kind==='time')h=!r?'<span class="ph">_:__</span>':r.length<=2&&!KP.p.dur?`${r}<span class="ph">:__</span>`:r.length<=2?`<span class="ph">0:</span>${r.padStart(2,'0')}`:`${r.slice(0,-2)}:${r.slice(-2)}`;
   else if(KP.kind==='dollars')h='$'+(r||'<span class="ph">0.00</span>');
   else if(KP.kind==='cents')h=(r||'<span class="ph">?</span>')+'<span class="unit">¢</span>';
   else if(KP.kind==='rem')h=r?esc(r.replace('r',' r ')):'<span class="ph">?</span>';
+  else if((KP.kind==='num'||KP.kind==='frac')&&(/[\/ ]/.test(r)||KP.kind==='frac'&&!(KP.p.ans&&KP.p.ans.d===1)&&!r.includes('.'))&&(m=r.match(/^(−?)(?:(\d+) )?(\d*)(?:\/(\d*))?$/))){
+    /* A fraction, drawn stacked as it is typed (a fraction answer shows the empty top and bottom boxes before anything
+       is typed). The part the next digit goes into is lit: the top until the fraction key, then the bottom. */
+    const [,sg,w,nm,dn]=m,at=dn!=null?'d':'n',part=(s,v)=>v?`<span class="${s==='n'?'fr-n':'fr-d'}${at===s?' on':''}">${v}</span>`:`<span class="${s==='n'?'fr-n':'fr-d'}"><span class="ph slot${at===s?' now':''}"></span></span>`;
+    h=sg+(w?`<span class="kp-whole">${w}</span>`:'')+`<span class="fr kp-fr">${part('n',nm)}${part('d',dn)}</span>`+(KP.p.unit?`<span class="unit">${KP.p.unit}</span>`:'')}
   else h=(r?esc(r):'<span class="ph">?</span>')+(KP.p.unit?`<span class="unit">${KP.p.unit}</span>`:'');
   el.innerHTML=h}
 function kpPress(k){if(!KP||!k)return;if(screen==='help'){if(!HL||!HL.ask)return}else if(!RD||RD.phase!=='ask')return;let r=KP.raw;const numish=KP.kind==='num'||KP.kind==='frac';

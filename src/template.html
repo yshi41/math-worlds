@@ -250,6 +250,28 @@ sup{font-size:.62em;line-height:0}
 .key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .key.blank{visibility:hidden}
 .kp-hint{text-align:center;color:var(--ink-soft);font-weight:800;font-size:.82rem}
+/* typing fractions: the key icons, the worked example in the hint, and the stacked fraction in the answer box */
+.kfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:0;gap:.08em}
+.kfr i{display:block;width:.5em;height:.4em;border:2px solid currentColor;border-radius:3px;box-sizing:border-box}
+.kfr b{display:block;width:.72em;height:2px;background:currentColor;border-radius:1px}
+.kmix{margin-right:.18em;vertical-align:middle}
+.key.key-sm .kmix{font-size:1.4rem}
+.key.key-sm .kfr{font-size:1.4rem}
+.kp-how{display:inline-flex;align-items:center;gap:.3em;white-space:nowrap;margin:1px .5em}
+.kp-chip{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;height:1.7em;padding:0 .25em;border:2px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink);font-size:1em;line-height:1}
+.kp-chip .kmix{font-size:1em}
+.kp-chip .kfr{font-size:1.35em}
+.key.key-fr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+.key.key-fr .kicon{display:inline-flex;align-items:center}
+.key.key-fr small{font:800 .62rem 'Nunito',sans-serif;color:var(--ink-soft);letter-spacing:.02em}
+.kp-hint .fr{font-size:.9em;color:var(--ink)}
+.kp-display .kp-fr{font-size:.78em;margin:0 .08em}
+.kp-display .kp-fr .fr-n{border-bottom-width:3px}
+.kp-display .kp-whole{margin-right:.1em}
+.kp-display .slot{display:inline-block;width:.62em;height:.86em;margin:2px 0;border:2px dashed var(--line);border-radius:6px;box-sizing:border-box;vertical-align:middle}
+.kp-display .slot.now{border:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.kp-display .kp-fr .on{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:6px 6px 0 0}
+.kp-display .kp-fr .fr-d.on{border-radius:0 0 6px 6px}
 .clockset{display:grid;justify-items:center;gap:8px}
 .clockset .clock{width:min(260px,70vw);touch-action:none;cursor:grab}
 .cs-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -352,6 +374,12 @@ sup{font-size:.62em;line-height:0}
 .qcard.fit2 .q-mode small{display:none}
 .qcard.fit2 .action-row .btn{min-height:44px;padding-block:6px}
 .qcard.fit2 .kp-hint{font-size:.72rem}
+.qcard.fit2 .key.key-fr small{display:none}
+.qcard.fit2 .kp-chip{height:1.45em;min-width:1.45em;border-radius:5px}
+.qcard.fit2 .kp-chip .kfr{font-size:1.15em}
+.qcard.fit2 .kp-how{margin:0 .4em}
+.qcard.fit2 .kp-hint:has(.mix) .fr1{display:none}
+.qcard.fit2 .kp-display .slot{height:.78em}
 .qcard.fit3 .q-text{font-size:1rem}
 .qcard.fit3 .key{min-height:34px;font-size:1.15rem}
 .qcard.fit3 .kp-display{min-height:40px}

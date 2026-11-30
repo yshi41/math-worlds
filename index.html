@@ -6,7 +6,7 @@
 <title>Math Worlds</title>
 <meta name="theme-color" content="#9BDCE0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%239BDCE0%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Arial%20Rounded%20MT%20Bold%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2234%22%20text-anchor%3D%22middle%22%20fill%3D%22%23E8809B%22%3E%2B%E2%88%92%3C%2Ftext%3E%3C%2Fsvg%3E">
-<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-11-29 19:12';</script>
+<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-11-30 13:26';</script>
 <style>:root{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#CFF0F1;color:#173A42}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -656,6 +656,28 @@ sup{font-size:.62em;line-height:0}
 .key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .key.blank{visibility:hidden}
 .kp-hint{text-align:center;color:var(--ink-soft);font-weight:800;font-size:.82rem}
+/* typing fractions: the key icons, the worked example in the hint, and the stacked fraction in the answer box */
+.kfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:0;gap:.08em}
+.kfr i{display:block;width:.5em;height:.4em;border:2px solid currentColor;border-radius:3px;box-sizing:border-box}
+.kfr b{display:block;width:.72em;height:2px;background:currentColor;border-radius:1px}
+.kmix{margin-right:.18em;vertical-align:middle}
+.key.key-sm .kmix{font-size:1.4rem}
+.key.key-sm .kfr{font-size:1.4rem}
+.kp-how{display:inline-flex;align-items:center;gap:.3em;white-space:nowrap;margin:1px .5em}
+.kp-chip{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;height:1.7em;padding:0 .25em;border:2px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--ink);font-size:1em;line-height:1}
+.kp-chip .kmix{font-size:1em}
+.kp-chip .kfr{font-size:1.35em}
+.key.key-fr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+.key.key-fr .kicon{display:inline-flex;align-items:center}
+.key.key-fr small{font:800 .62rem 'Nunito',sans-serif;color:var(--ink-soft);letter-spacing:.02em}
+.kp-hint .fr{font-size:.9em;color:var(--ink)}
+.kp-display .kp-fr{font-size:.78em;margin:0 .08em}
+.kp-display .kp-fr .fr-n{border-bottom-width:3px}
+.kp-display .kp-whole{margin-right:.1em}
+.kp-display .slot{display:inline-block;width:.62em;height:.86em;margin:2px 0;border:2px dashed var(--line);border-radius:6px;box-sizing:border-box;vertical-align:middle}
+.kp-display .slot.now{border:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.kp-display .kp-fr .on{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:6px 6px 0 0}
+.kp-display .kp-fr .fr-d.on{border-radius:0 0 6px 6px}
 .clockset{display:grid;justify-items:center;gap:8px}
 .clockset .clock{width:min(260px,70vw);touch-action:none;cursor:grab}
 .cs-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -758,6 +780,12 @@ sup{font-size:.62em;line-height:0}
 .qcard.fit2 .q-mode small{display:none}
 .qcard.fit2 .action-row .btn{min-height:44px;padding-block:6px}
 .qcard.fit2 .kp-hint{font-size:.72rem}
+.qcard.fit2 .key.key-fr small{display:none}
+.qcard.fit2 .kp-chip{height:1.45em;min-width:1.45em;border-radius:5px}
+.qcard.fit2 .kp-chip .kfr{font-size:1.15em}
+.qcard.fit2 .kp-how{margin:0 .4em}
+.qcard.fit2 .kp-hint:has(.mix) .fr1{display:none}
+.qcard.fit2 .kp-display .slot{height:.78em}
 .qcard.fit3 .q-text{font-size:1rem}
 .qcard.fit3 .key{min-height:34px;font-size:1.15rem}
 .qcard.fit3 .kp-display{min-height:40px}
@@ -19974,19 +20002,34 @@ const typedOf=(it,v)=>{const raw=KP&&KP.raw?KP.raw:MW.rawFor(partQ(),v);return R
    in practice went into that hidden box and the box on screen stayed empty until the page was reloaded (fixed
    11/26/2026; test/keypad.js types with real taps and reads the box on screen). */
 const kpBox=()=>KP&&KP.box&&KP.box.isConnected?KP.box:null;
+const stackFr=(n,d,cls)=>`<span class="fr${cls?' '+cls:''}"><span class="fr-n">${n}</span><span class="fr-d">${d}</span></span>`;
+const KEY_FR='<span class="kfr" aria-hidden="true"><i></i><b></b><i></i></span>';
+const KEY_MIX='<span class="kmix" aria-hidden="true">1</span>'+KEY_FR;
 function buildKeypad(area,p){document.querySelectorAll('.kp').forEach(k=>k.remove());
   const kind=p.type==='money'?(p.fmt==='d'?'dollars':'cents'):p.type;KP={p,kind,raw:'',box:null};ANS={kind:'keypad'};
   const extra=MW.keysFor(p),one=extra.length===1?extra[0]:'',top=extra.length>1?extra:[];
-  const key=k=>`<button type="button" class="key${k?'':' blank'}${k===' '?' key-sm':''}" data-k="${k}" ${k?'':'tabindex="-1" aria-hidden="true"'}${k===' '?' aria-label="space, for mixed numbers"':''}>${k===' '?'space':k}</button>`;
-  const hint=kind==='time'?(p.dur?'Type hours, then minutes: 1 4 5 for 1 hour 45 minutes':'Type the time: 3 1 5 for 3:15'):kind==='rem'?'Tap r between the answer and the leftovers: 3 r 2':kind==='frac'?'Fractions: 3/4'+(p.low?', in lowest terms':extra.includes(' ')?' · mixed numbers: 1 space 2/3':''):'';
+  /* Fractions are typed top number, fraction key, bottom number, and the box draws them stacked as they go, with an
+     empty box where the next number goes (Yan, 11/30/2026: "make it less ambiguous as to how to input them"). The
+     fraction key shows a stacked fraction, not a bare "/", and the mixed-number key shows a whole number beside one. */
+  const kLabel={'/':KEY_FR,' ':KEY_MIX},kAria={'/':'fraction: top number, then this, then bottom number',' ':'mixed number: whole number, then this, then the fraction'};
+  const kWord={'/':'fraction',' ':'mixed number'};
+  const key=k=>`<button type="button" class="key${k?'':' blank'}${k===' '?' key-sm':''}${kWord[k]?' key-fr':''}" data-k="${k}" ${k?'':'tabindex="-1" aria-hidden="true"'}${kAria[k]?` aria-label="${kAria[k]}"`:''}>${kWord[k]?`<span class="kicon">${kLabel[k]}</span><small aria-hidden="true">${kWord[k]}</small>`:k}</button>`;
+  const chip=k=>`<span class="kp-chip">${kLabel[k]||k}</span>`,then=' → ';
+  const fracHint=`<span class="kp-how fr1">Fraction: 3 ${chip('/')} 4${then}${stackFr('3','4')}</span>`+(p.low?' <span class="kp-how">in lowest terms</span>':'')+(extra.includes(' ')?`<span class="kp-how mix">Mixed number: 1 ${chip(' ')} 2 ${chip('/')} 3${then}1${stackFr('2','3')}</span>`:'');
+  const hint=kind==='time'?(p.dur?'Type hours, then minutes: 1 4 5 for 1 hour 45 minutes':'Type the time: 3 1 5 for 3:15'):kind==='rem'?'Tap r between the answer and the leftovers: 3 r 2':kind==='frac'?fracHint:'';
   const wrap=document.createElement('div');wrap.className='kp';
   wrap.innerHTML=`<div class="kp-display" id="kpDisp" aria-live="polite"></div>${hint?`<div class="kp-hint">${hint}</div>`:''}${top.length?`<div class="kp-keys" style="grid-template-columns:repeat(${top.length},1fr)">${top.map(key).join('')}</div>`:''}<div class="kp-keys">${['1','2','3','4','5','6','7','8','9',one,'0','⌫'].map(key).join('')}</div>`;
   area.append(wrap);KP.box=wrap.querySelector('.kp-display');wrap.querySelectorAll('.key').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();Snd.init();kpPress(b.dataset.k)}));kpRender()}
-function kpRender(){if(!KP)return;const r=KP.raw,el=kpBox();if(!el)return;let h;
+function kpRender(){if(!KP)return;const r=KP.raw,el=kpBox();if(!el)return;let h,m;
   if(KP.kind==='time')h=!r?'<span class="ph">_:__</span>':r.length<=2&&!KP.p.dur?`${r}<span class="ph">:__</span>`:r.length<=2?`<span class="ph">0:</span>${r.padStart(2,'0')}`:`${r.slice(0,-2)}:${r.slice(-2)}`;
   else if(KP.kind==='dollars')h='$'+(r||'<span class="ph">0.00</span>');
   else if(KP.kind==='cents')h=(r||'<span class="ph">?</span>')+'<span class="unit">¢</span>';
   else if(KP.kind==='rem')h=r?esc(r.replace('r',' r ')):'<span class="ph">?</span>';
+  else if((KP.kind==='num'||KP.kind==='frac')&&(/[\/ ]/.test(r)||KP.kind==='frac'&&!(KP.p.ans&&KP.p.ans.d===1)&&!r.includes('.'))&&(m=r.match(/^(−?)(?:(\d+) )?(\d*)(?:\/(\d*))?$/))){
+    /* A fraction, drawn stacked as it is typed (a fraction answer shows the empty top and bottom boxes before anything
+       is typed). The part the next digit goes into is lit: the top until the fraction key, then the bottom. */
+    const [,sg,w,nm,dn]=m,at=dn!=null?'d':'n',part=(s,v)=>v?`<span class="${s==='n'?'fr-n':'fr-d'}${at===s?' on':''}">${v}</span>`:`<span class="${s==='n'?'fr-n':'fr-d'}"><span class="ph slot${at===s?' now':''}"></span></span>`;
+    h=sg+(w?`<span class="kp-whole">${w}</span>`:'')+`<span class="fr kp-fr">${part('n',nm)}${part('d',dn)}</span>`+(KP.p.unit?`<span class="unit">${KP.p.unit}</span>`:'')}
   else h=(r?esc(r):'<span class="ph">?</span>')+(KP.p.unit?`<span class="unit">${KP.p.unit}</span>`:'');
   el.innerHTML=h}
 function kpPress(k){if(!KP||!k)return;if(screen==='help'){if(!HL||!HL.ask)return}else if(!RD||RD.phase!=='ask')return;let r=KP.raw;const numish=KP.kind==='num'||KP.kind==='frac';
