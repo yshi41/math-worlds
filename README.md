@@ -224,6 +224,16 @@ or less; **learning** when the last was right; **tricky** when the last was miss
 reset to the latest assessment leaves them alone (`mergeTT` in `worker/src/logic.mjs`). `node test/tt.js ../index.html
 [folder]` plays a drill with real taps on a phone and a laptop.
 
+**Pyramids** (Yan, 12/5/2026: "a mode to have kids fill in the multiplication pyramid"): the picker's other choice. A
+pyramid has three rows of bricks, and each brick is the two bricks under it multiplied. The middle bricks are at most
+10, so every step is a fact up to 10 × 10; pyramids whose steps use the picked tables, and not × 1, come up most, and
+the same pyramid never comes twice in a row. **Build up** gives the bottom row. **Missing bricks** gives 3 bricks
+anywhere, at least one found by dividing ("Which number times 4 makes 20?"). 3, 5 or 8 pyramids. Typing goes straight
+into the lit brick, the two bricks it comes from are outlined, and any brick that can be worked out can be tapped
+(one that can't yet says "Fill in a brick next to it first"). A miss says how to find the brick; a second miss gives
+the answer to type. Each brick counts for its fact on the chart, and the drill is saved with `kind: 'pyr'`, `pk` and
+`bricks`. `node test/tt-pyr.js ../index.html [folder]` plays both kinds with real taps on a phone and a laptop.
+
 ## Tailoring: each kid's own practice rules
 
 After every block a Claude skill, `math-worlds-tune` (`.claude/skills/math-worlds-tune/SKILL.md`, with

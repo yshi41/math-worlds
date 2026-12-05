@@ -318,7 +318,7 @@ function renderHub(){const p=P(),k=lookOf(player),mc=CO.masteredCount(p),lv=scen
     $('#nextSub').innerHTML=fin?'Great work! Start another block any time.':b?`${probs(CO.blockLeft(b))} left in this block · ${what}`:`About ${CO.bminOf(p)} minutes (${probs(CO.blockGoal(p))}) · ${what}`;$('#nextBtn').onclick=startBlock}
   const dueN=CO.due(p).length;$('#reviewBtn').disabled=!(mc>0||mistList(p).length);
   $('#reviewSub').textContent='10 problems from concepts you have mastered, with extra practice on tricky spots';
-  {const fast=ttFastCount(p);$('#ttSub').textContent=fast?`1 × 1 up to 10 × 10 · ${fast} of 55 facts fast`:'1 × 1 up to 10 × 10, as quick as you can'}
+  {const fast=ttFastCount(p);$('#ttSub').textContent=fast?`Facts and pyramids, 1 × 1 to 10 × 10 · ${fast} of 55 facts fast`:'Facts from 1 × 1 to 10 × 10, and multiplication pyramids'}
   $('#sumLine').textContent=`${mc} of ${CO.ORDER.length} concepts mastered, from 2nd to 12th grade`;
   /* tricky spots */
   const sp=$('#spots'),ml=mistList(p).slice(0,5);sp.innerHTML='';
@@ -907,8 +907,9 @@ function ttGridHTML(p){const f=(p.tt&&p.tt.f)||{},c=ttCounts(p);let h='<div clas
   for(let b=1;b<=10;b++)h+=`<span class="h">${b}</span>`;
   for(let a=1;a<=10;a++){h+=`<span class="h">${a}</span>`;for(let b=1;b<=10;b++){const s=ttState(f[ttKey(a,b)]);h+=`<span class="${s==='new'?'':s}">${a*b}</span>`}}
   return h+`</div><div class="tt-key"><span><i class="fast"></i>Fast ${c.fast}</span><span><i class="learn"></i>Learning ${c.learn}</span><span><i class="tricky"></i>Tricky ${c.tricky}</span><span><i></i>Not yet ${c.new}</span></div>`}
-function openTT(){Snd.init();Snd.click();RD=null;CARRY=null;const p=P(),h=(p.tt&&p.tt.h)||[],last=h[h.length-1];
-  if(!TT_PICK||TT_PICK.kid!==player){const tabs=last&&last.tabs.filter(x=>x>=1&&x<=10);TT_PICK={kid:player,tabs:new Set(tabs&&tabs.length?tabs:[1,2,3,4,5,6,7,8,9,10]),n:last&&TT_NS.includes(last.n)?last.n:20}}
+function openTT(){Snd.init();Snd.click();RD=null;CARRY=null;const p=P(),h=(p.tt&&p.tt.h)||[],last=h[h.length-1],lf=h.filter(x=>x.kind!=='pyr').pop(),lp=h.filter(x=>x.kind==='pyr').pop();
+  if(!TT_PICK||TT_PICK.kid!==player){const tabs=last&&last.tabs.filter(x=>x>=1&&x<=10);TT_PICK={kid:player,tabs:new Set(tabs&&tabs.length?tabs:[1,2,3,4,5,6,7,8,9,10]),n:lf&&TT_NS.includes(lf.n)?lf.n:20,
+    mode:last&&last.kind==='pyr'?'pyr':'facts',pk:lp&&lp.pk==='mix'?'mix':'up',pn:lp&&TT_PN.includes(lp.n)?lp.n:5}}
   show('tt');applyWorld(lookOf(player),sceneLevel(p));ttPick()}
 function ttPane(id){['ttPickPane','ttPlayPane','ttDonePane'].forEach(x=>$('#'+x).hidden=x!==id);window.scrollTo(0,0)}
 function ttPick(){if(TT)clearTimeout(TT.autoT);TT=null;KP=null;document.querySelectorAll('.kp').forEach(k=>k.remove());ttPane('ttPickPane');const p=P(),S0=TT_PICK.tabs,all=S0.size===10;
@@ -916,11 +917,17 @@ function ttPick(){if(TT)clearTimeout(TT.autoT);TT=null;KP=null;document.querySel
   const tab=(label,on,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='tt-tab'+(cls?' '+cls:'');b.textContent=label;b.setAttribute('aria-pressed',String(on));b.onclick=()=>{Snd.click();fn();ttPick()};tb.append(b)};
   tab('All',all,()=>{TT_PICK.tabs=new Set(all?[]:[1,2,3,4,5,6,7,8,9,10])},'all');
   for(let i=1;i<=10;i++)tab(String(i),S0.has(i),()=>{if(S0.has(i))S0.delete(i);else S0.add(i)});
-  const nb=$('#ttNs');nb.innerHTML='';TT_NS.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='tt-n';b.textContent=n+' facts';b.setAttribute('aria-pressed',String(TT_PICK.n===n));b.onclick=()=>{Snd.click();TT_PICK.n=n;ttPick()};nb.append(b)});
-  const tabs=[...S0].sort((a,b)=>a-b),go=$('#ttGo');go.disabled=!tabs.length;go.textContent=tabs.length?`Start: ${TT_PICK.n} facts · ${ttTabsName(tabs).replace(/^The /,'the ')}`:'Pick a table first';
+  const seg=(box,list,cur,label,set)=>{box.innerHTML='';list.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='tt-n';b.textContent=label(v);b.setAttribute('aria-pressed',String(cur===v));b.onclick=()=>{Snd.click();set(v);ttPick()};box.append(b)})};
+  const pyr=TT_PICK.mode==='pyr';
+  seg($('#ttModes'),['facts','pyr'],TT_PICK.mode,v=>v==='pyr'?'Pyramids':'Facts',v=>{TT_PICK.mode=v});
+  $('#ttPyrOpts').hidden=!pyr;seg($('#ttPks'),['up','mix'],TT_PICK.pk,v=>PYR_KIND[v],v=>{TT_PICK.pk=v});
+  $('#ttPyrHow').textContent=TT_PICK.pk==='mix'?'Each brick is the two bricks under it multiplied. Some bricks are given anywhere, so some are found by dividing: which number times 4 makes 20?':'Each brick is the two bricks under it multiplied. The bottom row is given: fill in the bricks up to the top.';
+  $('#ttNsH').textContent=pyr?'How many pyramids?':'How many facts?';
+  if(pyr)seg($('#ttNs'),TT_PN,TT_PICK.pn,n=>n+' pyramids',n=>{TT_PICK.pn=n});else seg($('#ttNs'),TT_NS,TT_PICK.n,n=>n+' facts',n=>{TT_PICK.n=n});
+  const tabs=[...S0].sort((a,b)=>a-b),go=$('#ttGo');go.disabled=!tabs.length;go.textContent=!tabs.length?'Pick a table first':pyr?`Start: ${TT_PICK.pn} pyramids · ${PYR_KIND[TT_PICK.pk].toLowerCase()} · ${ttTabsName(tabs).replace(/^The /,'the ')}`:`Start: ${TT_PICK.n} facts · ${ttTabsName(tabs).replace(/^The /,'the ')}`;
   const c=ttCounts(p);$('#ttSum').textContent=c.fast===55?'All 55 facts are fast. Amazing!':`${c.fast} of 55 facts are fast. A fact is fast after 3 right in a row, the last in 5 seconds or less. 7 × 8 and 8 × 7 are the same fact.`;
   $('#ttGrid').innerHTML=ttGridHTML(p)}
-function ttStart(){const tabs=[...TT_PICK.tabs].sort((a,b)=>a-b);if(!tabs.length)return;Snd.init();Snd.click();const pool={};
+function ttStart(){const tabs=[...TT_PICK.tabs].sort((a,b)=>a-b);if(!tabs.length)return;Snd.init();Snd.click();if(TT_PICK.mode==='pyr')return pyrStart(tabs);$('#ttPlayPane').classList.remove('pyr');const pool={};
   for(const a of tabs)for(let b=1;b<=10;b++){const k=ttKey(a,b);if(!pool[k])pool[k]={k,a:Math.min(a,b),b:Math.max(a,b)}}
   TT={tabs,n:TT_PICK.n,pool:Object.values(pool),done:0,right:0,streak:0,miss:{},again:[],recent:[],t0:Date.now(),cur:null,phase:'ask'};ttPane('ttPlayPane');ttNext()}
 function ttPickFact(){const f=ttData(P()).f,L=TT.pool.length>5?TT.pool.filter(x=>!TT.recent.includes(x.k)):TT.pool;return pickWeighted(L,x=>TT_W[ttState(f[x.k])])}
@@ -931,7 +938,7 @@ function ttNext(){if(!TT||screen!=='tt')return;clearTimeout(TT.autoT);let it=nul
   $('#ttProg').textContent=`${Math.min(TT.done+1,TT.n)} of ${TT.n}`;$('#ttBar').style.width=(TT.done/TT.n*100)+'%';
   $('#ttFb').hidden=true;$('#ttCheck').hidden=false;buildKeypad($('#ttAns'),{type:'num',ans:it.a*it.b});ttTick()}
 function ttFb(cls,html){const f=$('#ttFb');f.hidden=false;f.className='feedback '+cls;f.innerHTML='<div>'+html+'</div>'}
-function ttCheck(){if(!TT||TT.phase!=='ask'||!KP||screen!=='tt')return;const raw=KP.raw;if(!/^\d+$/.test(raw)){toast('Type your answer first.');return}
+function ttCheck(){if(!TT||TT.phase!=='ask'||!KP||screen!=='tt')return;if(TT.kind==='pyr')return pyrCheck();const raw=KP.raw;if(!/^\d+$/.test(raw)){toast('Type your answer first.');return}
   const it=TT.cur,ans=it.a*it.b,f=ttData(P()).f,e=f[it.k]||(f[it.k]={r:0,w:0,s:0,t:0,ms:0}),ms=Date.now()-it.t;
   if(+raw===ans){TT.phase='done';$('#ttCheck').hidden=true;
     if(!it.tries){e.r++;e.s++;e.ms=ms;e.t=Date.now();if(!it.again)TT.right++;TT.streak++;Snd.right(Math.max(1,Math.min(TT.streak,8)));markAnswer(true);fxStars(kpBox(),ms<=TT_FAST?24:12);
@@ -943,7 +950,8 @@ function ttCheck(){if(!TT||TT.phase!=='ask'||!KP||screen!=='tt')return;const raw
   if(it.tries===1){e.w++;e.s=0;e.t=Date.now();TT.miss[it.k]=(TT.miss[it.k]|0)+1;if(it.rep<2)TT.again.push({k:it.k,a:it.a,b:it.b,rep:it.rep+1,again:true,at:TT.done+3});persist()}
   ttFb('bad',`${it.a} × ${it.b} = <b>${ans}</b>. Type ${ans} to go on.`);KP.raw='';kpRender()}
 function ttFinish(){const p=P(),d=ttData(p),now=Date.now(),ms=now-TT.t0,R=TT;R.phase='end';KP=null;
-  const same=d.h.filter(x=>x.n===R.n&&String(x.tabs)===String(R.tabs)&&x.ok===x.n).map(x=>x.ms),perfect=R.right===R.n,best=perfect&&same.length&&ms<Math.min(...same);
+  $('#ttRightL').textContent='Right first try';$('#ttEachL').textContent='Seconds a fact';
+  const same=d.h.filter(x=>x.kind!=='pyr'&&x.n===R.n&&String(x.tabs)===String(R.tabs)&&x.ok===x.n).map(x=>x.ms),perfect=R.right===R.n,best=perfect&&same.length&&ms<Math.min(...same);
   d.h.push({t:now,tabs:R.tabs,n:R.n,ok:R.right,ms});d.h=d.h.slice(-30);persist();ttPane('ttDonePane');
   $('#ttResTitle').textContent=perfect?'Perfect!':R.right>=R.n*.8?'Great work!':'Good practice!';$('#ttResSub').textContent=`${ttTabsName(R.tabs)} · ${R.n} facts`;
   $('#ttRight').textContent=`${R.right} of ${R.n}`;$('#ttTime').textContent=ttClockText(ms);$('#ttEach').textContent=(ms/1000/R.n).toFixed(1);
@@ -956,12 +964,76 @@ $('#ttGo').onclick=()=>ttStart();$('#ttCheck').onclick=()=>ttCheck();
 $('#ttStop').onclick=()=>{Snd.click();ttPick()};$('#ttBack').onclick=()=>{Snd.click();openHub()};
 $('#ttAgain').onclick=()=>ttStart();$('#ttChange').onclick=()=>{Snd.click();ttPick()};$('#ttMap').onclick=()=>{Snd.click();openHub()};
 document.addEventListener('keydown',e=>{if(screen!=='tt'||e.ctrlKey||e.metaKey||e.altKey)return;
-  if(e.key==='Enter'){e.preventDefault();if(TT&&TT.phase==='ask')ttCheck();else if(TT&&TT.phase==='done')ttNext();else if(!TT&&!$('#ttPickPane').hidden)ttStart();return}
+  if(e.key==='Enter'){e.preventDefault();if(TT&&TT.phase==='ask')ttCheck();else if(TT&&TT.phase==='done'&&TT.kind!=='pyr')ttNext();else if(!TT&&!$('#ttPickPane').hidden)ttStart();return}
   if(!TT||TT.phase!=='ask'||!KP)return;if(/^\d$/.test(e.key))kpPress(e.key);else if(e.key==='Backspace'){e.preventDefault();kpPress('⌫')}});
+/* ---------- multiplication pyramids ----------
+   Yan, 12/5/2026: "Make multiplication mode that also has a mode to have kids fill in the multiplication pyramid".
+   Three rows of bricks; each brick is the two bricks under it multiplied. Bricks are numbered 0 1 2 (bottom), 3 4
+   (middle), 5 (top). The middle bricks are at most 10, so every step is a fact up to 10 × 10. Pyramids whose steps use
+   the picked tables (and not × 1) come up most. "Build up" gives the bottom row; "Missing bricks" gives 3 bricks
+   anywhere, at least one found by dividing (which number times 4 makes 20?). Typing goes straight into the lit brick;
+   the bricks it comes from are outlined. Any brick that can be worked out can be tapped. A miss says how to find it;
+   a second miss shows the answer to type. Each brick counts for its fact in the times-table chart. */
+const TT_PN=[3,5,8],PYR_KIND={up:'Build up',mix:'Missing bricks'},PYR_R=[[3,0,1],[4,1,2],[5,3,4]],PYR_ROWS=[[5],[3,4],[0,1,2]];
+function pyrMake(tabs,kind,prev){const T=new Set(tabs),L=[];
+  for(let b=1;b<=10;b++)for(let a=1;a*b<=10;a++)for(let c=1;b*c<=10;c++){const m1=a*b,m2=b*c,F=[[a,b],[b,c],[m1,m2]];
+    const use=F.filter(([x,y])=>x>1&&y>1&&(T.has(x)||T.has(y))).length,any=F.some(([x,y])=>T.has(x)||T.has(y)),ones=[a,b,c].filter(x=>x===1).length;
+    if(prev&&String(prev)===String([a,b,c]))continue;L.push({v:[a,b,c,m1,m2,m1*m2],w:(use*use*4+(any?1:0.05))/(1+ones)})}
+  const v=pickWeighted(L,x=>x.w).v;let given=[0,1,2];
+  if(kind==='mix'){const subs=[];for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)for(let k=j+1;k<6;k++){const g=[i,j,k],r=pyrSolve(g);if(r.ok&&r.div>0)subs.push(g)}given=pickOne(subs)}
+  return {v,given:new Set(given),known:new Set(given),sel:-1,tries:0,t:Date.now()}}
+/* can the whole pyramid be worked out from these bricks, and how many bricks need dividing */
+function pyrSolve(g){const K=new Set(g);let div=0,ch=true;while(ch){ch=false;for(const [p,l,r] of PYR_R){
+  if(!K.has(p)&&K.has(l)&&K.has(r)){K.add(p);ch=true}else if(K.has(p)&&K.has(l)&&!K.has(r)){K.add(r);div++;ch=true}else if(K.has(p)&&K.has(r)&&!K.has(l)){K.add(l);div++;ch=true}}}
+  return {ok:K.size===6,div}}
+/* how brick i can be found now: multiply the two under it, or divide the one above by its neighbor */
+function pyrHow(Y,i){if(i<0||Y.known.has(i))return null;const K=Y.known,v=Y.v;
+  for(const [p,l,r] of PYR_R)if(p===i&&K.has(l)&&K.has(r))return {op:'mul',use:[l,r],a:v[l],b:v[r],k:ttKey(v[l],v[r])};
+  for(const [p,l,r] of PYR_R){if(l===i&&K.has(p)&&K.has(r))return {op:'div',use:[p,r],top:v[p],s:v[r],left:true,k:ttKey(v[r],v[i])};
+    if(r===i&&K.has(p)&&K.has(l))return {op:'div',use:[p,l],top:v[p],s:v[l],left:false,k:ttKey(v[l],v[i])}}
+  return null}
+function pyrNextSel(Y){for(const i of [0,1,2,3,4,5])if(pyrHow(Y,i))return i;return -1}
+function pyrStart(tabs){TT={kind:'pyr',tabs,pk:TT_PICK.pk,n:TT_PICK.pn,i:0,done:0,right:0,bricks:0,streak:0,miss:{},t0:Date.now(),phase:'ask'};
+  $('#ttPlayPane').classList.add('pyr');ttPane('ttPlayPane');pyrNew()}
+function pyrNew(){if(!TT||screen!=='tt')return;clearTimeout(TT.autoT);if(TT.i>=TT.n){pyrFinish();return}
+  const Y=TT.pyr=pyrMake(TT.tabs,TT.pk,TT.pyr&&TT.pyr.v.slice(0,3));TT.bricks+=6-Y.given.size;TT.phase='ask';$('#ttFb').hidden=true;$('#ttCheck').hidden=false;
+  buildKeypad($('#ttAns'),{type:'num',ans:0});pyrSel(pyrNextSel(Y),true)}
+function pyrSel(i,quiet){const Y=TT&&TT.pyr;if(!Y||TT.phase!=='ask')return;if(!pyrHow(Y,i)){if(!quiet)toast('Fill in a brick next to it first.');return}
+  if(!quiet&&i!==Y.sel)Snd.click();if(i!==Y.sel){Y.sel=i;Y.tries=0;Y.t=Date.now();$('#ttFb').hidden=true}pyrDraw()}
+function pyrDraw(){const Y=TT.pyr,how=pyrHow(Y,Y.sel),use=how?how.use:[];
+  $('#ttQ').innerHTML=`<div class="pyr" role="group" aria-label="Multiplication pyramid">${PYR_ROWS.map(r=>`<div class="pyr-row">${r.map(i=>{const k=Y.known.has(i);
+    return `<button type="button" class="tt-brick${Y.given.has(i)?' given':k?' filled':' empty'}${i===Y.sel?' sel':''}${use.includes(i)?' rel':''}" data-i="${i}"${k?' tabindex="-1"':''} aria-label="${k?Y.v[i]:'empty brick'}">${k?Y.v[i]:''}</button>`}).join('')}</div>`).join('')}</div>`+
+    `<div class="pyr-note">${how?how.op==='mul'?'Multiply the two outlined bricks under it.':'Which number times the outlined brick makes the one above?':''}</div>`;
+  $('#ttQ').querySelectorAll('.tt-brick.empty').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();Snd.init();pyrSel(+b.dataset.i)}));
+  const bx=$('#ttQ').querySelector('.tt-brick.sel');if(KP&&bx){KP.raw='';KP.box=bx;kpRender()}
+  const tot=TT.n,frac=(TT.i+Y.known.size/6)/tot;$('#ttProg').textContent=`Pyramid ${Math.min(TT.i+1,tot)} of ${tot}`;$('#ttBar').style.width=(frac*100)+'%';ttTick()}
+function pyrCheck(){const Y=TT.pyr,i=Y.sel,how=pyrHow(Y,i),raw=KP.raw;if(!how)return;if(!/^\d+$/.test(raw)){toast('Type your answer first.');return}
+  const ans=Y.v[i],f=ttData(P()).f,e=f[how.k]||(f[how.k]={r:0,w:0,s:0,t:0,ms:0}),ms=Date.now()-Y.t;
+  if(+raw===ans){TT.phase='done';
+    if(!Y.tries){e.r++;e.s++;e.ms=ms;e.t=Date.now();TT.right++;TT.streak++;Snd.right(Math.max(1,Math.min(TT.streak,8)));fxStars(kpBox(),14)}else Snd.right(1);
+    markAnswer(true);Y.known.add(i);TT.done++;persist();
+    if(Y.known.size===6){TT.i++;$('#ttCheck').hidden=true;ttFb('good',pickOne(['Pyramid done!','You built it!','All the way to the top!']));$('#ttBar').style.width=(TT.i/TT.n*100)+'%';
+      setTimeout(()=>fxConfetti(40),150);TT.autoT=setTimeout(()=>{if(TT&&TT.pyr===Y&&screen==='tt')pyrNew()},1500)}
+    else TT.autoT=setTimeout(()=>{if(TT&&TT.pyr===Y&&screen==='tt'){TT.phase='ask';$('#ttFb').hidden=true;Y.sel=-1;pyrSel(pyrNextSel(Y),true)}},Y.tries?900:450);
+    return}
+  Y.tries++;TT.streak=0;Snd.wrong();markAnswer(false);{const nt=$('#ttQ .pyr-note');if(nt)nt.style.display='none'}
+  if(Y.tries===1){e.w++;e.s=0;e.t=Date.now();TT.miss[how.k]=(TT.miss[how.k]|0)+1;persist();
+    ttFb('bad',how.op==='mul'?`Not quite. Multiply the two bricks under it: ${how.a} × ${how.b}.`:`Not quite. Which number times ${how.s} makes ${how.top}? ${how.left?`? × ${how.s}`:`${how.s} × ?`} = ${how.top}`)}
+  else ttFb('bad',how.op==='mul'?`${how.a} × ${how.b} = <b>${ans}</b>. Type ${ans} to go on.`:`${how.left?`${ans} × ${how.s}`:`${how.s} × ${ans}`} = ${how.top}. Type <b>${ans}</b> to go on.`);
+  KP.raw='';kpRender()}
+function pyrFinish(){const p=P(),d=ttData(p),now=Date.now(),ms=now-TT.t0,R=TT;R.phase='end';KP=null;
+  const same=d.h.filter(x=>x.kind==='pyr'&&x.pk===R.pk&&x.n===R.n&&String(x.tabs)===String(R.tabs)&&x.ok===x.bricks).map(x=>x.ms),perfect=R.right===R.bricks,best=perfect&&same.length&&ms<Math.min(...same);
+  d.h.push({t:now,kind:'pyr',pk:R.pk,tabs:R.tabs,n:R.n,ok:R.right,bricks:R.bricks,ms});d.h=d.h.slice(-30);persist();ttPane('ttDonePane');
+  $('#ttResTitle').textContent=perfect?'Perfect pyramids!':R.right>=R.bricks*.8?'Great building!':'Good practice!';$('#ttResSub').textContent=`${R.n} pyramids · ${PYR_KIND[R.pk].toLowerCase()} · ${ttTabsName(R.tabs).replace(/^The /,'the ')}`;
+  $('#ttRightL').textContent='Bricks right first try';$('#ttEachL').textContent='Seconds a pyramid';
+  $('#ttRight').textContent=`${R.right} of ${R.bricks}`;$('#ttTime').textContent=ttClockText(ms);$('#ttEach').textContent=Math.round(ms/1000/R.n);
+  const c=ttCounts(p);$('#ttResNote').textContent=(best?'New best time! ':'')+`${c.fast} of 55 facts are fast${c.learn?`, ${c.learn} more on the way`:''}.`+(Object.keys(R.miss).length?' Practice these:':'');
+  $('#ttMissed').innerHTML=Object.keys(R.miss).map(k=>{const [a,b]=k.split('x').map(Number);return `<span>${a} × ${b} = ${a*b}</span>`}).join('');
+  Snd.win();if(perfect)setTimeout(()=>fxConfetti(best?140:90),200)}
 /* the parent view: the chart and the last drills */
 function ttCard(k,p){const H=((p.tt&&p.tt.h)||[]).slice(-5).reverse();if(!H.length&&!ttCounts(p).fast)return '';
   return `<div class="card pv-card"><h3>Times tables</h3><p class="pv-p">${esc(k.name)}'s 1 × 1 to 10 × 10 facts. A fact is fast after 3 right first try in a row, the last in 5 seconds or less.</p>${ttGridHTML(p)}
-    ${H.length?`<p class="pv-p" style="margin-top:10px"><b>Last drills</b></p><ul class="pv-p">${H.map(x=>`<li>${dShort(x.t)}: ${esc(ttTabsName(x.tabs))}, ${x.ok} of ${x.n} right first try in ${ttClockText(x.ms)}</li>`).join('')}</ul>`:''}</div>`}
+    ${H.length?`<p class="pv-p" style="margin-top:10px"><b>Last drills</b></p><ul class="pv-p">${H.map(x=>`<li>${dShort(x.t)}: ${x.kind==='pyr'?`${x.n} pyramids (${PYR_KIND[x.pk]||PYR_KIND.up}), ${esc(ttTabsName(x.tabs).replace(/^The /,'the '))}, ${x.ok} of ${x.bricks} bricks right first try`:`${esc(ttTabsName(x.tabs))}, ${x.ok} of ${x.n} right first try`} in ${ttClockText(x.ms)}</li>`).join('')}</ul>`:''}</div>`}
 
 /* ---------- effects ---------- */
 const fxc=$('#fx');let FX=[];
