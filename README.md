@@ -206,6 +206,24 @@ What the block does next depends on how the kid is doing:
 - After the opening memory check, a short warm-up on her focus concepts when her tailoring profile has any (below).
 - Levels, tricky spots, break-downs and help lessons adapt within each round, as below.
 
+## Times tables
+
+A drill of its own for 1 × 1 up to 10 × 10 (Yan, 12/5/2026: "Math world needs to have a multiplication mode for 1 x 1
+up to 10 x 10"), from the **Times tables** button on the map. It is outside the practice blocks: it does not count
+toward a block, the path or the parent email. She picks the tables (any of 1 to 10, or All) and 10, 20 or 30 facts,
+then types each answer on the keypad; the clock runs at the top. 7 × 8 and 8 × 7 are one fact, shown either way round.
+A miss shows the fact, she types the right answer to go on, and the fact comes back 3 facts later (twice at most). The
+results give right first try, the time, seconds a fact, a new best time for the same tables and length when all are
+right, and the facts to practice.
+
+Each fact is kept in the save (`tt.f`, key `7x8`, smaller number first): right first try, missed, right first try in a
+row, and how long the last right one took. A fact is **fast** after 3 right first try in a row, the last in 5 seconds
+or less; **learning** when the last was right; **tricky** when the last was missed. Facts that are not fast come up more
+(tricky most). The picker shows the 10 × 10 chart colored that way, and the parent view has the same chart with the last
+5 drills (`tt.h`, the last 30 kept). Two devices' saves keep the newer copy of each fact and the drills from both, and a
+reset to the latest assessment leaves them alone (`mergeTT` in `worker/src/logic.mjs`). `node test/tt.js ../index.html
+[folder]` plays a drill with real taps on a phone and a laptop.
+
 ## Tailoring: each kid's own practice rules
 
 After every block a Claude skill, `math-worlds-tune` (`.claude/skills/math-worlds-tune/SKILL.md`, with

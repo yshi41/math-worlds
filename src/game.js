@@ -79,7 +79,7 @@ function applyWorld(k,lv){CUR_WORLD=k;document.documentElement.setAttribute('dat
 /* ---------- saves (online only) ---------- */
 let screen='menu',ready=false,saveMode='loading';
 const saves={};let player=null;
-function blank(){return {cur:0,cs:{},mist:{},owned:[],char:{},look:null,games:0,pre:null,now:null,round:null,set:null,log:{},apace:null,help:[],blk:null,ppace:null,bhist:[],asm:[],reset:null,sg:0,tut:null,tune:null,pset:null}}
+function blank(){return {cur:0,cs:{},mist:{},owned:[],char:{},look:null,games:0,pre:null,now:null,round:null,set:null,log:{},apace:null,help:[],blk:null,ppace:null,bhist:[],asm:[],reset:null,sg:0,tut:null,tune:null,pset:null,tt:null}}
 /* a save from the first version (lessons and stars) keeps its treats and characters; the concept path and the
    placement check start fresh because the concepts are new */
 function normalize(d){const o=JSON.parse(JSON.stringify(d||{}));const b=Object.assign(blank(),o);
@@ -94,7 +94,12 @@ function normalize(d){const o=JSON.parse(JSON.stringify(d||{}));const b=Object.a
   b.tune=CO.tuneClean(o.tune);b.pset=o.pset&&typeof o.pset==='object'&&!Array.isArray(o.pset)?{bmin:CO.bminOf(o),off:!!o.pset.off,t:+o.pset.t||0}:null;
   b.tut=o.tut&&typeof o.tut==='object'&&Array.isArray(o.tut.items)?{t:+o.tut.t||0,from:o.tut.from||'practice',i:o.tut.i|0,done:!!o.tut.done,ph:o.tut.ph?1:0,xn:o.tut.xn|0,xo:o.tut.xo|0,items:o.tut.items.filter(x=>x&&S[x.id]&&typeof x.seed==='number').slice(0,10)}:null;
   const lg={};if(o.log&&typeof o.log==='object')for(const d in o.log){const e=o.log[d];if(!/^\d{4}-\d\d-\d\d$/.test(d)||!e||typeof e!=='object')continue;const x={};for(const f in e)if(typeof e[f]==='number'&&isFinite(e[f]))x[f]=Math.max(0,e[f]);lg[d]=x}b.log=lg;
+  b.tt=ttClean(o.tt);
   delete b.stars;delete b.best;delete b.sk;return b}
+/* times tables: f holds each fact ("7x8", smaller number first) and h the drills, the last 30 */
+function ttClean(t){if(!t||typeof t!=='object'||Array.isArray(t))return null;const f={};
+  if(t.f&&typeof t.f==='object')for(const k in t.f){const e=t.f[k],m=/^(\d+)x(\d+)$/.exec(k);if(!m||+m[1]<1||+m[1]>+m[2]||+m[2]>10||!e||typeof e!=='object')continue;f[k]={r:e.r|0,w:e.w|0,s:e.s|0,t:+e.t||0,ms:+e.ms||0}}
+  return {f,h:Array.isArray(t.h)?t.h.filter(x=>x&&typeof x==='object'&&x.t&&Array.isArray(x.tabs)).slice(-30):[]}}
 function P(){return saves[player]||(saves[player]=blank())}
 function kid(id){return KIDS.find(k=>k.id===id)||KIDS[0]}
 function lookOf(id){const p=saves[id];return p&&p.look&&WK.includes(p.look)?p.look:kid(id).theme}
@@ -313,6 +318,7 @@ function renderHub(){const p=P(),k=lookOf(player),mc=CO.masteredCount(p),lv=scen
     $('#nextSub').innerHTML=fin?'Great work! Start another block any time.':b?`${probs(CO.blockLeft(b))} left in this block · ${what}`:`About ${CO.bminOf(p)} minutes (${probs(CO.blockGoal(p))}) · ${what}`;$('#nextBtn').onclick=startBlock}
   const dueN=CO.due(p).length;$('#reviewBtn').disabled=!(mc>0||mistList(p).length);
   $('#reviewSub').textContent='10 problems from concepts you have mastered, with extra practice on tricky spots';
+  {const fast=ttFastCount(p);$('#ttSub').textContent=fast?`1 × 1 up to 10 × 10 · ${fast} of 55 facts fast`:'1 × 1 up to 10 × 10, as quick as you can'}
   $('#sumLine').textContent=`${mc} of ${CO.ORDER.length} concepts mastered, from 2nd to 12th grade`;
   /* tricky spots */
   const sp=$('#spots'),ml=mistList(p).slice(0,5);sp.innerHTML='';
@@ -350,6 +356,7 @@ function pickChar(k,id,cost){const p=P();
 $('#switchBtn').onclick=()=>{Snd.click();show('menu');renderMenu()};
 $('#preBtn').onclick=()=>startPre();
 $('#reviewBtn').onclick=()=>startReview();
+$('#ttBtn').onclick=()=>openTT();
 $('#tSound').onclick=()=>{Snd.init();Snd.on=!Snd.on;$('#tSound').setAttribute('aria-pressed',String(Snd.on));Snd.click();P().set=Object.assign({},P().set,{snd:Snd.on});persist()};
 $('#redoPre').onclick=()=>{const p=P();p.pre=newCheck(p,player);persist();renderHub();toast('The placement check starts fresh. Concepts you already mastered stay mastered.')};
 
@@ -623,7 +630,7 @@ function kpRender(){if(!KP)return;const r=KP.raw,el=kpBox();if(!el)return;let h,
     h=sg+(w?`<span class="kp-whole">${w}</span>`:'')+`<span class="fr kp-fr">${part('n',nm)}${part('d',dn)}</span>`+(KP.p.unit?`<span class="unit">${KP.p.unit}</span>`:'')}
   else h=(r?esc(r):'<span class="ph">?</span>')+(KP.p.unit?`<span class="unit">${KP.p.unit}</span>`:'');
   el.innerHTML=h}
-function kpPress(k){if(!KP||!k)return;if(screen==='help'){if(!HL||!HL.ask)return}else if(!RD||RD.phase!=='ask')return;let r=KP.raw;const numish=KP.kind==='num'||KP.kind==='frac';
+function kpPress(k){if(!KP||!k)return;if(screen==='help'){if(!HL||!HL.ask)return}else if(screen==='tt'){if(!TT||TT.phase!=='ask')return}else if(!RD||RD.phase!=='ask')return;let r=KP.raw;const numish=KP.kind==='num'||KP.kind==='frac';
   if(k==='⌫')r=r.slice(0,-1);
   else if(k==='.'){if(!(numish||KP.kind==='dollars'))return;const part=r.split(/[\/ ]/).pop();if(part.includes('.')||r.includes('/'))return;r+=(/\d$/.test(part)?'':'0')+'.'}
   else if(k==='/'){if(!numish||r.includes('/')||r.includes('.')||!/\d$/.test(r))return;r+='/'}
@@ -880,6 +887,82 @@ document.addEventListener('keydown',e=>{if(screen!=='play'||!RD||e.ctrlKey||e.me
   if(RD.phase!=='ask'||!KP)return;
   if(/^\d$/.test(e.key))kpPress(e.key);else if(e.key==='Backspace'){e.preventDefault();kpPress('⌫')}else if(e.key==='.'||e.key==='/'||e.key==='-'){e.preventDefault();kpPress(e.key)}else if(e.key===' '){e.preventDefault();kpPress(' ')}else if(e.key==='r'||e.key==='R')kpPress('r')});
 
+/* ---------- times tables: 1 × 1 up to 10 × 10 ----------
+   Yan, 12/5/2026: "Math world needs to have a multiplication mode for 1 x 1 up to 10 x 10". A drill of its own, outside
+   the practice blocks: pick the tables (any of 1 to 10, or all), how many facts (10, 20 or 30), then type each answer.
+   A fact is the same both ways round (7 × 8 is 8 × 7) and is kept in the save as "7x8", smaller number first: right
+   first try (r), missed (w), right first try in a row (s), when (t) and how long the last right one took (ms). A fact is
+   fast once 3 in a row are right first try, the last in 5 seconds or less. Facts that are not fast yet come up more.
+   A miss shows the fact; she types the right answer to go on, and the fact comes back 3 facts later. */
+let TT=null,TT_PICK=null;const TT_FAST=5000,TT_NS=[10,20,30],TT_W={new:3,tricky:6,learn:3,fast:1};
+function ttData(p){if(!p.tt)p.tt={f:{},h:[]};return p.tt}
+const ttKey=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
+function ttState(e){if(!e||!((e.r|0)+(e.w|0)))return 'new';if(e.s>=3&&e.ms>0&&e.ms<=TT_FAST)return 'fast';return e.s>=1?'learn':'tricky'}
+function ttCounts(p){const f=(p&&p.tt&&p.tt.f)||{},c={fast:0,learn:0,tricky:0,new:0};for(let a=1;a<=10;a++)for(let b=a;b<=10;b++)c[ttState(f[a+'x'+b])]++;return c}
+function ttFastCount(p){return ttCounts(p).fast}
+function ttTabsName(t){if(t.length===10)return 'All tables, 1 to 10';if(t.length===1)return `The ${t[0]} table`;return `The ${t.slice(0,-1).join(', ')} and ${t[t.length-1]} tables`}
+const ttClockText=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+/* the 10 × 10 chart, each fact colored by how well it is known (both ways round get the same color) */
+function ttGridHTML(p){const f=(p.tt&&p.tt.f)||{},c=ttCounts(p);let h='<div class="tt-grid" role="img" aria-label="Times table chart: '+c.fast+' of 55 facts fast"><span class="h">×</span>';
+  for(let b=1;b<=10;b++)h+=`<span class="h">${b}</span>`;
+  for(let a=1;a<=10;a++){h+=`<span class="h">${a}</span>`;for(let b=1;b<=10;b++){const s=ttState(f[ttKey(a,b)]);h+=`<span class="${s==='new'?'':s}">${a*b}</span>`}}
+  return h+`</div><div class="tt-key"><span><i class="fast"></i>Fast ${c.fast}</span><span><i class="learn"></i>Learning ${c.learn}</span><span><i class="tricky"></i>Tricky ${c.tricky}</span><span><i></i>Not yet ${c.new}</span></div>`}
+function openTT(){Snd.init();Snd.click();RD=null;CARRY=null;const p=P(),h=(p.tt&&p.tt.h)||[],last=h[h.length-1];
+  if(!TT_PICK||TT_PICK.kid!==player){const tabs=last&&last.tabs.filter(x=>x>=1&&x<=10);TT_PICK={kid:player,tabs:new Set(tabs&&tabs.length?tabs:[1,2,3,4,5,6,7,8,9,10]),n:last&&TT_NS.includes(last.n)?last.n:20}}
+  show('tt');applyWorld(lookOf(player),sceneLevel(p));ttPick()}
+function ttPane(id){['ttPickPane','ttPlayPane','ttDonePane'].forEach(x=>$('#'+x).hidden=x!==id);window.scrollTo(0,0)}
+function ttPick(){if(TT)clearTimeout(TT.autoT);TT=null;KP=null;document.querySelectorAll('.kp').forEach(k=>k.remove());ttPane('ttPickPane');const p=P(),S0=TT_PICK.tabs,all=S0.size===10;
+  const tb=$('#ttTabs');tb.innerHTML='';
+  const tab=(label,on,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='tt-tab'+(cls?' '+cls:'');b.textContent=label;b.setAttribute('aria-pressed',String(on));b.onclick=()=>{Snd.click();fn();ttPick()};tb.append(b)};
+  tab('All',all,()=>{TT_PICK.tabs=new Set(all?[]:[1,2,3,4,5,6,7,8,9,10])},'all');
+  for(let i=1;i<=10;i++)tab(String(i),S0.has(i),()=>{if(S0.has(i))S0.delete(i);else S0.add(i)});
+  const nb=$('#ttNs');nb.innerHTML='';TT_NS.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='tt-n';b.textContent=n+' facts';b.setAttribute('aria-pressed',String(TT_PICK.n===n));b.onclick=()=>{Snd.click();TT_PICK.n=n;ttPick()};nb.append(b)});
+  const tabs=[...S0].sort((a,b)=>a-b),go=$('#ttGo');go.disabled=!tabs.length;go.textContent=tabs.length?`Start: ${TT_PICK.n} facts · ${ttTabsName(tabs).replace(/^The /,'the ')}`:'Pick a table first';
+  const c=ttCounts(p);$('#ttSum').textContent=c.fast===55?'All 55 facts are fast. Amazing!':`${c.fast} of 55 facts are fast. A fact is fast after 3 right in a row, the last in 5 seconds or less. 7 × 8 and 8 × 7 are the same fact.`;
+  $('#ttGrid').innerHTML=ttGridHTML(p)}
+function ttStart(){const tabs=[...TT_PICK.tabs].sort((a,b)=>a-b);if(!tabs.length)return;Snd.init();Snd.click();const pool={};
+  for(const a of tabs)for(let b=1;b<=10;b++){const k=ttKey(a,b);if(!pool[k])pool[k]={k,a:Math.min(a,b),b:Math.max(a,b)}}
+  TT={tabs,n:TT_PICK.n,pool:Object.values(pool),done:0,right:0,streak:0,miss:{},again:[],recent:[],t0:Date.now(),cur:null,phase:'ask'};ttPane('ttPlayPane');ttNext()}
+function ttPickFact(){const f=ttData(P()).f,L=TT.pool.length>5?TT.pool.filter(x=>!TT.recent.includes(x.k)):TT.pool;return pickWeighted(L,x=>TT_W[ttState(f[x.k])])}
+function ttNext(){if(!TT||screen!=='tt')return;clearTimeout(TT.autoT);let it=null;const ai=TT.again.findIndex(x=>x.at<=TT.done||TT.done>=TT.n);
+  if(ai>=0)it=TT.again.splice(ai,1)[0];else if(TT.done<TT.n){const x=ttPickFact(),sw=Math.random()<.5;it={k:x.k,a:sw?x.b:x.a,b:sw?x.a:x.b,rep:0,again:false}}else{ttFinish();return}
+  TT.recent.push(it.k);if(TT.recent.length>4)TT.recent.shift();TT.cur=Object.assign(it,{tries:0,t:Date.now()});TT.phase='ask';
+  $('#ttQ').innerHTML=(it.again?'<span class="again">One more time</span>':'')+`${it.a} × ${it.b} =`;
+  $('#ttProg').textContent=`${Math.min(TT.done+1,TT.n)} of ${TT.n}`;$('#ttBar').style.width=(TT.done/TT.n*100)+'%';
+  $('#ttFb').hidden=true;$('#ttCheck').hidden=false;buildKeypad($('#ttAns'),{type:'num',ans:it.a*it.b});ttTick()}
+function ttFb(cls,html){const f=$('#ttFb');f.hidden=false;f.className='feedback '+cls;f.innerHTML='<div>'+html+'</div>'}
+function ttCheck(){if(!TT||TT.phase!=='ask'||!KP||screen!=='tt')return;const raw=KP.raw;if(!/^\d+$/.test(raw)){toast('Type your answer first.');return}
+  const it=TT.cur,ans=it.a*it.b,f=ttData(P()).f,e=f[it.k]||(f[it.k]={r:0,w:0,s:0,t:0,ms:0}),ms=Date.now()-it.t;
+  if(+raw===ans){TT.phase='done';$('#ttCheck').hidden=true;
+    if(!it.tries){e.r++;e.s++;e.ms=ms;e.t=Date.now();if(!it.again)TT.right++;TT.streak++;Snd.right(Math.max(1,Math.min(TT.streak,8)));markAnswer(true);fxStars(kpBox(),ms<=TT_FAST?24:12);
+      ttFb('good',ms<=TT_FAST?pickOne(['Fast!','Quick!','Zoom!','Speedy!']):'Right!')}
+    else{Snd.right(1);markAnswer(true);ttFb('good',`That’s it: ${it.a} × ${it.b} = ${ans}.${it.rep<2?' It comes back soon.':''}`)}
+    if(!it.again)TT.done++;$('#ttBar').style.width=(TT.done/TT.n*100)+'%';persist();
+    TT.autoT=setTimeout(()=>{if(TT&&TT.cur===it&&screen==='tt')ttNext()},it.tries?1400:600);return}
+  it.tries++;TT.streak=0;Snd.wrong();markAnswer(false);
+  if(it.tries===1){e.w++;e.s=0;e.t=Date.now();TT.miss[it.k]=(TT.miss[it.k]|0)+1;if(it.rep<2)TT.again.push({k:it.k,a:it.a,b:it.b,rep:it.rep+1,again:true,at:TT.done+3});persist()}
+  ttFb('bad',`${it.a} × ${it.b} = <b>${ans}</b>. Type ${ans} to go on.`);KP.raw='';kpRender()}
+function ttFinish(){const p=P(),d=ttData(p),now=Date.now(),ms=now-TT.t0,R=TT;R.phase='end';KP=null;
+  const same=d.h.filter(x=>x.n===R.n&&String(x.tabs)===String(R.tabs)&&x.ok===x.n).map(x=>x.ms),perfect=R.right===R.n,best=perfect&&same.length&&ms<Math.min(...same);
+  d.h.push({t:now,tabs:R.tabs,n:R.n,ok:R.right,ms});d.h=d.h.slice(-30);persist();ttPane('ttDonePane');
+  $('#ttResTitle').textContent=perfect?'Perfect!':R.right>=R.n*.8?'Great work!':'Good practice!';$('#ttResSub').textContent=`${ttTabsName(R.tabs)} · ${R.n} facts`;
+  $('#ttRight').textContent=`${R.right} of ${R.n}`;$('#ttTime').textContent=ttClockText(ms);$('#ttEach').textContent=(ms/1000/R.n).toFixed(1);
+  const c=ttCounts(p);$('#ttResNote').textContent=(best?'New best time! ':'')+`${c.fast} of 55 facts are fast${c.learn?`, ${c.learn} more on the way`:''}.`+(Object.keys(R.miss).length?' Practice these:':'');
+  $('#ttMissed').innerHTML=Object.keys(R.miss).map(k=>{const [a,b]=k.split('x').map(Number);return `<span>${a} × ${b} = ${a*b}</span>`}).join('');
+  Snd.win();if(perfect)setTimeout(()=>fxConfetti(best?140:90),200)}
+function ttTick(){const c=$('#ttClock');if(c&&TT&&TT.phase!=='end')c.textContent=ttClockText(Date.now()-TT.t0)}
+setInterval(()=>{if(screen==='tt'&&TT)ttTick()},1000);
+$('#ttGo').onclick=()=>ttStart();$('#ttCheck').onclick=()=>ttCheck();
+$('#ttStop').onclick=()=>{Snd.click();ttPick()};$('#ttBack').onclick=()=>{Snd.click();openHub()};
+$('#ttAgain').onclick=()=>ttStart();$('#ttChange').onclick=()=>{Snd.click();ttPick()};$('#ttMap').onclick=()=>{Snd.click();openHub()};
+document.addEventListener('keydown',e=>{if(screen!=='tt'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Enter'){e.preventDefault();if(TT&&TT.phase==='ask')ttCheck();else if(TT&&TT.phase==='done')ttNext();else if(!TT&&!$('#ttPickPane').hidden)ttStart();return}
+  if(!TT||TT.phase!=='ask'||!KP)return;if(/^\d$/.test(e.key))kpPress(e.key);else if(e.key==='Backspace'){e.preventDefault();kpPress('⌫')}});
+/* the parent view: the chart and the last drills */
+function ttCard(k,p){const H=((p.tt&&p.tt.h)||[]).slice(-5).reverse();if(!H.length&&!ttCounts(p).fast)return '';
+  return `<div class="card pv-card"><h3>Times tables</h3><p class="pv-p">${esc(k.name)}'s 1 × 1 to 10 × 10 facts. A fact is fast after 3 right first try in a row, the last in 5 seconds or less.</p>${ttGridHTML(p)}
+    ${H.length?`<p class="pv-p" style="margin-top:10px"><b>Last drills</b></p><ul class="pv-p">${H.map(x=>`<li>${dShort(x.t)}: ${esc(ttTabsName(x.tabs))}, ${x.ok} of ${x.n} right first try in ${ttClockText(x.ms)}</li>`).join('')}</ul>`:''}</div>`}
+
 /* ---------- effects ---------- */
 const fxc=$('#fx');let FX=[];
 function fxCols(){return (WORLDS[CUR_WORLD]&&WORLDS[CUR_WORLD].confetti)||RAINBOW}
@@ -1056,7 +1139,7 @@ function renderParent(){const keep=pvKeep(),k=kid(PV),p=saves[PV]?saves[PV]:blan
   const conf=(BT.count?`These numbers are worked out from every block ${esc(k.name)} has done, not from the assessment alone: ${pl_(BT.asm,'assessment block')} (${pl_(BT.asmQ,'question')}) and ${pl_(BT.prac,'practice block')} (${pl_(BT.pracN,'problem')}). Assessment blocks place what she already knows; practice blocks add what she masters, and memory checks take away anything that slipped. `:'No blocks done yet. ')+
     {none:'Until an assessment is at least half done, the grade levels only count concepts mastered in practice.',low:'With this few questions they are rough, and they firm up with every block.',medium:'That is a fair amount of work, so they are reasonably firm.',high:'That is a lot of work, so they are firm.'}[R.confidence];
   out.push(`<div class="card pv-card">${head}${assessRow(k,p)}<div class="pv-tiles">${tiles.map(t=>`<div class="sbox pv-tile"><b>${t[0]}</b><span>${t[1]}</span><small>${t[2]}</small></div>`).join('')}</div><p class="pv-p">${sum}</p>${R.partial?`<p class="pv-p"><b>The ${checkName(p.pre).toLowerCase()} is not finished:</b> ${R.placement.parts.filter(x=>x.done).length} of ${R.placement.parts.length} parts done. Its finished parts count so far, together with every practice block. The numbers update after every block, on any device, and are worked out again when ${esc(k.name)} finishes it.</p>`:''}${floorOf(k)?`<p class="pv-p pv-soft">${esc(k.name)} is set to start at ${ord(floorOf(k))} grade: every concept below that counts as known, and a memory check spot-checks one or two of them in each practice block.</p>`:''}<p class="pv-p pv-soft">${conf}</p></div>`);
-  out.push(blockSetCard(k,p),tuneCard(k,p));
+  out.push(blockSetCard(k,p),tuneCard(k,p),ttCard(k,p));
   /* grade level by domain */
   const lo=2,hi=Math.max(grade+3,Math.ceil(Math.max(...R.domains.map(d=>d.ge),O.ge)+0.5)),X=v=>((clamp(v,lo,hi)-lo)/(hi-lo)*100).toFixed(2);
   const ticks=[];for(let g=lo;g<=hi;g++)ticks.push(`<span style="left:${X(g)}%">${g}</span>`);
@@ -1308,7 +1391,7 @@ function wrongFor(p){const a=p.ans;switch(p.type){case 'frac':return {n:a.n+a.d,
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;
       if(v&&v!==window.MW_BUILD&&new URLSearchParams(location.search).get('b')!==v&&free())location.replace(location.pathname+'?b='+encodeURIComponent(v))}catch(e){}}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,6e5);setTimeout(check,5000)})();
-window.__mw={snd:Snd,startBlock,startAudit,startWarm,openHub,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
+window.__mw={get TT(){return TT},openTT,snd:Snd,startBlock,startAudit,startWarm,openHub,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
   answerRight(){if(!RD||!RD.cur)return;if(RD.part===1)submit(RD.cur.p.first.ans,null);submit(RD.cur.p.ans,null)},goBack,noClue,
   answerWrong(){if(!RD||!RD.cur)return;const p=RD.cur.p,t=p.traps&&p.traps[0];if(RD.part===1){submit(wrongFor(p.first),null);if(RD.part!==2||RD.phase!=='ask')return}submit(t?t.v:wrongFor(p),null)},
   type(raw){if(!KP)return false;KP.raw='';for(const ch of raw)kpPress(ch);return true}};

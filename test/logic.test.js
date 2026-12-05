@@ -75,5 +75,13 @@ const assert = require('assert');
     const rs = { reset: { t: 50 }, cs: {}, owned: [], tune: tA, pset: sA }, ro = { reset: { t: 10 }, cs: {}, owned: [], tune: tB, pset: sB };
     const r1 = mergeState(rs, ro, {}); ok(r1.reset.t === 50 && r1.tune.t === 900 && r1.pset.bmin === 45, 'after a reset, the newest profile and setting are kept');
     ok(lowersProgress({ cs: {}, owned: [] , tune: null }, { cs: {}, owned: [], tune: tB }) === false, 'a profile is not progress'); }
+  /* times tables: each fact keeps the copy answered last; drills from both, once each; a reset keeps them */
+  { const tA = { f: { '7x8': { r: 3, w: 1, s: 3, t: 500, ms: 2000 }, '2x2': { r: 1, w: 0, s: 1, t: 100, ms: 900 } }, h: [{ t: 500, tabs: [7, 8], n: 10, ok: 9, ms: 60000 }] };
+    const tB = { f: { '7x8': { r: 1, w: 2, s: 0, t: 300, ms: 0 }, '3x9': { r: 1, w: 0, s: 1, t: 200, ms: 1500 } }, h: [{ t: 300, tabs: [9], n: 20, ok: 18, ms: 90000 }, { t: 500, tabs: [7, 8], n: 10, ok: 9, ms: 60000 }] };
+    const m1 = mergeState({ cur: 1, tt: tA }, { cur: 1, tt: tB }, { cur: 1 });
+    ok(m1.tt.f['7x8'].t === 500 && m1.tt.f['2x2'] && m1.tt.f['3x9'], 'times-table facts: the newer copy of each, and facts from both');
+    eq(m1.tt.h.map(x => x.t), [300, 500], 'times-table drills from both devices, once each');
+    const m2 = mergeState({ cur: 1 }, { cur: 1, tt: tB }, { cur: 1 }); ok(m2.tt.f['3x9'], 'a device that never drilled does not drop the facts');
+    const m3 = mergeState({ reset: { t: 50 }, cs: {}, owned: [], tt: tA }, { reset: { t: 10 }, cs: {}, owned: [], tt: tB }, {}); ok(m3.tt.f['3x9'] && m3.tt.f['2x2'], 'a reset keeps the times tables from both'); }
   console.log('logic: ' + n + ' checks ok');
 })().catch(e => { console.error(e); process.exit(1); });

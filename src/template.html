@@ -480,6 +480,36 @@ sup{font-size:.62em;line-height:0}
 .res-block{width:100%;box-sizing:border-box;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:4px;line-height:1.45}
 .res-block .rb-h{font-weight:700;font-size:1.15rem;color:var(--good)}
 .chip.lapsed{border-color:var(--accent);border-style:dashed}
+/* times tables */
+.tt-card{max-width:720px;margin:0 auto 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#ttGo{white-space:normal}
+#ttDonePane .sbox b{font-size:1.3rem}
+.tt-card h3{margin:0}
+.tt-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.tt-ns{display:flex;gap:8px;flex-wrap:wrap}
+.tt-tab,.tt-n{min-height:48px;border:2px solid var(--line);border-radius:14px;background:var(--surface-2);font:700 1.25rem var(--display),sans-serif;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.tt-n{font-size:.95rem;padding:0 12px}
+.tt-tab.all{font-size:.95rem}
+.tt-tab[aria-pressed="true"],.tt-n[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+.tt-sum{margin:0;font-weight:700;color:var(--ink-soft)}
+.tt-grid{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;max-width:520px;font-variant-numeric:tabular-nums}
+.tt-grid span{display:grid;place-items:center;aspect-ratio:1;border-radius:6px;font:700 clamp(.62rem,2.6vw,.9rem) var(--display),sans-serif;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft)}
+.tt-grid .h{background:transparent;border:0;color:var(--ink)}
+.tt-grid .fast{background:var(--good);border-color:var(--good);color:#fff}
+.tt-grid .learn{background:var(--sky);border-color:var(--sky);color:#fff}
+.tt-grid .tricky{background:var(--bad);border-color:var(--bad);color:#fff}
+.tt-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;font-weight:700;color:var(--ink-soft);margin-top:8px}
+.tt-key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line);background:var(--surface)}
+.tt-key i.fast{background:var(--good);border-color:var(--good)}.tt-key i.learn{background:var(--sky);border-color:var(--sky)}.tt-key i.tricky{background:var(--bad);border-color:var(--bad)}
+.tt-play{max-width:460px;margin:0 auto;display:grid;gap:12px;justify-items:stretch}
+.tt-play .bar{margin:0}
+.tt-play .feedback{padding:8px 12px;text-align:center}
+.tt-q{text-align:center;font:700 clamp(2.4rem,10vw,3.4rem) var(--display),sans-serif;font-variant-numeric:tabular-nums;line-height:1.1}
+.tt-q .again{display:block;font-size:.85rem;color:var(--ink-soft);font-weight:700;margin-bottom:4px}
+.tt-clock{font-variant-numeric:tabular-nums;margin-left:auto}
+.tt-missed{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tt-missed span{border:2px solid var(--bad);border-radius:99px;padding:4px 12px;font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-height:640px){.tt-q{font-size:2.2rem}.tt-play{gap:8px}}
 .toast2{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--good);color:#fff;font-weight:900;padding:10px 18px;border-radius:99px;box-shadow:var(--shadow);z-index:60;pointer-events:none;max-width:92vw;text-align:center}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 @keyframes stepIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -724,6 +754,7 @@ g[data-tip]:hover .pv-bar{opacity:.8}
         <h3>Up next</h3>
         <button id="nextBtn" class="btn btn-good btn-big next-btn" type="button"><b id="nextTitle">Lesson</b><small id="nextSub"></small></button>
         <button id="reviewBtn" class="btn btn-sky btn-big btn-col" type="button"><b>Review mix</b><small id="reviewSub">10 problems from what you know, with extra practice on tricky spots</small></button>
+        <button id="ttBtn" class="btn btn-big btn-col" type="button"><b>Times tables</b><small id="ttSub">1 × 1 up to 10 × 10, as quick as you can</small></button>
         <p id="sumLine" class="sum-line"></p>
         <p class="paper-note">✎ Keep a pencil and paper next to you. Work each problem out, then type the answer.</p>
       </div>
@@ -849,6 +880,53 @@ g[data-tip]:hover .pv-bar{opacity:.8}
         <button id="againBtn" class="btn btn-big" type="button">Play again</button>
         <button id="nextLessonBtn" class="btn btn-good btn-big" type="button">Next lesson</button>
         <button id="hubBtn" class="btn btn-sky btn-big" type="button">Map</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- times tables: 1 × 1 up to 10 × 10, a drill of its own (pick the tables, then the facts) -->
+  <section id="tt" class="screen" hidden>
+    <div id="ttPickPane">
+      <div class="play-top"><button id="ttBack" class="btn btn-ghost btn-sm" type="button">Map</button><div class="play-title">Times tables</div></div>
+      <div class="card tt-card">
+        <h3>Which tables?</h3>
+        <div id="ttTabs" class="tt-tabs" role="group" aria-label="Tables"></div>
+        <h3>How many facts?</h3>
+        <div id="ttNs" class="tt-ns" role="group" aria-label="How many facts"></div>
+        <button id="ttGo" class="btn btn-good btn-big" type="button">Start</button>
+      </div>
+      <div class="card tt-card">
+        <h3>Your facts</h3>
+        <p id="ttSum" class="tt-sum"></p>
+        <div id="ttGrid"></div>
+      </div>
+    </div>
+    <div id="ttPlayPane" hidden>
+      <div class="play-top"><button id="ttStop" class="btn btn-ghost btn-sm" type="button">Stop</button><div id="ttProg" class="play-title"></div><span id="ttClock" class="stat tt-clock"></span></div>
+      <div class="card tt-play">
+        <div class="bar"><i id="ttBar"></i></div>
+        <div id="ttQ" class="tt-q" aria-live="polite"></div>
+        <div id="ttAns" class="answer-area"></div>
+        <div id="ttFb" class="feedback" hidden></div>
+        <button id="ttCheck" class="btn btn-good btn-big" type="button">Check</button>
+      </div>
+    </div>
+    <div id="ttDonePane" hidden>
+      <div class="card res">
+        <h2 id="ttResTitle" class="res-title">Great work!</h2>
+        <p id="ttResSub" class="res-sub"></p>
+        <div class="stats4">
+          <div class="sbox"><b id="ttRight">0</b><span>Right first try</span></div>
+          <div class="sbox"><b id="ttTime">0:00</b><span>Time</span></div>
+          <div class="sbox"><b id="ttEach">0</b><span>Seconds a fact</span></div>
+        </div>
+        <p id="ttResNote" class="res-note"></p>
+        <div id="ttMissed" class="tt-missed"></div>
+        <div class="row" style="justify-content:center;margin-top:8px">
+          <button id="ttAgain" class="btn btn-good btn-big" type="button">Go again</button>
+          <button id="ttChange" class="btn btn-big" type="button">Change tables</button>
+          <button id="ttMap" class="btn btn-sky btn-big" type="button">Map</button>
+        </div>
       </div>
     </div>
   </section>

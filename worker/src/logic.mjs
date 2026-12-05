@@ -21,6 +21,7 @@ function afterReset(win, other, otherBase, choicesFrom) {
   if ('look' in choicesFrom) out.look = choicesFrom.look;
   if ('set' in choicesFrom) out.set = clone(choicesFrom.set);
   newerOf(out, win, other);
+  mergeTT(out, win, other);
   out.updated = Date.now(); return out;
 }
 /* the tailoring profile (tune, written by the coach skill) and the parent's settings (pset: block minutes, tailoring
@@ -29,6 +30,18 @@ const STAMPED = ['tune', 'pset'];
 function newerOf(out, a, b) {
   for (const f of STAMPED) { const x = isObj(a[f]) ? a[f] : null, y = isObj(b[f]) ? b[f] : null;
     if (x && (!y || num(x.t) >= num(y.t))) out[f] = clone(x); else if (y) out[f] = clone(y); }
+}
+/* times tables (tt): each fact keeps whichever copy answered it last; the drills from both copies, once each, the
+   last 30. A parent's reset does not touch them. */
+function mergeTT(out, a, b) {
+  const x = isObj(a.tt) ? a.tt : null, y = isObj(b.tt) ? b.tt : null;
+  if (!x && !y) return;
+  const f = {};
+  for (const s of [x, y]) { const sf = s && isObj(s.f) ? s.f : {};
+    for (const k in sf) if (isObj(sf[k]) && (!f[k] || num(sf[k].t) > num(f[k].t))) f[k] = clone(sf[k]); }
+  const h = {};
+  for (const s of [x, y]) for (const d of (s && Array.isArray(s.h) ? s.h : [])) if (isObj(d) && num(d.t)) h[d.t] = clone(d);
+  out.tt = { f, h: Object.values(h).sort((p, q) => num(p.t) - num(q.t)).slice(-30) };
 }
 
 export function mergeState(mine, theirs, base) {
@@ -76,6 +89,7 @@ export function mergeState(mine, theirs, base) {
   /* today's practice block: the newer one wins */
   if (isObj(mine.blk) && (!isObj(theirs.blk) || num(mine.blk.t) >= num(theirs.blk.t))) out.blk = clone(mine.blk);
   newerOf(out, mine, theirs);
+  mergeTT(out, mine, theirs);
   if (typeof mine.apace === 'number') out.apace = mine.apace;
   if (typeof mine.ppace === 'number') out.ppace = mine.ppace;
   /* finished practice blocks from both devices, once each, the last 30 */
