@@ -99,7 +99,12 @@ function normalize(d){const o=JSON.parse(JSON.stringify(d||{}));const b=Object.a
 /* times tables: f holds each fact ("7x8", smaller number first) and h the drills, the last 30 */
 function ttClean(t){if(!t||typeof t!=='object'||Array.isArray(t))return null;const f={};
   if(t.f&&typeof t.f==='object')for(const k in t.f){const e=t.f[k],m=/^(\d+)x(\d+)$/.exec(k);if(!m||+m[1]<1||+m[1]>+m[2]||+m[2]>10||!e||typeof e!=='object')continue;f[k]={r:e.r|0,w:e.w|0,s:e.s|0,t:+e.t||0,ms:+e.ms||0}}
-  return {f,h:Array.isArray(t.h)?t.h.filter(x=>x&&typeof x==='object'&&x.t&&Array.isArray(x.tabs)).slice(-30):[]}}
+  /* each drill: when, which tables, how many facts (or pyramids), right first try, time; pyramids also say which kind
+     and how many bricks */
+  const num=v=>typeof v==='number'&&isFinite(v)?v:0,h=(Array.isArray(t.h)?t.h:[]).filter(x=>x&&typeof x==='object'&&num(x.t)>0&&Array.isArray(x.tabs)).map(x=>{
+    const o={t:num(x.t),tabs:[...new Set(x.tabs.filter(v=>Number.isInteger(v)&&v>=1&&v<=10))].sort((a,b)=>a-b),n:Math.max(0,num(x.n)|0),ok:Math.max(0,num(x.ok)|0),ms:Math.max(0,num(x.ms))};
+    if(x.kind==='pyr'){o.kind='pyr';o.pk=x.pk==='mix'?'mix':'up';o.bricks=Math.max(0,num(x.bricks)|0)}return o}).filter(x=>x.tabs.length).slice(-30);
+  return {f,h}}
 function P(){return saves[player]||(saves[player]=blank())}
 function kid(id){return KIDS.find(k=>k.id===id)||KIDS[0]}
 function lookOf(id){const p=saves[id];return p&&p.look&&WK.includes(p.look)?p.look:kid(id).theme}
@@ -898,6 +903,12 @@ document.addEventListener('keydown',e=>{if(screen!=='play'||!RD||e.ctrlKey||e.me
    A miss shows the fact; she types the right answer to go on, and the fact comes back 3 facts later. */
 let TT=null,TT_PICK=null;const TT_FAST=5000,TT_NS=[10,20,30],TT_W={new:3,tricky:6,learn:3,fast:1};
 function ttData(p){if(!p.tt)p.tt={f:{},h:[]};return p.tt}
+/* A drill is saved when it ends or is left, and at most every 20 seconds while it runs. A fact every 2 or 3 seconds would
+   otherwise send the whole save each time, and a quarter of an hour of drilling would push every older copy out of the
+   save service's history (it keeps the last 300 saves of each kid for recovery). Found in testing, 12/5/2026. */
+let TT_SAVED=0;
+function ttSave(force){if(!force&&Date.now()-TT_SAVED<20000){if(TT)TT.unsaved=true;return}TT_SAVED=Date.now();if(TT)TT.unsaved=false;persist()}
+{const leave=()=>{if(TT&&TT.unsaved){ttSave(true);Net.retry()}};document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});window.addEventListener('pagehide',leave)}
 const ttKey=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
 function ttState(e){if(!e||!((e.r|0)+(e.w|0)))return 'new';if(e.s>=3&&e.ms>0&&e.ms<=TT_FAST)return 'fast';return e.s>=1?'learn':'tricky'}
 function ttCounts(p){const f=(p&&p.tt&&p.tt.f)||{},c={fast:0,learn:0,tricky:0,new:0};for(let a=1;a<=10;a++)for(let b=a;b<=10;b++)c[ttState(f[a+'x'+b])]++;return c}
@@ -914,7 +925,7 @@ function openTT(){Snd.init();Snd.click();RD=null;CARRY=null;const p=P(),h=(p.tt&
     mode:last&&last.kind==='pyr'?'pyr':'facts',pk:lp&&lp.pk==='mix'?'mix':'up',pn:lp&&TT_PN.includes(lp.n)?lp.n:5}}
   show('tt');applyWorld(lookOf(player),sceneLevel(p));ttPick()}
 function ttPane(id){['ttPickPane','ttPlayPane','ttDonePane'].forEach(x=>$('#'+x).hidden=x!==id);window.scrollTo(0,0)}
-function ttPick(){if(TT)clearTimeout(TT.autoT);TT=null;KP=null;document.querySelectorAll('.kp').forEach(k=>k.remove());ttPane('ttPickPane');const p=P(),S0=TT_PICK.tabs,all=S0.size===10;
+function ttPick(){if(TT){clearTimeout(TT.autoT);if(TT.unsaved)ttSave(true)}TT=null;KP=null;document.querySelectorAll('.kp').forEach(k=>k.remove());ttPane('ttPickPane');const p=P(),S0=TT_PICK.tabs,all=S0.size===10;
   const tb=$('#ttTabs');tb.innerHTML='';
   const tab=(label,on,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='tt-tab'+(cls?' '+cls:'');b.textContent=label;b.setAttribute('aria-pressed',String(on));b.onclick=()=>{Snd.click();fn();ttPick()};tb.append(b)};
   tab('All',all,()=>{TT_PICK.tabs=new Set(all?[]:[1,2,3,4,5,6,7,8,9,10])},'all');
@@ -946,15 +957,15 @@ function ttCheck(){if(!TT||TT.phase!=='ask'||!KP||screen!=='tt')return;if(TT.kin
     if(!it.tries){e.r++;e.s++;e.ms=ms;e.t=Date.now();if(!it.again)TT.right++;TT.streak++;Snd.right(Math.max(1,Math.min(TT.streak,8)));markAnswer(true);fxStars(kpBox(),ms<=TT_FAST?24:12);
       ttFb('good',ms<=TT_FAST?pickOne(['Fast!','Quick!','Zoom!','Speedy!']):'Right!')}
     else{Snd.right(1);markAnswer(true);ttFb('good',`That’s it: ${it.a} × ${it.b} = ${ans}.${it.rep<2?' It comes back soon.':''}`)}
-    if(!it.again)TT.done++;$('#ttBar').style.width=(TT.done/TT.n*100)+'%';persist();
+    if(!it.again)TT.done++;$('#ttBar').style.width=(TT.done/TT.n*100)+'%';ttSave();
     TT.autoT=setTimeout(()=>{if(TT&&TT.cur===it&&screen==='tt')ttNext()},it.tries?1400:600);return}
   it.tries++;TT.streak=0;Snd.wrong();markAnswer(false);
-  if(it.tries===1){e.w++;e.s=0;e.t=Date.now();TT.miss[it.k]=(TT.miss[it.k]|0)+1;if(it.rep<2)TT.again.push({k:it.k,a:it.a,b:it.b,rep:it.rep+1,again:true,at:TT.done+3});persist()}
+  if(it.tries===1){e.w++;e.s=0;e.t=Date.now();TT.miss[it.k]=(TT.miss[it.k]|0)+1;if(it.rep<2)TT.again.push({k:it.k,a:it.a,b:it.b,rep:it.rep+1,again:true,at:TT.done+3});ttSave()}
   ttFb('bad',`${it.a} × ${it.b} = <b>${ans}</b>. Type ${ans} to go on.`);KP.raw='';kpRender()}
 function ttFinish(){const p=P(),d=ttData(p),now=Date.now(),ms=now-TT.t0,R=TT;R.phase='end';KP=null;
   $('#ttRightL').textContent='Right first try';$('#ttEachL').textContent='Seconds a fact';
   const same=d.h.filter(x=>x.kind!=='pyr'&&x.n===R.n&&String(x.tabs)===String(R.tabs)&&x.ok===x.n).map(x=>x.ms),perfect=R.right===R.n,best=perfect&&same.length&&ms<Math.min(...same);
-  d.h.push({t:now,tabs:R.tabs,n:R.n,ok:R.right,ms});d.h=d.h.slice(-30);persist();ttPane('ttDonePane');
+  d.h.push({t:now,tabs:R.tabs,n:R.n,ok:R.right,ms});d.h=d.h.slice(-30);ttSave(true);ttPane('ttDonePane');
   $('#ttResTitle').textContent=perfect?'Perfect!':R.right>=R.n*.8?'Great work!':'Good practice!';$('#ttResSub').textContent=`${ttTabsName(R.tabs)} · ${R.n} facts`;
   $('#ttRight').textContent=`${R.right} of ${R.n}`;$('#ttTime').textContent=ttClockText(ms);$('#ttEach').textContent=(ms/1000/R.n).toFixed(1);
   const c=ttCounts(p);$('#ttResNote').textContent=(best?'New best time! ':'')+`${c.fast} of 55 facts are fast${c.learn?`, ${c.learn} more on the way`:''}.`+(Object.keys(R.miss).length?' Practice these:':'');
@@ -1013,19 +1024,19 @@ function pyrCheck(){const Y=TT.pyr,i=Y.sel,how=pyrHow(Y,i),raw=KP.raw;if(!how)re
   const ans=Y.v[i],f=ttData(P()).f,e=f[how.k]||(f[how.k]={r:0,w:0,s:0,t:0,ms:0}),ms=Date.now()-Y.t;
   if(+raw===ans){TT.phase='done';
     if(!Y.tries){e.r++;e.s++;e.ms=ms;e.t=Date.now();TT.right++;TT.streak++;Snd.right(Math.max(1,Math.min(TT.streak,8)));fxStars(kpBox(),14)}else Snd.right(1);
-    markAnswer(true);Y.known.add(i);TT.done++;persist();
+    markAnswer(true);Y.known.add(i);TT.done++;ttSave();
     if(Y.known.size===6){TT.i++;$('#ttCheck').hidden=true;ttFb('good',pickOne(['Pyramid done!','You built it!','All the way to the top!']));$('#ttBar').style.width=(TT.i/TT.n*100)+'%';
       setTimeout(()=>fxConfetti(40),150);TT.autoT=setTimeout(()=>{if(TT&&TT.pyr===Y&&screen==='tt')pyrNew()},1500)}
     else TT.autoT=setTimeout(()=>{if(TT&&TT.pyr===Y&&screen==='tt'){TT.phase='ask';$('#ttFb').hidden=true;Y.sel=-1;pyrSel(pyrNextSel(Y),true)}},Y.tries?900:450);
     return}
   Y.tries++;TT.streak=0;Snd.wrong();markAnswer(false);{const nt=$('#ttQ .pyr-note');if(nt)nt.style.display='none'}
-  if(Y.tries===1){e.w++;e.s=0;e.t=Date.now();TT.miss[how.k]=(TT.miss[how.k]|0)+1;persist();
+  if(Y.tries===1){e.w++;e.s=0;e.t=Date.now();TT.miss[how.k]=(TT.miss[how.k]|0)+1;ttSave();
     ttFb('bad',how.op==='mul'?`Not quite. Multiply the two bricks under it: ${how.a} × ${how.b}.`:`Not quite. Which number times ${how.s} makes ${how.top}? ${how.left?`? × ${how.s}`:`${how.s} × ?`} = ${how.top}`)}
   else ttFb('bad',how.op==='mul'?`${how.a} × ${how.b} = <b>${ans}</b>. Type ${ans} to go on.`:`${how.left?`${ans} × ${how.s}`:`${how.s} × ${ans}`} = ${how.top}. Type <b>${ans}</b> to go on.`);
   KP.raw='';kpRender()}
 function pyrFinish(){const p=P(),d=ttData(p),now=Date.now(),ms=now-TT.t0,R=TT;R.phase='end';KP=null;
   const same=d.h.filter(x=>x.kind==='pyr'&&x.pk===R.pk&&x.n===R.n&&String(x.tabs)===String(R.tabs)&&x.ok===x.bricks).map(x=>x.ms),perfect=R.right===R.bricks,best=perfect&&same.length&&ms<Math.min(...same);
-  d.h.push({t:now,kind:'pyr',pk:R.pk,tabs:R.tabs,n:R.n,ok:R.right,bricks:R.bricks,ms});d.h=d.h.slice(-30);persist();ttPane('ttDonePane');
+  d.h.push({t:now,kind:'pyr',pk:R.pk,tabs:R.tabs,n:R.n,ok:R.right,bricks:R.bricks,ms});d.h=d.h.slice(-30);ttSave(true);ttPane('ttDonePane');
   $('#ttResTitle').textContent=perfect?'Perfect pyramids!':R.right>=R.bricks*.8?'Great building!':'Good practice!';$('#ttResSub').textContent=`${R.n} pyramids · ${PYR_KIND[R.pk].toLowerCase()} · ${ttTabsName(R.tabs).replace(/^The /,'the ')}`;
   $('#ttRightL').textContent='Bricks right first try';$('#ttEachL').textContent='Seconds a pyramid';
   $('#ttRight').textContent=`${R.right} of ${R.bricks}`;$('#ttTime').textContent=ttClockText(ms);$('#ttEach').textContent=Math.round(ms/1000/R.n);
@@ -1087,7 +1098,11 @@ function ldPlan(N,v){const D=String(N).split('').map(Number),n=D.length;let k=1,
     if(pos<n-1){S.push({op:'B',pos:pos+1,ans:D[pos+1],row:dr,c0:pos+1,c1:pos+1,diff});curRow=dr;curC0=pos-String(diff).length+1;cur=diff*10+D[pos+1];pos++}
     else{S.push({op:'A',q:Math.floor(N/v),r:diff,row:dr,c0:pos-String(diff).length+1,c1:pos});break}}
   return {N,v,D,n,k,steps:S,rows:row}}
-function ldClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;return {t:+o.t||0,un:clamp(o.un|0,0,LD_ST.length-1),lv:clamp(o.lv|0||1,1,4),cs:Math.max(0,o.cs|0),h:Array.isArray(o.h)?o.h.filter(x=>x&&typeof x==='object'&&x.t).slice(-30):[]}}
+function ldClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;const num=v=>typeof v==='number'&&isFinite(v)?v:0;
+  /* each session: when, which kind, problems, problems with no mistakes, time, misses by step, help level before and after */
+  const h=(Array.isArray(o.h)?o.h:[]).filter(x=>x&&typeof x==='object'&&num(x.t)>0).map(x=>{const m={};for(const k of ['D','M','S','B','A'])m[k]=Math.max(0,num(x.miss&&x.miss[k])|0);
+    return {t:num(x.t),st:clamp(num(x.st)|0,0,LD_ST.length-1),n:Math.max(0,num(x.n)|0),clean:Math.max(0,num(x.clean)|0),ms:Math.max(0,num(x.ms)),miss:m,lv0:clamp(num(x.lv0)|0||1,1,4),lv1:clamp(num(x.lv1)|0||1,1,4)}}).slice(-30);
+  return {t:num(o.t),un:clamp(num(o.un)|0,0,LD_ST.length-1),lv:clamp(num(o.lv)|0||1,1,4),cs:Math.max(0,num(o.cs)|0),h}}
 function ldData(p){if(!p.ld)p.ld={t:0,un:0,lv:1,cs:0,h:[]};return p.ld}
 let LD=null,LD_PICK=null;
 /* ---- pictures: arrowheads, hops on a number line, groups, the area model, counting up, the four steps ---- */
@@ -1110,7 +1125,7 @@ function ldMulDia(a,v){if(!a)return '';let s='';
     for(let i=0;i<a;i++){const gx=8+i*gw;s+=`<rect class="grp" x="${gx}" y="3" width="${gw-6}" height="${rows*sp+6}" rx="5"/>`;
       for(let j=0;j<v;j++)s+=`<circle class="dot" cx="${gx+6+(j%2)*8}" cy="${9+Math.floor(j/2)*sp}" r="3"/>`;
       s+=`<text class="tk${i===a-1?' q':''}" x="${gx+(gw-6)/2}" y="${rows*sp+25}">${i<a-1?(i+1)*v:'?'}</text>`}
-    return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W*1.3)}px" role="img" aria-label="${a} groups of ${v}">${s}</svg>`}
+    return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W*1.1)}px" role="img" aria-label="${a} groups of ${v}">${s}</svg>`}
   const t=Math.floor(v/10)*10,o=v%10,W=300,H=88,x0=30,x1=W-8,y0=22,y1=60,ym=(y0+y1)/2+4;
   s+=`<text class="tk" x="${x0-13}" y="${ym}">${a}</text>`;
   if(o){const xm=x0+(x1-x0)*.6;s+=`<rect class="area" x="${x0}" y="${y0}" width="${xm-x0}" height="${y1-y0}"/><rect class="area b" x="${xm}" y="${y0}" width="${x1-xm}" height="${y1-y0}"/>`
@@ -1132,16 +1147,18 @@ function ldCycleSVG(){const W=320,H=84,bw=66,bh=36,gap=(W-4*bw)/3,y=4;let s='';
   Object.entries(LD_OPS).forEach(([k,[t,ic]],i)=>{const x=i*(bw+gap);s+=`<rect class="nd" x="${x+1}" y="${y}" width="${bw-2}" height="${bh}" rx="9"/><text class="ni" x="${x+bw/2}" y="${y+16}">${ic}</text><text class="nt" x="${x+bw/2}" y="${y+30}">${t}</text>`;
     if(i<3){const a=x+bw+1,b=x+bw+gap-2;s+=`<path class="cy" d="M${a},${y+bh/2}L${b-5},${y+bh/2}"/>`+LDH(b,y+bh/2,0,'cy')}});
   const lx=3*(bw+gap)+bw/2,fx=bw/2,yb=y+bh+2,yd=y+bh+30;
-  s+=`<path class="cy" d="M${lx},${yb} L${lx},${yd-8} Q${lx},${yd} ${lx-8},${yd} L${fx+8},${yd} Q${fx},${yd} ${fx},${yd-8} L${fx},${yb+7}"/>`+LDH(fx,yb+1,-Math.PI/2,'cy')+`<text class="nt" x="${W/2}" y="${yd-6}">and round again, while there is a digit to bring down</text>`;
+  s+=`<path class="cy" d="M${lx},${yb} L${lx},${yd-8} Q${lx},${yd} ${lx-8},${yd} L${fx+8},${yd} Q${fx},${yd} ${fx},${yd-8} L${fx},${yb+7}"/>`+LDH(fx,yb+1,-Math.PI/2,'cy')+`<text class="nt" x="${W/2}" y="${yd-6}">round again, until no digits are left</text>`;
   return `<svg class="ld-dia ld-cyc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Divide, then multiply, then subtract, then bring down, and round again">${s}</svg>`}
 /* ---- the screens ---- */
-function openLD(){Snd.init();Snd.click();RD=null;CARRY=null;const p=P(),d=ldData(p);if(!LD_PICK||LD_PICK.kid!==player)LD_PICK={kid:player,st:d.un};LD_PICK.st=Math.min(LD_PICK.st,d.un);
+/* coming in from the map, the start page is on the kind she has reached (also when another device moved her on);
+   an earlier kind picked for practice is kept only while she stays in long division */
+function openLD(){Snd.init();Snd.click();RD=null;CARRY=null;const p=P(),d=ldData(p);LD_PICK={kid:player,st:d.un};
   show('ld');applyWorld(lookOf(player),sceneLevel(p));ldPick()}
 function ldPane(id){['ldPickPane','ldPlayPane','ldDonePane'].forEach(x=>$('#'+x).hidden=x!==id);window.scrollTo(0,0)}
 const ldDots=lv=>`<span class="ld-dots" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=4-lv?'on':''}"></i>`).join('')}</span>`;
 function ldPick(){if(LD)clearTimeout(LD.autoT);LD=null;KP=null;document.querySelectorAll('.kp').forEach(k=>k.remove());const w=$('#ldWrap').querySelector('svg.ld-ar');if(w)w.remove();
   ldPane('ldPickPane');const d=ldData(P()),st=LD_PICK.st,S0=LD_ST[st];
-  $('#ldNowT').textContent=`Kind ${st+1} of ${LD_ST.length}: ${S0.t}`;$('#ldNowP').textContent=S0.d;
+  $('#ldNowT').innerHTML=`<small class="ld-kind">Kind ${st+1} of ${LD_ST.length}</small>${esc(S0.t)}`;$('#ldNowP').textContent=S0.d;
   $('#ldMeter').innerHTML=`<b>${ldDots(d.lv)}Help now: ${LD_LV[d.lv]}</b><small>Finish a problem with no mistakes and the help gets smaller. When something is tricky, the help comes back.</small>`;
   $('#ldGo').textContent=`Start: ${LD_N} problems`+(st<d.un?' (practice)':'');$('#ldCycle').innerHTML=ldCycleSVG();
   const box=$('#ldStages');box.innerHTML='';LD_ST.forEach((s,i)=>{const b=document.createElement('button');b.type='button';const dn=i<d.un,now=i===d.un;
@@ -1164,12 +1181,14 @@ function ldUses(s,lv){const u=[],num=(row,c0,c1)=>{for(let c=c0;c<=c1;c++)u.push
 function ldWords(s,lv){const P=LD.P,v=P.v;
   switch(s.op){
     case 'D':{const lead=s.first&&s.k>1?`${v} doesn’t fit in ${String(P.N).slice(0,s.k-1)}, so start with ${s.cur}. `:'';
-      return {q:(lv===1?lead:'')+`How many ${v}s fit in ${s.cur}?`+(lv===2&&v>=10?` Round ${v} to ${Math.round(v/10)*10} to guess, then check.`:''),
-        h:s.cur<v?`Even one hop of ${v} goes past ${s.cur}, so no ${v}s fit: write 0.`:`Hop by ${v}s from 0. Count the green hops: they land on ${s.cur} or before it. The red one goes past.`,dia:ldFitDia(s.cur,v,null)}}
-    case 'M':return {q:`${s.qd} × ${v} = ?`,h:s.qd?`Follow the arrows: multiply the ${s.qd} on top by the ${v}. That is ${s.qd} ${s.qd===1?'group':'groups'} of ${v}. Write it under ${s.cur}.`:`0 groups of ${v} is 0. Write it under ${s.cur}.`,dia:ldMulDia(s.qd,v)};
-    case 'S':return {q:`${s.cur} − ${s.prod} = ?`,h:!s.prod?`Take away nothing: ${s.cur} stays the same.`:s.cur===s.prod?`${s.cur} take away ${s.prod} leaves nothing.`:`Count up from ${s.prod} to ${s.cur}.${s.cur-s.prod<=10?' How many hops?':' Add the hops.'} What is left is always less than ${v}.`,dia:ldSubDia(s.prod,s.cur)};
-    case 'B':return {q:'Bring down the next digit. Which digit is it?',h:`Follow the arrow: the next digit of ${ldNum(P.N)} comes down next to the ${s.diff}.`,dia:''};
-    default:return {q:`Nothing left to bring down. What is ${ldNum(P.N)} ÷ ${v}?`,h:`Follow the labels: the number on top is the answer.${s.r?' What is left over at the bottom is the remainder: type the answer, the r key, then the remainder.':' Nothing is left over.'}`,dia:''}}}
+      return {q:(lv===1?lead:'')+`How many <b>${v}</b>s fit in <b>${s.cur}</b>?`+(lv===2&&v>=10&&v%10?` Round ${v} to ${Math.round(v/10)*10} to guess, then check.`:''),
+        h:s.cur<v?`Even one hop of ${v} goes past ${s.cur}. None fit, so write 0.`:`Count the green hops of ${v}. The red hop goes past ${s.cur}.`,dia:ldFitDia(s.cur,v,null)}}
+    /* the hints are short (two lines on a phone) so the work, the hint and its picture stay in view together; they
+       never point at a line of the work that may have scrolled under the pinned rows */
+    case 'M':return {q:`<b>${s.qd} × ${v} = ?</b>`,h:!s.qd?`0 groups of ${v} is 0. Write 0 in the box.`:v<10?`Follow the arrows: ${s.qd} × ${v} is ${s.qd} ${s.qd===1?'group':'groups'} of ${v}. Write it in the box.`:v%10?`Follow the arrows. Split ${v} into ${Math.floor(v/10)*10} and ${v%10}, multiply each by ${s.qd}, then add.`:`Follow the arrows. ${s.qd} × ${v/10} tens is how many tens?`,dia:ldMulDia(s.qd,v)};
+    case 'S':return {q:`<b>${s.cur} − ${s.prod} = ?</b>`,h:!s.prod?`Take away nothing: ${s.cur} stays ${s.cur}.`:s.cur===s.prod?`${s.cur} take away ${s.prod} leaves nothing: write 0.`:s.cur-s.prod<=10?`Count the hops from ${s.prod} up to ${s.cur}. It is always less than ${v}.`:`Count up from ${s.prod} to ${s.cur}, then add the hops. It is always less than ${v}.`,dia:ldSubDia(s.prod,s.cur)};
+    case 'B':return {q:'Bring down the next digit. Which digit is it?',h:`Follow the arrow: the next digit of ${ldNum(P.N)} comes down beside the ${s.diff}.`,dia:''};
+    default:return {q:`Nothing left to bring down. What is <b>${ldNum(P.N)} ÷ ${v}</b>?`,h:s.r?'Follow the labels. Type the answer on top, then r, then what is left over.':'Follow the labels. The answer is on top, and nothing is left over.',dia:''}}}
 /* the paper: every line written so far, the lit place for the next number, and the labels */
 function ldDraw(){const P=LD.P,lv=ldLv(),done=LD.phase==='done',s=ldCur(),uses=new Set(done?[]:ldUses(s,lv)),C=[],gc=c=>c+3;
   const put=(row,col,ch,cls)=>C.push(`<span class="ld-c${row<3?' r'+row:''}${cls?' '+cls:''}${uses.has(row+':'+col)?' hl':''}" data-rc="${row}:${col}" style="grid-row:${row};grid-column:${gc(col)}">${ch}</span>`);
@@ -1209,15 +1228,25 @@ function ldArrows(){const wrap=$('#ldWrap'),old=wrap.querySelector('svg.ld-ar');
    pinned top rows */
 function ldScroll(){const wk=$('#ldWork'),sh=$('#ldSheet'),note=$('#ldNote'),s=ldCur(),done=LD.phase==='done',K=wk.getBoundingClientRect();
   const at=e=>{const r=e.getBoundingClientRect();return {t:r.top-K.top+wk.scrollTop,b:r.bottom-K.top+wk.scrollTop}},hd=sh.querySelector('.ld-head'),hh=hd?hd.getBoundingClientRect().height:0;
-  const r0=Math.max(3,done?LD.last:s.op==='A'||s.op==='B'?s.row:s.curRow),e0=sh.querySelector(`[data-rc^="${r0}:"]`)||(s.row===r0?$('#ldIn'):null);
-  const top=e0?at(e0).t-6:0,bot=note.hidden?at(sh).b:at(note).b+8;let y=bot-wk.clientHeight;if(y>top-hh)y=top-hh;y=clamp(y,0,Math.max(0,wk.scrollHeight-wk.clientHeight));
-  if(Math.abs(wk.scrollTop-y)>2)wk.scrollTo({top:y,behavior:'smooth'})}
+  /* The work moves up a whole line at a time, so a line is either in full view or out of it, never half under the
+     pinned rows. As many of the last lines as fit stay in view with the note under them. When even the line being
+     written and the note are together taller than the view (a small phone, lots of help), the line being written
+     comes first, right under the pinned rows, and the note follows as far as it fits; a place to type in the pinned
+     top row (Divide) or in the note (the answer) is in sight anyway, so the note leads then. The space under the note
+     grows just enough for the line to reach the top. */
+  const sp=$('#ldSpace'),H0=wk.scrollHeight-sp.offsetHeight;
+  const rowH=hh/2,top=r=>at(sh).t+(r-1)*rowH,view=wk.clientHeight,bot=note.hidden?at(sh).b:at(note).b+8,inSheet=!done&&s.op!=='D'&&s.op!=='A';
+  let y=0;
+  if(bot>view){let k=3;while(k<=LD.last&&bot-top(k)>view-hh+1)k++;
+    y=k<=LD.last?top(k)-hh:inSheet?top(s.row)-hh:note.hidden?bot-view:at(note).t-4-hh}
+  y=Math.max(0,Math.round(y));sp.style.height=Math.max(0,Math.ceil(y+view-H0))+'px';
+  if(Math.abs(wk.scrollTop-y)>1)wk.scrollTo({top:y,behavior:window.__mwNoSmooth?'auto':'smooth'})}
 /* the note under the work: the question, what went wrong, the hint and its picture, or the problem done */
 function ldShow(){const P=LD.P,s=ldCur(),lv=ldLv(),done=LD.phase==='done',W=ldWords(s,lv),note=$('#ldNote');
   const st=$('#ldSteps');st.hidden=done||lv>=4||s.op==='A';st.innerHTML=Object.entries(LD_OPS).map(([k,[t,ic]])=>`<span class="${k===s.op?'on':''}"><b>${ic}</b>${t}</span>`).join('');
   let h='';
   if(done)h=LD.doneHTML;
-  else{if(s.op==='A')h+=`<p class="ld-q">${W.q}</p><div class="ld-eq">${ldNum(P.N)} ÷ ${P.v} = <span id="ldIn" class="ld-in ld-ansbox${lv>=4?' quiet':''}" data-op="A"></span></div>`;
+  else{if(s.op==='A')h+=`<p class="ld-q">${W.q}</p><div class="ld-eq">${ldNum(P.N)} ÷ ${P.v} = <span id="ldIn" class="ld-in ld-ansbox${lv>=4?' quiet':''}" data-op="A"></span></div>`+(lv>1?'<p class="ld-fine">If something is left over, tap r and then type it: 3 r 2</p>':'');
     else if(lv<=2)h+=`<p class="ld-q">${W.q}</p>`;
     if(LD.fb)h+=`<div class="feedback ${LD.fb.cls}"><div>${LD.fb.html}</div>${LD.fb.dia||''}</div>`;
     if(lv===1)h+=`<div class="ld-hint"><div>${W.h}</div>${LD.fb&&LD.fb.dia?'':W.dia||''}</div>`}
@@ -1232,13 +1261,13 @@ function ldCheck(){if(!LD||LD.phase!=='ask'||!KP||screen!=='ld')return;const s=l
   if(ok)ldRight(s);else ldWrong(s,raw)}
 function ldRight(s){LD.consec=0;LD.fb=null;Snd.right(Math.min(8,1+LD.si%6));markAnswer(true);$('#ldHelpBtn').classList.remove('nudge');
   if(s.op==='A'){ldDone(s);return}
-  LD.phase='wait';LD.autoT=setTimeout(()=>{if(!LD||screen!=='ld'||LD.phase!=='wait')return;LD.si++;LD.phase='ask';ldStep()},LD.tries?700:350)}
+  LD.phase='wait';LD.autoT=setTimeout(()=>{if(!LD||screen!=='ld'||LD.phase!=='wait')return;LD.si++;LD.phase='ask';ldStep()},window.__mwFast?15:LD.tries?700:350)}
 function ldWrong(s,raw){const P=LD.P,v=P.v,x=parseInt(raw,10);LD.tries++;LD.consec++;LD.pmiss=true;LD.miss[s.op]++;Snd.wrong();let html,dia='';
   if(LD.consec>=2){ldSetLv(1);html='Let’s do this one together. '+ldWorked(s)}
   else{ldSetLv(ldLv()-1);
-    if(s.op==='D'){html=x*v>s.cur?`${x} ${x===1?'hop':'hops'} of ${v} reach ${x*v}, past ${s.cur}. Try a smaller number.`:`${x} ${x===1?'hop':'hops'} of ${v} reach ${x*v}. There is room for another ${v} before ${s.cur}: try a bigger number.`;if(x<=12)dia=ldFitDia(s.cur,v,x)}
+    if(s.op==='D'){const hops=`${x} ${x===1?'hop':'hops'} of ${v} ${x===1?'reaches':'reach'} ${x*v}`;html=x*v>s.cur?`${hops}, past ${s.cur}. Try a smaller number.`:`${hops}. There is room for another ${v} before ${s.cur}: try a bigger number.`;if(x<=12)dia=ldFitDia(s.cur,v,x)}
     else if(s.op==='M'){html=`Not quite. ${s.qd} ${s.qd===1?'group':'groups'} of ${v}: ${v<10?'skip count to the last one.':'add the two parts.'}`;dia=ldMulDia(s.qd,v)}
-    else if(s.op==='S'){html=(x>=v&&x<s.cur?`What is left has to be less than ${v}. `:'Not quite. ')+`Count up from ${s.prod} to ${s.cur}.`;dia=ldSubDia(s.prod,s.cur)}
+    else if(s.op==='S'){html=!s.prod?'Not quite. Taking away 0 changes nothing.':s.cur===s.prod?'Not quite. The two numbers are the same, so what is left?':(x>=v&&x<s.cur?`What is left has to be less than ${v}. `:'Not quite. ')+`Count up from ${s.prod} to ${s.cur}.`;dia=ldSubDia(s.prod,s.cur)}
     else if(s.op==='B')html=`Not quite. Follow the arrow: which digit of ${ldNum(P.N)} comes down next?`;
     else html=s.r&&raw===String(s.q)?'The top is right. Now tap r and type what is left over at the bottom.':'Look at the labels: the answer is on top, and what is left over is at the bottom.'}
   LD.fb={cls:'bad',html,dia};KP.raw='';ldRender();markAnswer(false);persist()}
@@ -1442,7 +1471,7 @@ function renderParent(){const keep=pvKeep(),k=kid(PV),p=saves[PV]?saves[PV]:blan
   $('#pvTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{Snd.click();PV=b.dataset.kid;renderParent()});
   const out=[];const card=(h,body,cls)=>out.push(`<div class="card pv-card${cls?' '+cls:''}"><h3>${h}</h3>${body}</div>`);
   const head=`<div class="pv-head"><div><div class="pv-name">${esc(k.name)}</div><div class="pv-sub">${ord(grade)} grade · report for ${dLong(R.now)} · week ${Math.round(R.week)} of 36 in the school year${p.updated?` · progress saved ${savedAt(p.updated)}, updates on its own`:''}</div></div><button type="button" class="btn btn-ghost btn-sm pv-goto" data-goto="pvBlocks">Review past blocks</button></div>`;
-  if(!R.placed&&!R.answered&&!R.mastered){out.push(`<div class="card pv-card">${head}${assessRow(k,p)}<p class="pv-p">${esc(k.name)} hasn't started yet. The report fills in once the placement check is done; it finds which concepts ${esc(k.name)} already knows.</p></div>`);out.push(blockSetCard(k,p));$('#pvBody').innerHTML=out.join('');wireAssess(k);wireBlockSet(k);return}
+  if(!R.placed&&!R.answered&&!R.mastered){out.push(`<div class="card pv-card">${head}${assessRow(k,p)}<p class="pv-p">${esc(k.name)} hasn't started yet. The report fills in once the placement check is done; it finds which concepts ${esc(k.name)} already knows.</p></div>`);out.push(blockSetCard(k,p),ttCard(k,p),ldCard(k,p));$('#pvBody').innerHTML=out.join('');wireAssess(k);wireBlockSet(k);return}
   /* summary tiles */
   const dw=diffWords(O.diff),ceilO=O.ceil?'+':'';
   const tiles=[[fmtGE(O.ge)+ceilO,'Grade level',`${gradeWords(O.ge)}; the average ${ord(grade)} grader is at ${R.expect.toFixed(1)} now`],
@@ -1711,7 +1740,7 @@ function wrongFor(p){const a=p.ans;switch(p.type){case 'frac':return {n:a.n+a.d,
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;
       if(v&&v!==window.MW_BUILD&&new URLSearchParams(location.search).get('b')!==v&&free())location.replace(location.pathname+'?b='+encodeURIComponent(v))}catch(e){}}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,6e5);setTimeout(check,5000)})();
-window.__mw={get TT(){return TT},openTT,get LD(){return LD},openLD,ldPlan,LD_ST,snd:Snd,startBlock,startAudit,startWarm,openHub,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
+window.__mw={get TT(){return TT},openTT,pyrMake,pyrSolve,get LD(){return LD},openLD,ldPlan,LD_ST,ldFitDia,ldMulDia,ldSubDia,snd:Snd,startBlock,startAudit,startWarm,openHub,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
   answerRight(){if(!RD||!RD.cur)return;if(RD.part===1)submit(RD.cur.p.first.ans,null);submit(RD.cur.p.ans,null)},goBack,noClue,
   answerWrong(){if(!RD||!RD.cur)return;const p=RD.cur.p,t=p.traps&&p.traps[0];if(RD.part===1){submit(wrongFor(p.first),null);if(RD.part!==2||RD.phase!=='ask')return}submit(t?t.v:wrongFor(p),null)},
   type(raw){if(!KP)return false;KP.raw='';for(const ch of raw)kpPress(ch);return true}};

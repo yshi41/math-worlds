@@ -6,8 +6,9 @@ const puppeteer = require('puppeteer-core');
 const path = require('path');
 const { create } = require('./mockcloud.js');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const file = path.resolve(process.argv[2] || '../index.html');
-const F = 'file:///' + file.split(String.fromCharCode(92)).join('/');
+const arg = process.argv[2] || '../index.html', file = path.resolve(arg);
+/* a web address plays the deployed page (still against the stand-in save service, never the real one) */
+const F = /^https?:/.test(arg) ? arg : 'file:///' + file.split(String.fromCharCode(92)).join('/');
 const shots = process.argv[3] || null;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let n = 0, failed = 0;

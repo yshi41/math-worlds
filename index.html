@@ -6,7 +6,7 @@
 <title>Math Worlds</title>
 <meta name="theme-color" content="#9BDCE0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%239BDCE0%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Arial%20Rounded%20MT%20Bold%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2234%22%20text-anchor%3D%22middle%22%20fill%3D%22%23E8809B%22%3E%2B%E2%88%92%3C%2Ftext%3E%3C%2Fsvg%3E">
-<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-05 19:57';</script>
+<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-05 22:25';</script>
 <style>:root{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#CFF0F1;color:#173A42}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -887,6 +887,7 @@ sup{font-size:.62em;line-height:0}
 .res-block .rb-h{font-weight:700;font-size:1.15rem;color:var(--good)}
 .chip.lapsed{border-color:var(--accent);border-style:dashed}
 /* times tables */
+#tt,#ld,#parent{--sky-ink:color-mix(in srgb,var(--sky) 60%,var(--ink));--good-ink:color-mix(in srgb,var(--good) 60%,var(--ink));--bad-ink:color-mix(in srgb,var(--bad) 60%,var(--ink))}
 .tt-card{max-width:720px;margin:0 auto 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #ttGo{white-space:normal}
 #ttDonePane .sbox b{font-size:1.3rem}
@@ -897,7 +898,7 @@ sup{font-size:.62em;line-height:0}
 .tt-n{font-size:.95rem;padding:0 12px}
 .tt-tab.all{font-size:.95rem}
 .tt-tab[aria-pressed="true"],.tt-n[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
-.tt-sum{margin:0;font-weight:700;color:var(--ink-soft)}
+.tt-sum{margin:0;font-weight:400;line-height:1.45;color:var(--ink-soft)}
 .tt-grid{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;max-width:520px;font-variant-numeric:tabular-nums}
 .tt-grid span{display:grid;place-items:center;aspect-ratio:1;border-radius:6px;font:700 clamp(.62rem,2.6vw,.9rem) var(--display),sans-serif;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft)}
 .tt-grid .h{background:transparent;border:0;color:var(--ink)}
@@ -920,11 +921,11 @@ sup{font-size:.62em;line-height:0}
 /* long division: a full-screen sheet that grows down as she works, with the keypad below it (beside it on a wide screen) */
 #ldPlayPane:not([hidden]){position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;max-width:1100px;margin:0 auto}
 #ldPlayPane .play-top{margin:0;flex-wrap:nowrap}
-.ld-help{display:inline-flex;align-items:center;gap:2px;margin-left:auto;font-weight:800;font-size:.8rem;color:var(--ink-soft);white-space:nowrap}
+.ld-help{display:inline-flex;align-items:center;gap:2px;margin-left:auto;font-weight:700;font-size:.8rem;color:var(--ink-soft);white-space:nowrap}
 .ld-dots{display:inline-flex;gap:3px;margin-right:6px;vertical-align:middle}
-.ld-dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);box-sizing:border-box}
-.ld-dots i.on{background:var(--accent)}
-#ldHelpBtn.nudge{animation:ldNudge 1.1s ease-in-out infinite;border-color:var(--accent);color:var(--accent)}
+.ld-dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--accent-ink);box-sizing:border-box}
+.ld-dots i.on{background:var(--accent-ink)}
+#ldHelpBtn.nudge{animation:ldNudge 1.1s ease-in-out infinite;border-color:var(--accent-ink);color:var(--accent-ink)}
 @keyframes ldNudge{50%{transform:scale(1.12)}}
 .ld-grid{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .ld-wrap{position:relative;flex:1;min-height:0;display:flex}
@@ -940,10 +941,10 @@ sup{font-size:.62em;line-height:0}
 .ld-c.ld-v{padding:0 .18em 0 .1em}
 .ld-c.dv{border-top:3px solid var(--ink);border-radius:0}
 .ld-c.dv.first{border-left:3px solid var(--ink);border-top-left-radius:14px}
-.ld-c.q{color:var(--accent)}
+.ld-c.q{color:var(--accent-ink)}
 .ld-c.ul{border-bottom:3px solid var(--ink);border-radius:0}
 .ld-c.mi{color:var(--ink-soft)}
-.ld-c.bd{color:var(--accent)}
+.ld-c.bd{color:var(--accent-ink)}
 .ld-c.z{opacity:.4}
 .ld-c.hl{background:color-mix(in srgb,var(--sky) 30%,var(--surface))}
 .ld-c.dv.hl,.ld-c.ul.hl{border-radius:0}
@@ -955,17 +956,19 @@ sup{font-size:.62em;line-height:0}
 .ld-in.ok{border-color:var(--good);background:var(--good-soft)}
 .ld-in .kp-ok{width:20px;height:20px;right:-11px;top:-11px;margin-top:0}
 .ld-in .ph{color:var(--line)}
-.ld-tag{align-self:center;justify-self:start;padding-left:4px;white-space:nowrap;font:800 .8rem var(--font);color:var(--accent);background:var(--surface)}
+.ld-tag{align-self:center;justify-self:start;padding-left:4px;white-space:nowrap;font:700 .8rem var(--font);color:var(--accent-ink);background:var(--surface)}
 .ld-note{max-width:460px;margin:4px auto 8px;display:grid;gap:8px}
-.ld-q{margin:0;font-weight:800;font-size:1.08rem;text-align:center;line-height:1.35}
+.ld-q{margin:0;font-weight:400;font-size:1.08rem;text-align:center;line-height:1.4}
+.ld-q b{font-weight:700;white-space:nowrap}
 .ld-eq{font:700 1.45rem var(--display),sans-serif;text-align:center;font-variant-numeric:tabular-nums}
 .ld-in.ld-ansbox{display:inline-flex;min-width:4.6em;min-height:1.5em;padding:0 .3em;vertical-align:middle;justify-content:center}
-.ld-hint{background:var(--surface-2);border:2px dashed var(--line);border-radius:14px;padding:8px 10px;font-weight:700;font-size:.92rem;line-height:1.35}
+.ld-hint{background:var(--surface-2);border:2px dashed var(--line);border-radius:14px;padding:8px 10px;font-weight:400;font-size:.92rem;line-height:1.4}
+.ld-hint b{font-weight:700}
 #ldNote .feedback{padding:8px 10px;font-size:.92rem;line-height:1.35;gap:4px}
-.ld-done .ld-eq{font-size:1.3rem}
+#ldNote .ld-done .ld-eq{font-size:1.3rem;font-weight:700!important}
 .ld-chk{color:var(--ink-soft)}
 .ld-steps{display:flex;gap:4px}
-.ld-steps span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;border:2px solid var(--line);border-radius:99px;padding:3px 2px;font:800 .66rem var(--font);color:var(--ink-soft);white-space:nowrap;overflow:hidden}
+.ld-steps span{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;border:2px solid var(--line);border-radius:99px;padding:3px 5px;font:700 .66rem var(--font);color:var(--ink-soft);white-space:nowrap;overflow:hidden}
 .ld-steps span b{font-size:.95rem}
 .ld-steps span.on{border-color:var(--accent);background:var(--accent);color:#fff}
 .ld-pad{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:8px;align-items:stretch}
@@ -974,7 +977,10 @@ sup{font-size:.62em;line-height:0}
 #ldPlayPane .kp{max-width:none}
 #ldPlayPane .kp-display{display:none}
 #ldPlayPane .key{min-height:44px}
-#ldPlayPane .kp-hint{font-size:.74rem}
+#ldPlayPane .kp-hint{display:none}
+.ld-fine{margin:0;text-align:center;font-size:.8rem;font-weight:400;color:var(--ink-soft)}
+/* a short phone: the note under the work is set a little tighter, so the hint and its picture stay in view */
+@media (max-height:620px){#ldPlayPane:not([hidden]){padding-top:6px;gap:6px}.ld-grid{gap:6px}.card.ld-panel{padding:8px;gap:6px}.ld-note{gap:6px;margin:2px auto 4px}.ld-q{font-size:1rem}.ld-hint,#ldNote .feedback{font-size:.85rem;padding:6px 8px;line-height:1.35}.ld-dia{margin-top:3px}}
 @media (max-height:640px){#ldPlayPane .key{min-height:38px}#ldPlayPane .kp,#ldPlayPane .kp-keys{gap:5px}}
 @media (max-width:480px){.ld-help span{display:none}}
 @media (max-width:400px){.ld-steps span b{display:none}.ld-steps span{font-size:.64rem}}
@@ -984,37 +990,39 @@ sup{font-size:.62em;line-height:0}
 .ld-ar .hd{fill:currentColor;stroke:none}
 .ld-ar .past{color:var(--ink-soft);opacity:.5}
 .ld-ar .past path:not(.hd){stroke-dasharray:2 5;stroke-width:2}
-.ld-ar .now{color:var(--accent)}
+.ld-ar .now{color:var(--accent-ink)}
 .ld-ar .now path:not(.hd){stroke-dasharray:7 5;animation:ldDash .9s linear infinite}
-.ld-ar .mul{color:var(--sky)}
-.ld-ar .badge{fill:var(--surface);stroke:var(--sky);stroke-width:2}
-.ld-ar .bt{font:800 14px var(--font);fill:var(--sky);text-anchor:middle}
+.ld-ar .mul{color:var(--sky-ink)}
+.ld-ar .badge{fill:var(--surface);stroke:var(--sky-ink);stroke-width:2}
+.ld-ar .bt{font:700 14px var(--font);fill:var(--sky-ink);text-anchor:middle}
 @keyframes ldDash{to{stroke-dashoffset:-12}}
 @media (prefers-reduced-motion:reduce){.ld-ar .now path{animation:none}}
 .ld-dia{display:block;width:100%;max-width:340px;height:auto;margin:6px auto 0;overflow:visible}
 .ld-dia .ax{stroke:var(--ink-soft);stroke-width:1.5}
 .ld-dia .tk{font:700 11px var(--font);fill:var(--ink);text-anchor:middle}
-.ld-dia .tk.q{fill:var(--accent)}
-.ld-dia .fl{font:800 12px var(--font);fill:var(--accent);text-anchor:middle}
-.ld-dia .flag{stroke:var(--accent);stroke-width:2.5}
+.ld-dia .tk.q{fill:var(--accent-ink)}
+.ld-dia .fl{font:700 12px var(--font);fill:var(--accent-ink);text-anchor:middle}
+.ld-dia .flag{stroke:var(--accent-ink);stroke-width:2.5}
 .ld-dia .hop{fill:none;stroke-width:2.3}
-.ld-dia .hop.ok{stroke:var(--good)}.ld-dia .hd.ok{fill:var(--good)}
-.ld-dia .hop.over{stroke:var(--bad);stroke-dasharray:4 3}.ld-dia .hd.over{fill:var(--bad)}
-.ld-dia .hop.ghost{stroke:var(--good);stroke-dasharray:3 3;opacity:.75}.ld-dia .hd.ghost{fill:var(--good);opacity:.75}
-.ld-dia .dot{fill:var(--sky)}
+.ld-dia .hop.ok{stroke:var(--good-ink)}.ld-dia .hd.ok{fill:var(--good-ink)}
+.ld-dia .hop.over{stroke:var(--bad-ink);stroke-dasharray:4 3}.ld-dia .hd.over{fill:var(--bad-ink)}
+.ld-dia .hop.ghost{stroke:var(--good-ink);stroke-dasharray:3 3;opacity:.75}.ld-dia .hd.ghost{fill:var(--good-ink);opacity:.75}
+.ld-dia .dot{fill:var(--sky-ink)}
 .ld-dia .grp{fill:none;stroke:var(--line);stroke-width:1.5}
-.ld-dia .area{fill:color-mix(in srgb,var(--sky) 18%,transparent);stroke:var(--sky);stroke-width:2}
-.ld-dia .area.b{fill:color-mix(in srgb,var(--accent) 14%,transparent);stroke:var(--accent)}
+.ld-dia .area{fill:color-mix(in srgb,var(--sky) 18%,transparent);stroke:var(--sky-ink);stroke-width:2}
+.ld-dia .area.b{fill:color-mix(in srgb,var(--accent) 14%,transparent);stroke:var(--accent-ink)}
 .ld-dia .in{font:700 11px var(--font);fill:var(--ink);text-anchor:middle}
-.ld-dia .hl2{font:800 11px var(--font);fill:var(--good);text-anchor:middle}
+.ld-dia .hl2{font:700 11px var(--font);fill:var(--good-ink);text-anchor:middle}
 .ld-cyc{max-width:420px}
-.ld-cyc .nd{fill:var(--surface-2);stroke:var(--accent);stroke-width:2}
-.ld-cyc .ni{font:700 15px var(--display);fill:var(--accent);text-anchor:middle}
-.ld-cyc .nt{font:700 9.5px var(--font);fill:var(--ink);text-anchor:middle}
+.ld-cyc .nd{fill:var(--surface-2);stroke:var(--accent-ink);stroke-width:2}
+.ld-cyc .ni{font:700 15px var(--display);fill:var(--accent-ink);text-anchor:middle}
+.ld-cyc .nt{font:400 9.5px var(--font);fill:var(--ink);text-anchor:middle}
 .ld-cyc .cy{fill:none;stroke:var(--ink-soft);stroke-width:2}
 .ld-cyc .hd.cy{fill:var(--ink-soft);stroke:none}
 .ld-meter{display:grid;gap:4px}
-.ld-meter small{color:var(--ink-soft);font-weight:700}
+.ld-kind{display:block;font:700 .8rem var(--font);color:var(--ink-soft);margin-bottom:2px}
+#ldSpace{height:0}
+.ld-meter small{color:var(--ink-soft);font-weight:400;line-height:1.45}
 /* the multiplication pyramid: each brick is the two under it multiplied; typing goes straight into the lit brick */
 #ttPlayPane.pyr .kp-display{display:none}
 #ttPlayPane.pyr .tt-q{font-size:1rem;line-height:1}
@@ -1025,12 +1033,12 @@ sup{font-size:.62em;line-height:0}
 .tt-brick.filled{border-color:var(--good);background:var(--good-soft)}
 .tt-brick.empty{border-style:dashed;cursor:pointer}
 .tt-brick.sel{border:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
-.tt-brick.rel{outline:3px dotted var(--sky);outline-offset:2px}
+.tt-brick.rel{outline:3px dotted var(--sky-ink);outline-offset:2px}
 .tt-brick.bad{border-color:var(--bad);animation:shake .4s}
 .tt-brick.ok{border-color:var(--good);background:var(--good-soft)}
 .tt-brick .ph{color:var(--line)}
 .tt-brick .kp-ok{width:24px;height:24px;right:-9px;top:-9px;margin-top:0}
-.pyr-note{font:700 .85rem var(--font);color:var(--ink-soft);text-align:center;margin-top:2px}
+.pyr-note{font:400 .85rem var(--font);color:var(--ink-soft);text-align:center;margin-top:2px}
 #ttPlayPane .play-top{flex-wrap:nowrap}
 @media (max-height:700px){#ttPlayPane.pyr .key{min-height:42px}#ttPlayPane.pyr .tt-play{gap:8px}#ttPlayPane.pyr .tt-brick{height:clamp(42px,7.5vh,50px)}}
 main:has(> #tt:not([hidden])){padding-bottom:8px}
@@ -19203,6 +19211,10 @@ function resetToAssessment(p, now) {
     log[k] = e; }
   const np = { cur: p.cur | 0, cs: {}, mist: {}, owned: (p.owned || []).slice(), char: Object.assign({}, p.char), look: p.look || null, games: p.games | 0, pre: q, now: null, round: { done: true, t: now },
     set: p.set || null, log, apace: p.apace == null ? null : p.apace, help: [], blk: null, ppace: null, bhist: [], asm: (Array.isArray(p.asm) ? p.asm : []).slice(), reset: { t: now, from: q.started || T }, updated: now };
+  /* what the reset has nothing to do with stays: the parent's settings (block minutes, tailoring paused), the tailoring
+     profile, the times-table facts and the long-division progress. (Found 12/5/2026: the reset used to drop all four;
+     the save service only put the first two back when two devices' saves happened to be merged.) */
+  for (const k of ['pset', 'tune', 'tt', 'ld']) if (p[k] && typeof p[k] === 'object') np[k] = JSON.parse(JSON.stringify(p[k]));
   const res = pretestApply(np, q, T); asmNote(np, q, T);
   return { p: np, mastered: res.mastered, again };
 }
@@ -19576,7 +19588,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
     <div id="ldPlayPane" hidden>
       <div class="play-top"><button id="ldStop" class="btn btn-ghost btn-sm" type="button">Stop</button><div id="ldProg" class="play-title"></div><span id="ldHelp" class="ld-help"></span><button id="ldHelpBtn" class="btn btn-ghost btn-sm" type="button">Help</button></div>
       <div class="ld-grid">
-        <div id="ldWrap" class="ld-wrap"><div id="ldWork" class="card ld-work"><div id="ldSheet" class="ld-sheet"></div><div id="ldNote" class="ld-note" aria-live="polite" hidden></div></div></div>
+        <div id="ldWrap" class="ld-wrap"><div id="ldWork" class="card ld-work"><div id="ldSheet" class="ld-sheet"></div><div id="ldNote" class="ld-note" aria-live="polite" hidden></div><div id="ldSpace" aria-hidden="true"></div></div></div>
         <div class="card ld-panel">
           <div id="ldSteps" class="ld-steps" aria-hidden="true"></div>
           <div class="ld-pad"><div id="ldAns" class="answer-area"></div><div class="ld-btns"><button id="ldCheck" class="btn btn-good" type="button">Check</button><button id="ldNext" class="btn btn-good" type="button" hidden>Next problem</button></div></div>
@@ -19755,7 +19767,12 @@ function normalize(d){const o=JSON.parse(JSON.stringify(d||{}));const b=Object.a
 /* times tables: f holds each fact ("7x8", smaller number first) and h the drills, the last 30 */
 function ttClean(t){if(!t||typeof t!=='object'||Array.isArray(t))return null;const f={};
   if(t.f&&typeof t.f==='object')for(const k in t.f){const e=t.f[k],m=/^(\d+)x(\d+)$/.exec(k);if(!m||+m[1]<1||+m[1]>+m[2]||+m[2]>10||!e||typeof e!=='object')continue;f[k]={r:e.r|0,w:e.w|0,s:e.s|0,t:+e.t||0,ms:+e.ms||0}}
-  return {f,h:Array.isArray(t.h)?t.h.filter(x=>x&&typeof x==='object'&&x.t&&Array.isArray(x.tabs)).slice(-30):[]}}
+  /* each drill: when, which tables, how many facts (or pyramids), right first try, time; pyramids also say which kind
+     and how many bricks */
+  const num=v=>typeof v==='number'&&isFinite(v)?v:0,h=(Array.isArray(t.h)?t.h:[]).filter(x=>x&&typeof x==='object'&&num(x.t)>0&&Array.isArray(x.tabs)).map(x=>{
+    const o={t:num(x.t),tabs:[...new Set(x.tabs.filter(v=>Number.isInteger(v)&&v>=1&&v<=10))].sort((a,b)=>a-b),n:Math.max(0,num(x.n)|0),ok:Math.max(0,num(x.ok)|0),ms:Math.max(0,num(x.ms))};
+    if(x.kind==='pyr'){o.kind='pyr';o.pk=x.pk==='mix'?'mix':'up';o.bricks=Math.max(0,num(x.bricks)|0)}return o}).filter(x=>x.tabs.length).slice(-30);
+  return {f,h}}
 function P(){return saves[player]||(saves[player]=blank())}
 function kid(id){return KIDS.find(k=>k.id===id)||KIDS[0]}
 function lookOf(id){const p=saves[id];return p&&p.look&&WK.includes(p.look)?p.look:kid(id).theme}
@@ -20554,6 +20571,12 @@ document.addEventListener('keydown',e=>{if(screen!=='play'||!RD||e.ctrlKey||e.me
    A miss shows the fact; she types the right answer to go on, and the fact comes back 3 facts later. */
 let TT=null,TT_PICK=null;const TT_FAST=5000,TT_NS=[10,20,30],TT_W={new:3,tricky:6,learn:3,fast:1};
 function ttData(p){if(!p.tt)p.tt={f:{},h:[]};return p.tt}
+/* A drill is saved when it ends or is left, and at most every 20 seconds while it runs. A fact every 2 or 3 seconds would
+   otherwise send the whole save each time, and a quarter of an hour of drilling would push every older copy out of the
+   save service's history (it keeps the last 300 saves of each kid for recovery). Found in testing, 12/5/2026. */
+let TT_SAVED=0;
+function ttSave(force){if(!force&&Date.now()-TT_SAVED<20000){if(TT)TT.unsaved=true;return}TT_SAVED=Date.now();if(TT)TT.unsaved=false;persist()}
+{const leave=()=>{if(TT&&TT.unsaved){ttSave(true);Net.retry()}};document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});window.addEventListener('pagehide',leave)}
 const ttKey=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
 function ttState(e){if(!e||!((e.r|0)+(e.w|0)))return 'new';if(e.s>=3&&e.ms>0&&e.ms<=TT_FAST)return 'fast';return e.s>=1?'learn':'tricky'}
 function ttCounts(p){const f=(p&&p.tt&&p.tt.f)||{},c={fast:0,learn:0,tricky:0,new:0};for(let a=1;a<=10;a++)for(let b=a;b<=10;b++)c[ttState(f[a+'x'+b])]++;return c}
@@ -20570,7 +20593,7 @@ function openTT(){Snd.init();Snd.click();RD=null;CARRY=null;const p=P(),h=(p.tt&
     mode:last&&last.kind==='pyr'?'pyr':'facts',pk:lp&&lp.pk==='mix'?'mix':'up',pn:lp&&TT_PN.includes(lp.n)?lp.n:5}}
   show('tt');applyWorld(lookOf(player),sceneLevel(p));ttPick()}
 function ttPane(id){['ttPickPane','ttPlayPane','ttDonePane'].forEach(x=>$('#'+x).hidden=x!==id);window.scrollTo(0,0)}
-function ttPick(){if(TT)clearTimeout(TT.autoT);TT=null;KP=null;document.querySelectorAll('.kp').forEach(k=>k.remove());ttPane('ttPickPane');const p=P(),S0=TT_PICK.tabs,all=S0.size===10;
+function ttPick(){if(TT){clearTimeout(TT.autoT);if(TT.unsaved)ttSave(true)}TT=null;KP=null;document.querySelectorAll('.kp').forEach(k=>k.remove());ttPane('ttPickPane');const p=P(),S0=TT_PICK.tabs,all=S0.size===10;
   const tb=$('#ttTabs');tb.innerHTML='';
   const tab=(label,on,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='tt-tab'+(cls?' '+cls:'');b.textContent=label;b.setAttribute('aria-pressed',String(on));b.onclick=()=>{Snd.click();fn();ttPick()};tb.append(b)};
   tab('All',all,()=>{TT_PICK.tabs=new Set(all?[]:[1,2,3,4,5,6,7,8,9,10])},'all');
@@ -20602,15 +20625,15 @@ function ttCheck(){if(!TT||TT.phase!=='ask'||!KP||screen!=='tt')return;if(TT.kin
     if(!it.tries){e.r++;e.s++;e.ms=ms;e.t=Date.now();if(!it.again)TT.right++;TT.streak++;Snd.right(Math.max(1,Math.min(TT.streak,8)));markAnswer(true);fxStars(kpBox(),ms<=TT_FAST?24:12);
       ttFb('good',ms<=TT_FAST?pickOne(['Fast!','Quick!','Zoom!','Speedy!']):'Right!')}
     else{Snd.right(1);markAnswer(true);ttFb('good',`That’s it: ${it.a} × ${it.b} = ${ans}.${it.rep<2?' It comes back soon.':''}`)}
-    if(!it.again)TT.done++;$('#ttBar').style.width=(TT.done/TT.n*100)+'%';persist();
+    if(!it.again)TT.done++;$('#ttBar').style.width=(TT.done/TT.n*100)+'%';ttSave();
     TT.autoT=setTimeout(()=>{if(TT&&TT.cur===it&&screen==='tt')ttNext()},it.tries?1400:600);return}
   it.tries++;TT.streak=0;Snd.wrong();markAnswer(false);
-  if(it.tries===1){e.w++;e.s=0;e.t=Date.now();TT.miss[it.k]=(TT.miss[it.k]|0)+1;if(it.rep<2)TT.again.push({k:it.k,a:it.a,b:it.b,rep:it.rep+1,again:true,at:TT.done+3});persist()}
+  if(it.tries===1){e.w++;e.s=0;e.t=Date.now();TT.miss[it.k]=(TT.miss[it.k]|0)+1;if(it.rep<2)TT.again.push({k:it.k,a:it.a,b:it.b,rep:it.rep+1,again:true,at:TT.done+3});ttSave()}
   ttFb('bad',`${it.a} × ${it.b} = <b>${ans}</b>. Type ${ans} to go on.`);KP.raw='';kpRender()}
 function ttFinish(){const p=P(),d=ttData(p),now=Date.now(),ms=now-TT.t0,R=TT;R.phase='end';KP=null;
   $('#ttRightL').textContent='Right first try';$('#ttEachL').textContent='Seconds a fact';
   const same=d.h.filter(x=>x.kind!=='pyr'&&x.n===R.n&&String(x.tabs)===String(R.tabs)&&x.ok===x.n).map(x=>x.ms),perfect=R.right===R.n,best=perfect&&same.length&&ms<Math.min(...same);
-  d.h.push({t:now,tabs:R.tabs,n:R.n,ok:R.right,ms});d.h=d.h.slice(-30);persist();ttPane('ttDonePane');
+  d.h.push({t:now,tabs:R.tabs,n:R.n,ok:R.right,ms});d.h=d.h.slice(-30);ttSave(true);ttPane('ttDonePane');
   $('#ttResTitle').textContent=perfect?'Perfect!':R.right>=R.n*.8?'Great work!':'Good practice!';$('#ttResSub').textContent=`${ttTabsName(R.tabs)} · ${R.n} facts`;
   $('#ttRight').textContent=`${R.right} of ${R.n}`;$('#ttTime').textContent=ttClockText(ms);$('#ttEach').textContent=(ms/1000/R.n).toFixed(1);
   const c=ttCounts(p);$('#ttResNote').textContent=(best?'New best time! ':'')+`${c.fast} of 55 facts are fast${c.learn?`, ${c.learn} more on the way`:''}.`+(Object.keys(R.miss).length?' Practice these:':'');
@@ -20669,19 +20692,19 @@ function pyrCheck(){const Y=TT.pyr,i=Y.sel,how=pyrHow(Y,i),raw=KP.raw;if(!how)re
   const ans=Y.v[i],f=ttData(P()).f,e=f[how.k]||(f[how.k]={r:0,w:0,s:0,t:0,ms:0}),ms=Date.now()-Y.t;
   if(+raw===ans){TT.phase='done';
     if(!Y.tries){e.r++;e.s++;e.ms=ms;e.t=Date.now();TT.right++;TT.streak++;Snd.right(Math.max(1,Math.min(TT.streak,8)));fxStars(kpBox(),14)}else Snd.right(1);
-    markAnswer(true);Y.known.add(i);TT.done++;persist();
+    markAnswer(true);Y.known.add(i);TT.done++;ttSave();
     if(Y.known.size===6){TT.i++;$('#ttCheck').hidden=true;ttFb('good',pickOne(['Pyramid done!','You built it!','All the way to the top!']));$('#ttBar').style.width=(TT.i/TT.n*100)+'%';
       setTimeout(()=>fxConfetti(40),150);TT.autoT=setTimeout(()=>{if(TT&&TT.pyr===Y&&screen==='tt')pyrNew()},1500)}
     else TT.autoT=setTimeout(()=>{if(TT&&TT.pyr===Y&&screen==='tt'){TT.phase='ask';$('#ttFb').hidden=true;Y.sel=-1;pyrSel(pyrNextSel(Y),true)}},Y.tries?900:450);
     return}
   Y.tries++;TT.streak=0;Snd.wrong();markAnswer(false);{const nt=$('#ttQ .pyr-note');if(nt)nt.style.display='none'}
-  if(Y.tries===1){e.w++;e.s=0;e.t=Date.now();TT.miss[how.k]=(TT.miss[how.k]|0)+1;persist();
+  if(Y.tries===1){e.w++;e.s=0;e.t=Date.now();TT.miss[how.k]=(TT.miss[how.k]|0)+1;ttSave();
     ttFb('bad',how.op==='mul'?`Not quite. Multiply the two bricks under it: ${how.a} × ${how.b}.`:`Not quite. Which number times ${how.s} makes ${how.top}? ${how.left?`? × ${how.s}`:`${how.s} × ?`} = ${how.top}`)}
   else ttFb('bad',how.op==='mul'?`${how.a} × ${how.b} = <b>${ans}</b>. Type ${ans} to go on.`:`${how.left?`${ans} × ${how.s}`:`${how.s} × ${ans}`} = ${how.top}. Type <b>${ans}</b> to go on.`);
   KP.raw='';kpRender()}
 function pyrFinish(){const p=P(),d=ttData(p),now=Date.now(),ms=now-TT.t0,R=TT;R.phase='end';KP=null;
   const same=d.h.filter(x=>x.kind==='pyr'&&x.pk===R.pk&&x.n===R.n&&String(x.tabs)===String(R.tabs)&&x.ok===x.bricks).map(x=>x.ms),perfect=R.right===R.bricks,best=perfect&&same.length&&ms<Math.min(...same);
-  d.h.push({t:now,kind:'pyr',pk:R.pk,tabs:R.tabs,n:R.n,ok:R.right,bricks:R.bricks,ms});d.h=d.h.slice(-30);persist();ttPane('ttDonePane');
+  d.h.push({t:now,kind:'pyr',pk:R.pk,tabs:R.tabs,n:R.n,ok:R.right,bricks:R.bricks,ms});d.h=d.h.slice(-30);ttSave(true);ttPane('ttDonePane');
   $('#ttResTitle').textContent=perfect?'Perfect pyramids!':R.right>=R.bricks*.8?'Great building!':'Good practice!';$('#ttResSub').textContent=`${R.n} pyramids · ${PYR_KIND[R.pk].toLowerCase()} · ${ttTabsName(R.tabs).replace(/^The /,'the ')}`;
   $('#ttRightL').textContent='Bricks right first try';$('#ttEachL').textContent='Seconds a pyramid';
   $('#ttRight').textContent=`${R.right} of ${R.bricks}`;$('#ttTime').textContent=ttClockText(ms);$('#ttEach').textContent=Math.round(ms/1000/R.n);
@@ -20743,7 +20766,11 @@ function ldPlan(N,v){const D=String(N).split('').map(Number),n=D.length;let k=1,
     if(pos<n-1){S.push({op:'B',pos:pos+1,ans:D[pos+1],row:dr,c0:pos+1,c1:pos+1,diff});curRow=dr;curC0=pos-String(diff).length+1;cur=diff*10+D[pos+1];pos++}
     else{S.push({op:'A',q:Math.floor(N/v),r:diff,row:dr,c0:pos-String(diff).length+1,c1:pos});break}}
   return {N,v,D,n,k,steps:S,rows:row}}
-function ldClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;return {t:+o.t||0,un:clamp(o.un|0,0,LD_ST.length-1),lv:clamp(o.lv|0||1,1,4),cs:Math.max(0,o.cs|0),h:Array.isArray(o.h)?o.h.filter(x=>x&&typeof x==='object'&&x.t).slice(-30):[]}}
+function ldClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;const num=v=>typeof v==='number'&&isFinite(v)?v:0;
+  /* each session: when, which kind, problems, problems with no mistakes, time, misses by step, help level before and after */
+  const h=(Array.isArray(o.h)?o.h:[]).filter(x=>x&&typeof x==='object'&&num(x.t)>0).map(x=>{const m={};for(const k of ['D','M','S','B','A'])m[k]=Math.max(0,num(x.miss&&x.miss[k])|0);
+    return {t:num(x.t),st:clamp(num(x.st)|0,0,LD_ST.length-1),n:Math.max(0,num(x.n)|0),clean:Math.max(0,num(x.clean)|0),ms:Math.max(0,num(x.ms)),miss:m,lv0:clamp(num(x.lv0)|0||1,1,4),lv1:clamp(num(x.lv1)|0||1,1,4)}}).slice(-30);
+  return {t:num(o.t),un:clamp(num(o.un)|0,0,LD_ST.length-1),lv:clamp(num(o.lv)|0||1,1,4),cs:Math.max(0,num(o.cs)|0),h}}
 function ldData(p){if(!p.ld)p.ld={t:0,un:0,lv:1,cs:0,h:[]};return p.ld}
 let LD=null,LD_PICK=null;
 /* ---- pictures: arrowheads, hops on a number line, groups, the area model, counting up, the four steps ---- */
@@ -20766,7 +20793,7 @@ function ldMulDia(a,v){if(!a)return '';let s='';
     for(let i=0;i<a;i++){const gx=8+i*gw;s+=`<rect class="grp" x="${gx}" y="3" width="${gw-6}" height="${rows*sp+6}" rx="5"/>`;
       for(let j=0;j<v;j++)s+=`<circle class="dot" cx="${gx+6+(j%2)*8}" cy="${9+Math.floor(j/2)*sp}" r="3"/>`;
       s+=`<text class="tk${i===a-1?' q':''}" x="${gx+(gw-6)/2}" y="${rows*sp+25}">${i<a-1?(i+1)*v:'?'}</text>`}
-    return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W*1.3)}px" role="img" aria-label="${a} groups of ${v}">${s}</svg>`}
+    return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W*1.1)}px" role="img" aria-label="${a} groups of ${v}">${s}</svg>`}
   const t=Math.floor(v/10)*10,o=v%10,W=300,H=88,x0=30,x1=W-8,y0=22,y1=60,ym=(y0+y1)/2+4;
   s+=`<text class="tk" x="${x0-13}" y="${ym}">${a}</text>`;
   if(o){const xm=x0+(x1-x0)*.6;s+=`<rect class="area" x="${x0}" y="${y0}" width="${xm-x0}" height="${y1-y0}"/><rect class="area b" x="${xm}" y="${y0}" width="${x1-xm}" height="${y1-y0}"/>`
@@ -20788,16 +20815,18 @@ function ldCycleSVG(){const W=320,H=84,bw=66,bh=36,gap=(W-4*bw)/3,y=4;let s='';
   Object.entries(LD_OPS).forEach(([k,[t,ic]],i)=>{const x=i*(bw+gap);s+=`<rect class="nd" x="${x+1}" y="${y}" width="${bw-2}" height="${bh}" rx="9"/><text class="ni" x="${x+bw/2}" y="${y+16}">${ic}</text><text class="nt" x="${x+bw/2}" y="${y+30}">${t}</text>`;
     if(i<3){const a=x+bw+1,b=x+bw+gap-2;s+=`<path class="cy" d="M${a},${y+bh/2}L${b-5},${y+bh/2}"/>`+LDH(b,y+bh/2,0,'cy')}});
   const lx=3*(bw+gap)+bw/2,fx=bw/2,yb=y+bh+2,yd=y+bh+30;
-  s+=`<path class="cy" d="M${lx},${yb} L${lx},${yd-8} Q${lx},${yd} ${lx-8},${yd} L${fx+8},${yd} Q${fx},${yd} ${fx},${yd-8} L${fx},${yb+7}"/>`+LDH(fx,yb+1,-Math.PI/2,'cy')+`<text class="nt" x="${W/2}" y="${yd-6}">and round again, while there is a digit to bring down</text>`;
+  s+=`<path class="cy" d="M${lx},${yb} L${lx},${yd-8} Q${lx},${yd} ${lx-8},${yd} L${fx+8},${yd} Q${fx},${yd} ${fx},${yd-8} L${fx},${yb+7}"/>`+LDH(fx,yb+1,-Math.PI/2,'cy')+`<text class="nt" x="${W/2}" y="${yd-6}">round again, until no digits are left</text>`;
   return `<svg class="ld-dia ld-cyc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Divide, then multiply, then subtract, then bring down, and round again">${s}</svg>`}
 /* ---- the screens ---- */
-function openLD(){Snd.init();Snd.click();RD=null;CARRY=null;const p=P(),d=ldData(p);if(!LD_PICK||LD_PICK.kid!==player)LD_PICK={kid:player,st:d.un};LD_PICK.st=Math.min(LD_PICK.st,d.un);
+/* coming in from the map, the start page is on the kind she has reached (also when another device moved her on);
+   an earlier kind picked for practice is kept only while she stays in long division */
+function openLD(){Snd.init();Snd.click();RD=null;CARRY=null;const p=P(),d=ldData(p);LD_PICK={kid:player,st:d.un};
   show('ld');applyWorld(lookOf(player),sceneLevel(p));ldPick()}
 function ldPane(id){['ldPickPane','ldPlayPane','ldDonePane'].forEach(x=>$('#'+x).hidden=x!==id);window.scrollTo(0,0)}
 const ldDots=lv=>`<span class="ld-dots" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=4-lv?'on':''}"></i>`).join('')}</span>`;
 function ldPick(){if(LD)clearTimeout(LD.autoT);LD=null;KP=null;document.querySelectorAll('.kp').forEach(k=>k.remove());const w=$('#ldWrap').querySelector('svg.ld-ar');if(w)w.remove();
   ldPane('ldPickPane');const d=ldData(P()),st=LD_PICK.st,S0=LD_ST[st];
-  $('#ldNowT').textContent=`Kind ${st+1} of ${LD_ST.length}: ${S0.t}`;$('#ldNowP').textContent=S0.d;
+  $('#ldNowT').innerHTML=`<small class="ld-kind">Kind ${st+1} of ${LD_ST.length}</small>${esc(S0.t)}`;$('#ldNowP').textContent=S0.d;
   $('#ldMeter').innerHTML=`<b>${ldDots(d.lv)}Help now: ${LD_LV[d.lv]}</b><small>Finish a problem with no mistakes and the help gets smaller. When something is tricky, the help comes back.</small>`;
   $('#ldGo').textContent=`Start: ${LD_N} problems`+(st<d.un?' (practice)':'');$('#ldCycle').innerHTML=ldCycleSVG();
   const box=$('#ldStages');box.innerHTML='';LD_ST.forEach((s,i)=>{const b=document.createElement('button');b.type='button';const dn=i<d.un,now=i===d.un;
@@ -20820,12 +20849,14 @@ function ldUses(s,lv){const u=[],num=(row,c0,c1)=>{for(let c=c0;c<=c1;c++)u.push
 function ldWords(s,lv){const P=LD.P,v=P.v;
   switch(s.op){
     case 'D':{const lead=s.first&&s.k>1?`${v} doesn’t fit in ${String(P.N).slice(0,s.k-1)}, so start with ${s.cur}. `:'';
-      return {q:(lv===1?lead:'')+`How many ${v}s fit in ${s.cur}?`+(lv===2&&v>=10?` Round ${v} to ${Math.round(v/10)*10} to guess, then check.`:''),
-        h:s.cur<v?`Even one hop of ${v} goes past ${s.cur}, so no ${v}s fit: write 0.`:`Hop by ${v}s from 0. Count the green hops: they land on ${s.cur} or before it. The red one goes past.`,dia:ldFitDia(s.cur,v,null)}}
-    case 'M':return {q:`${s.qd} × ${v} = ?`,h:s.qd?`Follow the arrows: multiply the ${s.qd} on top by the ${v}. That is ${s.qd} ${s.qd===1?'group':'groups'} of ${v}. Write it under ${s.cur}.`:`0 groups of ${v} is 0. Write it under ${s.cur}.`,dia:ldMulDia(s.qd,v)};
-    case 'S':return {q:`${s.cur} − ${s.prod} = ?`,h:!s.prod?`Take away nothing: ${s.cur} stays the same.`:s.cur===s.prod?`${s.cur} take away ${s.prod} leaves nothing.`:`Count up from ${s.prod} to ${s.cur}.${s.cur-s.prod<=10?' How many hops?':' Add the hops.'} What is left is always less than ${v}.`,dia:ldSubDia(s.prod,s.cur)};
-    case 'B':return {q:'Bring down the next digit. Which digit is it?',h:`Follow the arrow: the next digit of ${ldNum(P.N)} comes down next to the ${s.diff}.`,dia:''};
-    default:return {q:`Nothing left to bring down. What is ${ldNum(P.N)} ÷ ${v}?`,h:`Follow the labels: the number on top is the answer.${s.r?' What is left over at the bottom is the remainder: type the answer, the r key, then the remainder.':' Nothing is left over.'}`,dia:''}}}
+      return {q:(lv===1?lead:'')+`How many <b>${v}</b>s fit in <b>${s.cur}</b>?`+(lv===2&&v>=10&&v%10?` Round ${v} to ${Math.round(v/10)*10} to guess, then check.`:''),
+        h:s.cur<v?`Even one hop of ${v} goes past ${s.cur}. None fit, so write 0.`:`Count the green hops of ${v}. The red hop goes past ${s.cur}.`,dia:ldFitDia(s.cur,v,null)}}
+    /* the hints are short (two lines on a phone) so the work, the hint and its picture stay in view together; they
+       never point at a line of the work that may have scrolled under the pinned rows */
+    case 'M':return {q:`<b>${s.qd} × ${v} = ?</b>`,h:!s.qd?`0 groups of ${v} is 0. Write 0 in the box.`:v<10?`Follow the arrows: ${s.qd} × ${v} is ${s.qd} ${s.qd===1?'group':'groups'} of ${v}. Write it in the box.`:v%10?`Follow the arrows. Split ${v} into ${Math.floor(v/10)*10} and ${v%10}, multiply each by ${s.qd}, then add.`:`Follow the arrows. ${s.qd} × ${v/10} tens is how many tens?`,dia:ldMulDia(s.qd,v)};
+    case 'S':return {q:`<b>${s.cur} − ${s.prod} = ?</b>`,h:!s.prod?`Take away nothing: ${s.cur} stays ${s.cur}.`:s.cur===s.prod?`${s.cur} take away ${s.prod} leaves nothing: write 0.`:s.cur-s.prod<=10?`Count the hops from ${s.prod} up to ${s.cur}. It is always less than ${v}.`:`Count up from ${s.prod} to ${s.cur}, then add the hops. It is always less than ${v}.`,dia:ldSubDia(s.prod,s.cur)};
+    case 'B':return {q:'Bring down the next digit. Which digit is it?',h:`Follow the arrow: the next digit of ${ldNum(P.N)} comes down beside the ${s.diff}.`,dia:''};
+    default:return {q:`Nothing left to bring down. What is <b>${ldNum(P.N)} ÷ ${v}</b>?`,h:s.r?'Follow the labels. Type the answer on top, then r, then what is left over.':'Follow the labels. The answer is on top, and nothing is left over.',dia:''}}}
 /* the paper: every line written so far, the lit place for the next number, and the labels */
 function ldDraw(){const P=LD.P,lv=ldLv(),done=LD.phase==='done',s=ldCur(),uses=new Set(done?[]:ldUses(s,lv)),C=[],gc=c=>c+3;
   const put=(row,col,ch,cls)=>C.push(`<span class="ld-c${row<3?' r'+row:''}${cls?' '+cls:''}${uses.has(row+':'+col)?' hl':''}" data-rc="${row}:${col}" style="grid-row:${row};grid-column:${gc(col)}">${ch}</span>`);
@@ -20865,15 +20896,25 @@ function ldArrows(){const wrap=$('#ldWrap'),old=wrap.querySelector('svg.ld-ar');
    pinned top rows */
 function ldScroll(){const wk=$('#ldWork'),sh=$('#ldSheet'),note=$('#ldNote'),s=ldCur(),done=LD.phase==='done',K=wk.getBoundingClientRect();
   const at=e=>{const r=e.getBoundingClientRect();return {t:r.top-K.top+wk.scrollTop,b:r.bottom-K.top+wk.scrollTop}},hd=sh.querySelector('.ld-head'),hh=hd?hd.getBoundingClientRect().height:0;
-  const r0=Math.max(3,done?LD.last:s.op==='A'||s.op==='B'?s.row:s.curRow),e0=sh.querySelector(`[data-rc^="${r0}:"]`)||(s.row===r0?$('#ldIn'):null);
-  const top=e0?at(e0).t-6:0,bot=note.hidden?at(sh).b:at(note).b+8;let y=bot-wk.clientHeight;if(y>top-hh)y=top-hh;y=clamp(y,0,Math.max(0,wk.scrollHeight-wk.clientHeight));
-  if(Math.abs(wk.scrollTop-y)>2)wk.scrollTo({top:y,behavior:'smooth'})}
+  /* The work moves up a whole line at a time, so a line is either in full view or out of it, never half under the
+     pinned rows. As many of the last lines as fit stay in view with the note under them. When even the line being
+     written and the note are together taller than the view (a small phone, lots of help), the line being written
+     comes first, right under the pinned rows, and the note follows as far as it fits; a place to type in the pinned
+     top row (Divide) or in the note (the answer) is in sight anyway, so the note leads then. The space under the note
+     grows just enough for the line to reach the top. */
+  const sp=$('#ldSpace'),H0=wk.scrollHeight-sp.offsetHeight;
+  const rowH=hh/2,top=r=>at(sh).t+(r-1)*rowH,view=wk.clientHeight,bot=note.hidden?at(sh).b:at(note).b+8,inSheet=!done&&s.op!=='D'&&s.op!=='A';
+  let y=0;
+  if(bot>view){let k=3;while(k<=LD.last&&bot-top(k)>view-hh+1)k++;
+    y=k<=LD.last?top(k)-hh:inSheet?top(s.row)-hh:note.hidden?bot-view:at(note).t-4-hh}
+  y=Math.max(0,Math.round(y));sp.style.height=Math.max(0,Math.ceil(y+view-H0))+'px';
+  if(Math.abs(wk.scrollTop-y)>1)wk.scrollTo({top:y,behavior:window.__mwNoSmooth?'auto':'smooth'})}
 /* the note under the work: the question, what went wrong, the hint and its picture, or the problem done */
 function ldShow(){const P=LD.P,s=ldCur(),lv=ldLv(),done=LD.phase==='done',W=ldWords(s,lv),note=$('#ldNote');
   const st=$('#ldSteps');st.hidden=done||lv>=4||s.op==='A';st.innerHTML=Object.entries(LD_OPS).map(([k,[t,ic]])=>`<span class="${k===s.op?'on':''}"><b>${ic}</b>${t}</span>`).join('');
   let h='';
   if(done)h=LD.doneHTML;
-  else{if(s.op==='A')h+=`<p class="ld-q">${W.q}</p><div class="ld-eq">${ldNum(P.N)} ÷ ${P.v} = <span id="ldIn" class="ld-in ld-ansbox${lv>=4?' quiet':''}" data-op="A"></span></div>`;
+  else{if(s.op==='A')h+=`<p class="ld-q">${W.q}</p><div class="ld-eq">${ldNum(P.N)} ÷ ${P.v} = <span id="ldIn" class="ld-in ld-ansbox${lv>=4?' quiet':''}" data-op="A"></span></div>`+(lv>1?'<p class="ld-fine">If something is left over, tap r and then type it: 3 r 2</p>':'');
     else if(lv<=2)h+=`<p class="ld-q">${W.q}</p>`;
     if(LD.fb)h+=`<div class="feedback ${LD.fb.cls}"><div>${LD.fb.html}</div>${LD.fb.dia||''}</div>`;
     if(lv===1)h+=`<div class="ld-hint"><div>${W.h}</div>${LD.fb&&LD.fb.dia?'':W.dia||''}</div>`}
@@ -20888,13 +20929,13 @@ function ldCheck(){if(!LD||LD.phase!=='ask'||!KP||screen!=='ld')return;const s=l
   if(ok)ldRight(s);else ldWrong(s,raw)}
 function ldRight(s){LD.consec=0;LD.fb=null;Snd.right(Math.min(8,1+LD.si%6));markAnswer(true);$('#ldHelpBtn').classList.remove('nudge');
   if(s.op==='A'){ldDone(s);return}
-  LD.phase='wait';LD.autoT=setTimeout(()=>{if(!LD||screen!=='ld'||LD.phase!=='wait')return;LD.si++;LD.phase='ask';ldStep()},LD.tries?700:350)}
+  LD.phase='wait';LD.autoT=setTimeout(()=>{if(!LD||screen!=='ld'||LD.phase!=='wait')return;LD.si++;LD.phase='ask';ldStep()},window.__mwFast?15:LD.tries?700:350)}
 function ldWrong(s,raw){const P=LD.P,v=P.v,x=parseInt(raw,10);LD.tries++;LD.consec++;LD.pmiss=true;LD.miss[s.op]++;Snd.wrong();let html,dia='';
   if(LD.consec>=2){ldSetLv(1);html='Let’s do this one together. '+ldWorked(s)}
   else{ldSetLv(ldLv()-1);
-    if(s.op==='D'){html=x*v>s.cur?`${x} ${x===1?'hop':'hops'} of ${v} reach ${x*v}, past ${s.cur}. Try a smaller number.`:`${x} ${x===1?'hop':'hops'} of ${v} reach ${x*v}. There is room for another ${v} before ${s.cur}: try a bigger number.`;if(x<=12)dia=ldFitDia(s.cur,v,x)}
+    if(s.op==='D'){const hops=`${x} ${x===1?'hop':'hops'} of ${v} ${x===1?'reaches':'reach'} ${x*v}`;html=x*v>s.cur?`${hops}, past ${s.cur}. Try a smaller number.`:`${hops}. There is room for another ${v} before ${s.cur}: try a bigger number.`;if(x<=12)dia=ldFitDia(s.cur,v,x)}
     else if(s.op==='M'){html=`Not quite. ${s.qd} ${s.qd===1?'group':'groups'} of ${v}: ${v<10?'skip count to the last one.':'add the two parts.'}`;dia=ldMulDia(s.qd,v)}
-    else if(s.op==='S'){html=(x>=v&&x<s.cur?`What is left has to be less than ${v}. `:'Not quite. ')+`Count up from ${s.prod} to ${s.cur}.`;dia=ldSubDia(s.prod,s.cur)}
+    else if(s.op==='S'){html=!s.prod?'Not quite. Taking away 0 changes nothing.':s.cur===s.prod?'Not quite. The two numbers are the same, so what is left?':(x>=v&&x<s.cur?`What is left has to be less than ${v}. `:'Not quite. ')+`Count up from ${s.prod} to ${s.cur}.`;dia=ldSubDia(s.prod,s.cur)}
     else if(s.op==='B')html=`Not quite. Follow the arrow: which digit of ${ldNum(P.N)} comes down next?`;
     else html=s.r&&raw===String(s.q)?'The top is right. Now tap r and type what is left over at the bottom.':'Look at the labels: the answer is on top, and what is left over is at the bottom.'}
   LD.fb={cls:'bad',html,dia};KP.raw='';ldRender();markAnswer(false);persist()}
@@ -21098,7 +21139,7 @@ function renderParent(){const keep=pvKeep(),k=kid(PV),p=saves[PV]?saves[PV]:blan
   $('#pvTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{Snd.click();PV=b.dataset.kid;renderParent()});
   const out=[];const card=(h,body,cls)=>out.push(`<div class="card pv-card${cls?' '+cls:''}"><h3>${h}</h3>${body}</div>`);
   const head=`<div class="pv-head"><div><div class="pv-name">${esc(k.name)}</div><div class="pv-sub">${ord(grade)} grade · report for ${dLong(R.now)} · week ${Math.round(R.week)} of 36 in the school year${p.updated?` · progress saved ${savedAt(p.updated)}, updates on its own`:''}</div></div><button type="button" class="btn btn-ghost btn-sm pv-goto" data-goto="pvBlocks">Review past blocks</button></div>`;
-  if(!R.placed&&!R.answered&&!R.mastered){out.push(`<div class="card pv-card">${head}${assessRow(k,p)}<p class="pv-p">${esc(k.name)} hasn't started yet. The report fills in once the placement check is done; it finds which concepts ${esc(k.name)} already knows.</p></div>`);out.push(blockSetCard(k,p));$('#pvBody').innerHTML=out.join('');wireAssess(k);wireBlockSet(k);return}
+  if(!R.placed&&!R.answered&&!R.mastered){out.push(`<div class="card pv-card">${head}${assessRow(k,p)}<p class="pv-p">${esc(k.name)} hasn't started yet. The report fills in once the placement check is done; it finds which concepts ${esc(k.name)} already knows.</p></div>`);out.push(blockSetCard(k,p),ttCard(k,p),ldCard(k,p));$('#pvBody').innerHTML=out.join('');wireAssess(k);wireBlockSet(k);return}
   /* summary tiles */
   const dw=diffWords(O.diff),ceilO=O.ceil?'+':'';
   const tiles=[[fmtGE(O.ge)+ceilO,'Grade level',`${gradeWords(O.ge)}; the average ${ord(grade)} grader is at ${R.expect.toFixed(1)} now`],
@@ -21367,7 +21408,7 @@ function wrongFor(p){const a=p.ans;switch(p.type){case 'frac':return {n:a.n+a.d,
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;
       if(v&&v!==window.MW_BUILD&&new URLSearchParams(location.search).get('b')!==v&&free())location.replace(location.pathname+'?b='+encodeURIComponent(v))}catch(e){}}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,6e5);setTimeout(check,5000)})();
-window.__mw={get TT(){return TT},openTT,get LD(){return LD},openLD,ldPlan,LD_ST,snd:Snd,startBlock,startAudit,startWarm,openHub,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
+window.__mw={get TT(){return TT},openTT,pyrMake,pyrSolve,get LD(){return LD},openLD,ldPlan,LD_ST,ldFitDia,ldMulDia,ldSubDia,snd:Snd,startBlock,startAudit,startWarm,openHub,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
   answerRight(){if(!RD||!RD.cur)return;if(RD.part===1)submit(RD.cur.p.first.ans,null);submit(RD.cur.p.ans,null)},goBack,noClue,
   answerWrong(){if(!RD||!RD.cur)return;const p=RD.cur.p,t=p.traps&&p.traps[0];if(RD.part===1){submit(wrongFor(p.first),null);if(RD.part!==2||RD.phase!=='ask')return}submit(t?t.v:wrongFor(p),null)},
   type(raw){if(!KP)return false;KP.raw='';for(const ch of raw)kpPress(ch);return true}};

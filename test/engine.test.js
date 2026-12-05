@@ -238,12 +238,14 @@ const rb = E.report(blank(), 4); ok(rb.confidence === 'none' && rb.trend.length 
   E.pretestAdvance(pre); for (const sid of pre.blocks[1] || []) while (!pre.st[sid].done && k < 600) { E.pretestSkip(pre, 900); k++; }
   pre.t = 1e12 + 3600e3;
   const p = { cur: 77, owned: ['lagoon:frog'], char: { lagoon: 'frog' }, look: 'candy', games: 3, pre, cs: { a_ten: { m: 5, r: 9, w: 0, lv: 2 }, x_order: { m: pre.t + 10, lx: pre.t + 99, at: pre.t + 99, r: 1, w: 3 } }, mist: { a_ten: { n: 2, ok: 0, t: 1 } },
-    log: { [E.dayKey(pre.t)]: { n: 10, ok: 6, ms: 5000, pre: k, pok: 3, ac: 1, al: 1 }, [E.dayKey(pre.t + 3 * E.DAY)]: { n: 8, ok: 8, ms: 900 } }, blk: { t0: pre.t + 5, t: pre.t + 50, day: E.dayKey(pre.t), n: 4, ok: 1, ms: 2000 }, bhist: [], help: [{ id: 'a_ten', t: 3 }] };
+    log: { [E.dayKey(pre.t)]: { n: 10, ok: 6, ms: 5000, pre: k, pok: 3, ac: 1, al: 1 }, [E.dayKey(pre.t + 3 * E.DAY)]: { n: 8, ok: 8, ms: 900 } }, blk: { t0: pre.t + 5, t: pre.t + 50, day: E.dayKey(pre.t), n: 4, ok: 1, ms: 2000 }, bhist: [], help: [{ id: 'a_ten', t: 3 }],
+    pset: { bmin: 45, off: false, t: 9 }, tune: { t: 8, v: 1 }, tt: { f: { '7x8': { r: 3, w: 0, s: 3, t: 5, ms: 2000 } }, h: [] }, ld: { t: 6, un: 2, lv: 3, cs: 1, h: [] } };
   const r = E.resetToAssessment(p, pre.t + 5 * E.DAY), q = r.p;
   ok(r.mastered > 0 && Object.values(q.cs).every(s => !s.m || s.pl), 'reset: only what the assessment placed is mastered (' + r.mastered + ')');
   ok(!q.cs.x_order || !q.cs.x_order.m, 'reset: concepts mastered after the assessment are gone');
   ok(r.again.length === (pre.blocks[1] || []).length && !q.pre.done && E.pretestNext(q.pre), 'reset: the tapped-through parts are asked again, first thing (' + r.again.join(', ') + ')');
   ok(q.cur === 77 && q.owned[0] === 'lagoon:frog' && q.look === 'candy' && !Object.keys(q.mist).length && !q.help.length && !q.blk && q.reset.t === pre.t + 5 * E.DAY, 'reset: treats, characters and world stay; practice records are cleared');
+  ok(q.pset && q.pset.bmin === 45 && q.tune && q.tune.t === 8 && q.tt && q.tt.f['7x8'].s === 3 && q.ld && q.ld.un === 2 && q.ld.lv === 3 && q.tt !== p.tt, 'reset: the parent\'s settings, the tailoring profile, the times-table facts and the long-division progress stay');
   const L0 = q.log[E.dayKey(pre.t)], L3 = q.log[E.dayKey(pre.t + 3 * E.DAY)];
   ok(L0.n === 6 && L0.ok === 5 && L0.pre === k && L0.ac === 0 && L0.al === 0 && !L3.n, 'reset: practice after the assessment is taken out of the daily log');
   ok(q.asm.length === 1 && q.asm[0].t0 === 1e12 && !q.asm[0].done && q.asm[0].ge > 2, 'reset: the assessment goes into the history');

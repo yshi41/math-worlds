@@ -478,6 +478,10 @@ function resetToAssessment(p, now) {
     log[k] = e; }
   const np = { cur: p.cur | 0, cs: {}, mist: {}, owned: (p.owned || []).slice(), char: Object.assign({}, p.char), look: p.look || null, games: p.games | 0, pre: q, now: null, round: { done: true, t: now },
     set: p.set || null, log, apace: p.apace == null ? null : p.apace, help: [], blk: null, ppace: null, bhist: [], asm: (Array.isArray(p.asm) ? p.asm : []).slice(), reset: { t: now, from: q.started || T }, updated: now };
+  /* what the reset has nothing to do with stays: the parent's settings (block minutes, tailoring paused), the tailoring
+     profile, the times-table facts and the long-division progress. (Found 12/5/2026: the reset used to drop all four;
+     the save service only put the first two back when two devices' saves happened to be merged.) */
+  for (const k of ['pset', 'tune', 'tt', 'ld']) if (p[k] && typeof p[k] === 'object') np[k] = JSON.parse(JSON.stringify(p[k]));
   const res = pretestApply(np, q, T); asmNote(np, q, T);
   return { p: np, mastered: res.mastered, again };
 }

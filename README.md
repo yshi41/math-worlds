@@ -220,9 +220,12 @@ Each fact is kept in the save (`tt.f`, key `7x8`, smaller number first): right f
 row, and how long the last right one took. A fact is **fast** after 3 right first try in a row, the last in 5 seconds
 or less; **learning** when the last was right; **tricky** when the last was missed. Facts that are not fast come up more
 (tricky most). The picker shows the 10 × 10 chart colored that way, and the parent view has the same chart with the last
-5 drills (`tt.h`, the last 30 kept). Two devices' saves keep the newer copy of each fact and the drills from both, and a
-reset to the latest assessment leaves them alone (`mergeTT` in `worker/src/logic.mjs`). `node test/tt.js ../index.html
-[folder]` plays a drill with real taps on a phone and a laptop.
+5 drills (`tt.h`, the last 30 kept). Two devices' saves keep the newer copy of each fact and the drills from both
+(`mergeTT` in `worker/src/logic.mjs`), and a reset to the latest assessment leaves them alone
+(`COACH.resetToAssessment` carries them over). A drill is saved when it ends or is left, and at most every 20 seconds
+while it runs (`ttSave`): a save after every fact would send the whole save every 2 or 3 seconds, and a quarter of an
+hour of drilling would push every older copy out of the save service's history of 300 saves. `node test/tt.js
+../index.html [folder]` plays a drill with real taps on a phone and a laptop.
 
 **Pyramids** (Yan, 12/5/2026: "a mode to have kids fill in the multiplication pyramid"): the picker's other choice. A
 pyramid has three rows of bricks, and each brick is the two bricks under it multiplied. The middle bricks are at most
@@ -278,12 +281,34 @@ Two problems in a row with no mistakes on her own move her to the next kind (`p.
 8. Two-digit divisors, first steps (364 ÷ 14)
 9. Two-digit divisors (2,915 ÷ 37; at level 2 the question says to round 37 to 40 to guess)
 
-Kinds already done can be practiced again from the start page. The save keeps `ld` = kinds unlocked, help level,
-problems in a row on her own, the last 30 sessions (problems, no mistakes, time, misses by step) and when it changed;
-the copy changed last wins across devices. The parent view shows the kind, the help level and the last 5 sessions
-with the step missed most. `node test/ld.js ../index.html [folder]` checks 300 problems of every kind and plays a
-session with real taps on a phone and a laptop: every help level, two misses in a row, a miss on her own, Help, moving
-to the next kind, the place to type always in view and the page never scrolling.
+The work moves up a whole line at a time (`ldScroll`), so a line is in full view or out of it, never half under the
+pinned rows. As many of the last lines as fit stay in view with the note under them; on a short phone the line being
+written and the note come first. Hints are two lines at most on a phone and never point at a line that may have
+scrolled away ("Write it in the box"). Colored text and thin lines on these screens use `--accent-ink` and the
+`--sky-ink`, `--good-ink` and `--bad-ink` tints (the plain colors are button colors, too dark on a dark page), and
+sentences are regular weight like the rest of the game.
+
+Kinds already done can be practiced again from the start page; coming in from the map it opens on the kind she has
+reached. The save keeps `ld` = kinds unlocked, help level, problems in a row on her own, the last 30 sessions
+(problems, no mistakes, time, misses by step) and when it changed; the copy changed last wins across devices, and a
+reset to the latest assessment leaves it alone. The parent view shows the kind, the help level and the last 5 sessions
+with the step missed most (the Times tables and Long division cards show before the placement check is done too).
+
+Tests (all against the stand-in save service; each takes a web address in place of `../index.html` to play the
+deployed page):
+
+- `node test/ld.js ../index.html [folder] [--quick] [--views=phoneS,laptop]`: 300 problems of every kind (right
+  answers, each kind what it says); a session with real taps on a phone and a laptop (every help level, two misses in
+  a row, a miss on her own, Help, moving to the next kind); then every kind at the most and the least help with a miss
+  in each, on the seven screen sizes, light and dark by turns: the keys and Check on the screen, the place to type,
+  the question and what went wrong in view, no line half hidden, the work no wider than its card, the page never
+  scrolling. It reports how often the end of the note was below the view (0 on every screen).
+- `node test/modes-misc.js ../index.html`: damaged times-table and long-division data in a save; keyboard only;
+  two devices with one kid (a drill on one, long division on the other, a save arriving mid-drill); the parent's
+  reset; a reload; fast and tricky facts on the chart; pyramids for every choice of tables; Help, the 40-second nudge,
+  the last kind, a session's results, a new player.
+- `node test/mode-shots.js <folder> [light|dark] [phoneS|phone|tablet|laptop]`: screenshots of the map, the pickers,
+  a drill, pyramids, each help level and the parent cards, for a look by eye.
 
 ## Tailoring: each kid's own practice rules
 
@@ -439,8 +464,11 @@ checks, above), so any that are not really known go back on the path.
 assessment alone (`COACH.resetToAssessment`): what it placed is mastered and nothing else. Parts she tapped through are
 opened again and come first the next time she plays; the report works from the parts done so far (once half are done)
 and is worked out again when she finishes. Practice after the assessment (memory checks, tricky spots, help lessons,
-practice blocks) is cleared and taken out of the daily log; treats, characters, world, settings and the assessment
-history stay. The save carries `reset.t`; the save service accepts a save with a newer reset even though it drops
+practice blocks) is cleared and taken out of the daily log; treats, characters, world, settings (sound, block minutes,
+tailoring paused), the tailoring profile, the times-table facts, the long-division progress and the assessment
+history stay. (Until 12/5/2026 the reset dropped the block minutes, the tailoring profile, the times tables and long
+division: it rebuilt the save from a fixed list of fields, and the save service only put the first two back when two
+devices' saves happened to be merged.) The save carries `reset.t`; the save service accepts a save with a newer reset even though it drops
 mastered concepts (never characters), refuses any save from before it, and merges a stale device onto the reset copy.
 Every accepted save is still kept in `mw_history`.
 
