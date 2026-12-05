@@ -79,7 +79,7 @@ function applyWorld(k,lv){CUR_WORLD=k;document.documentElement.setAttribute('dat
 /* ---------- saves (online only) ---------- */
 let screen='menu',ready=false,saveMode='loading';
 const saves={};let player=null;
-function blank(){return {cur:0,cs:{},mist:{},owned:[],char:{},look:null,games:0,pre:null,now:null,round:null,set:null,log:{},apace:null,help:[],blk:null,ppace:null,bhist:[],asm:[],reset:null,sg:0,tut:null,tune:null,pset:null,tt:null}}
+function blank(){return {cur:0,cs:{},mist:{},owned:[],char:{},look:null,games:0,pre:null,now:null,round:null,set:null,log:{},apace:null,help:[],blk:null,ppace:null,bhist:[],asm:[],reset:null,sg:0,tut:null,tune:null,pset:null,tt:null,ld:null}}
 /* a save from the first version (lessons and stars) keeps its treats and characters; the concept path and the
    placement check start fresh because the concepts are new */
 function normalize(d){const o=JSON.parse(JSON.stringify(d||{}));const b=Object.assign(blank(),o);
@@ -94,7 +94,7 @@ function normalize(d){const o=JSON.parse(JSON.stringify(d||{}));const b=Object.a
   b.tune=CO.tuneClean(o.tune);b.pset=o.pset&&typeof o.pset==='object'&&!Array.isArray(o.pset)?{bmin:CO.bminOf(o),off:!!o.pset.off,t:+o.pset.t||0}:null;
   b.tut=o.tut&&typeof o.tut==='object'&&Array.isArray(o.tut.items)?{t:+o.tut.t||0,from:o.tut.from||'practice',i:o.tut.i|0,done:!!o.tut.done,ph:o.tut.ph?1:0,xn:o.tut.xn|0,xo:o.tut.xo|0,items:o.tut.items.filter(x=>x&&S[x.id]&&typeof x.seed==='number').slice(0,10)}:null;
   const lg={};if(o.log&&typeof o.log==='object')for(const d in o.log){const e=o.log[d];if(!/^\d{4}-\d\d-\d\d$/.test(d)||!e||typeof e!=='object')continue;const x={};for(const f in e)if(typeof e[f]==='number'&&isFinite(e[f]))x[f]=Math.max(0,e[f]);lg[d]=x}b.log=lg;
-  b.tt=ttClean(o.tt);
+  b.tt=ttClean(o.tt);b.ld=ldClean(o.ld);
   delete b.stars;delete b.best;delete b.sk;return b}
 /* times tables: f holds each fact ("7x8", smaller number first) and h the drills, the last 30 */
 function ttClean(t){if(!t||typeof t!=='object'||Array.isArray(t))return null;const f={};
@@ -318,6 +318,7 @@ function renderHub(){const p=P(),k=lookOf(player),mc=CO.masteredCount(p),lv=scen
     $('#nextSub').innerHTML=fin?'Great work! Start another block any time.':b?`${probs(CO.blockLeft(b))} left in this block · ${what}`:`About ${CO.bminOf(p)} minutes (${probs(CO.blockGoal(p))}) · ${what}`;$('#nextBtn').onclick=startBlock}
   const dueN=CO.due(p).length;$('#reviewBtn').disabled=!(mc>0||mistList(p).length);
   $('#reviewSub').textContent='10 problems from concepts you have mastered, with extra practice on tricky spots';
+  {const d=p.ld&&p.ld.h&&p.ld.h.length?p.ld:null;$('#ldSub').textContent=d?`${LD_ST[d.un].t} · ${LD_LV[d.lv].toLowerCase()}`:'Step by step, with help that fades as you get it'}
   {const fast=ttFastCount(p);$('#ttSub').textContent=fast?`Facts and pyramids, 1 × 1 to 10 × 10 · ${fast} of 55 facts fast`:'Facts from 1 × 1 to 10 × 10, and multiplication pyramids'}
   $('#sumLine').textContent=`${mc} of ${CO.ORDER.length} concepts mastered, from 2nd to 12th grade`;
   /* tricky spots */
@@ -357,6 +358,7 @@ $('#switchBtn').onclick=()=>{Snd.click();show('menu');renderMenu()};
 $('#preBtn').onclick=()=>startPre();
 $('#reviewBtn').onclick=()=>startReview();
 $('#ttBtn').onclick=()=>openTT();
+$('#ldBtn').onclick=()=>openLD();
 $('#tSound').onclick=()=>{Snd.init();Snd.on=!Snd.on;$('#tSound').setAttribute('aria-pressed',String(Snd.on));Snd.click();P().set=Object.assign({},P().set,{snd:Snd.on});persist()};
 $('#redoPre').onclick=()=>{const p=P();p.pre=newCheck(p,player);persist();renderHub();toast('The placement check starts fresh. Concepts you already mastered stay mastered.')};
 
@@ -629,8 +631,8 @@ function kpRender(){if(!KP)return;const r=KP.raw,el=kpBox();if(!el)return;let h,
     const [,sg,w,nm,dn]=m,at=dn!=null?'d':'n',part=(s,v)=>v?`<span class="${s==='n'?'fr-n':'fr-d'}${at===s?' on':''}">${v}</span>`:`<span class="${s==='n'?'fr-n':'fr-d'}"><span class="ph slot${at===s?' now':''}"></span></span>`;
     h=sg+(w?`<span class="kp-whole">${w}</span>`:'')+`<span class="fr kp-fr">${part('n',nm)}${part('d',dn)}</span>`+(KP.p.unit?`<span class="unit">${KP.p.unit}</span>`:'')}
   else h=(r?esc(r):'<span class="ph">?</span>')+(KP.p.unit?`<span class="unit">${KP.p.unit}</span>`:'');
-  el.innerHTML=h}
-function kpPress(k){if(!KP||!k)return;if(screen==='help'){if(!HL||!HL.ask)return}else if(screen==='tt'){if(!TT||TT.phase!=='ask')return}else if(!RD||RD.phase!=='ask')return;let r=KP.raw;const numish=KP.kind==='num'||KP.kind==='frac';
+  el.innerHTML=h;if(KP.onRender)KP.onRender(r)}
+function kpPress(k){if(!KP||!k)return;if(screen==='help'){if(!HL||!HL.ask)return}else if(screen==='tt'){if(!TT||TT.phase!=='ask')return}else if(screen==='ld'){if(!LD||LD.phase!=='ask')return}else if(!RD||RD.phase!=='ask')return;let r=KP.raw;const numish=KP.kind==='num'||KP.kind==='frac';
   if(k==='⌫')r=r.slice(0,-1);
   else if(k==='.'){if(!(numish||KP.kind==='dollars'))return;const part=r.split(/[\/ ]/).pop();if(part.includes('.')||r.includes('/'))return;r+=(/\d$/.test(part)?'':'0')+'.'}
   else if(k==='/'){if(!numish||r.includes('/')||r.includes('.')||!/\d$/.test(r))return;r+='/'}
@@ -1035,6 +1037,252 @@ function ttCard(k,p){const H=((p.tt&&p.tt.h)||[]).slice(-5).reverse();if(!H.leng
   return `<div class="card pv-card"><h3>Times tables</h3><p class="pv-p">${esc(k.name)}'s 1 × 1 to 10 × 10 facts. A fact is fast after 3 right first try in a row, the last in 5 seconds or less.</p>${ttGridHTML(p)}
     ${H.length?`<p class="pv-p" style="margin-top:10px"><b>Last drills</b></p><ul class="pv-p">${H.map(x=>`<li>${dShort(x.t)}: ${x.kind==='pyr'?`${x.n} pyramids (${PYR_KIND[x.pk]||PYR_KIND.up}), ${esc(ttTabsName(x.tabs).replace(/^The /,'the '))}, ${x.ok} of ${x.bricks} bricks right first try`:`${esc(ttTabsName(x.tabs))}, ${x.ok} of ${x.n} right first try`} in ${ttClockText(x.ms)}</li>`).join('')}</ul>`:''}</div>`}
 
+/* ---------- long division, step by step ----------
+   Yan, 12/5/2026: "Make a mode to teach long division. It should do a continuous step-by-step long division problem
+   that scrolls down as the kids work. It should really hold their hand a lot in the beginning and then progressively
+   give fewer clues as they master the steps. If they get confused, it should revert back to the handholding. Make
+   several levels of handholding." and "Explain using diagrams and arrows when possible". Interview answers: 1-digit
+   divisors, then 2-digit; one small question per step; one help level for the whole problem; its own button on the map.
+
+   The problem is written the way it is on paper and grows down the page as she works: Divide (the digit on top),
+   Multiply (written under), Subtract, Bring down, and round again, then the answer with its remainder and a check by
+   multiplying. The divisor, the number and the answer so far stay pinned at the top while the work scrolls under them,
+   and typing goes straight into the lit place on the paper. Four help levels for the whole problem:
+     1 Lots of help: the question in words, a picture (hops of the divisor on a number line for Divide; groups, or an
+       area model for a 2-digit divisor, for Multiply; counting up on an open number line for Subtract), arrows on the
+       paper (from the digit on top and the divisor to the product; from the next digit down to its place), the
+       numbers being used lit up, labels on the answer and the remainder, and the step names.
+     2 Some help: the question in words, the numbers being used lit up, and the step names.
+     3 A little help: the step names and the lit place to type.
+     4 On your own: the place to type and nothing else.
+   A problem with no mistakes moves the help down one level. A miss moves it up one level at once and explains with a
+   picture of her own answer ("4 hops of 4 reach 16, past 15"); a second miss in a row goes back to level 1 and works
+   the step out to copy. The Help button moves it up one level too (at level 1 it works the step out), and a step left
+   alone for 40 seconds makes Help pulse. Two problems in a row with no mistakes on her own move her on to the next
+   kind of problem, which starts with some help again (lots for the first 2-digit divisors). Saved as p.ld: un (kinds
+   unlocked), lv (help level), cs (problems in a row on her own with no mistakes), h (the last 30 sessions) and t (when
+   it changed; the newer copy wins across devices). */
+const LD_LV=['','Lots of help','Some help','A little help','On your own'],LD_N=4,LD_OPS={D:['Divide','÷'],M:['Multiply','×'],S:['Subtract','−'],B:['Bring down','↓']};
+const ldRi=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),ldNum=n=>Number(n).toLocaleString('en-US');
+const ldQDigits=(N,v)=>ldPlan(N,v).steps.filter(s=>s.op==='D').map(s=>s.ans);
+const LD_ST=[
+  {t:'Two-digit numbers',d:'84 ÷ 4: each step comes out even.',lv0:1,g(){const v=ldRi(2,4),a=ldRi(1,Math.floor(9/v)),b=ldRi(1,Math.floor(9/v));return [(a*10+b)*v,v]}},
+  {t:'Carry the leftover down',d:'72 ÷ 3: something is left after the first step, and it goes with the next digit.',lv0:2,g(){const v=ldRi(2,8),N=ldRi(10,99);return Math.floor(N/10)>=v&&N%v===0&&Math.floor(N/10)%v!==0?[N,v]:null}},
+  {t:'A remainder at the end',d:'75 ÷ 4 = 18 r 3: what is left at the end is the remainder.',lv0:2,g(){const v=ldRi(2,9),N=ldRi(10,99);return Math.floor(N/10)>=v&&N%v!==0?[N,v]:null}},
+  {t:'Start with two digits',d:'157 ÷ 4: 4 doesn’t fit in 1, so start with 15.',lv0:2,g(){const v=ldRi(3,9),N=ldRi(100,999);return Math.floor(N/100)<v&&!ldQDigits(N,v).includes(0)?[N,v]:null}},
+  {t:'Three-digit numbers',d:'745 ÷ 3: three times round.',lv0:2,g(){const v=ldRi(2,9),N=ldRi(100,999);return Math.floor(N/100)>=v&&!ldQDigits(N,v).includes(0)?[N,v]:null}},
+  {t:'Zeros in the answer',d:'612 ÷ 6 = 102: when it doesn’t fit, write 0 on top and keep going.',lv0:2,g(){const v=ldRi(2,9),N=ldRi(100,9999);return ldQDigits(N,v).includes(0)?[N,v]:null}},
+  {t:'Four-digit numbers',d:'5,382 ÷ 7: the same steps, more times round.',lv0:2,g(){return [ldRi(1000,9999),ldRi(3,9)]}},
+  {t:'Two-digit divisors: first steps',d:'364 ÷ 14: hop by 14s to see how many fit.',lv0:1,g(){const v=ldRi(11,25),N=ldRi(100,999);return N>=10*v&&!ldQDigits(N,v).includes(0)?[N,v]:null}},
+  {t:'Two-digit divisors',d:'2,915 ÷ 37: round 37 to 40 to guess, then check.',lv0:2,g(){const v=ldRi(12,99),N=ldRi(200,9999);return N>=10*v?[N,v]:null}}];
+function ldMake(st,prev){for(let i=0;i<4000;i++){const x=LD_ST[st].g();if(x&&x[0]!==prev)return {N:x[0],v:x[1]}}return {N:84,v:4}}
+/* the paper layout: row 1 is the answer on top, row 2 the divisor and the number, then one row per written line.
+   Columns are the number's digits (0 is the first); -1 is the place in front of them, for a minus sign. */
+function ldPlan(N,v){const D=String(N).split('').map(Number),n=D.length;let k=1,cur=D[0];while(cur<v&&k<n){cur=cur*10+D[k];k++}
+  let pos=k-1,row=2,curRow=2,curC0=0;const S=[];
+  for(;;){const qd=Math.floor(cur/v),prod=qd*v,diff=cur-prod,first=!S.length;
+    S.push({op:'D',cur,curRow,curC0,pos,ans:qd,row:1,c0:pos,c1:pos,first,k});
+    const pr=++row;S.push({op:'M',cur,qd,pos,ans:prod,row:pr,c0:pos-String(prod).length+1,c1:pos,curRow,curC0});
+    const dr=++row;S.push({op:'S',cur,prod,pos,ans:diff,row:dr,c0:pos-String(diff).length+1,c1:pos,prodRow:pr,curRow,curC0});
+    if(pos<n-1){S.push({op:'B',pos:pos+1,ans:D[pos+1],row:dr,c0:pos+1,c1:pos+1,diff});curRow=dr;curC0=pos-String(diff).length+1;cur=diff*10+D[pos+1];pos++}
+    else{S.push({op:'A',q:Math.floor(N/v),r:diff,row:dr,c0:pos-String(diff).length+1,c1:pos});break}}
+  return {N,v,D,n,k,steps:S,rows:row}}
+function ldClean(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;return {t:+o.t||0,un:clamp(o.un|0,0,LD_ST.length-1),lv:clamp(o.lv|0||1,1,4),cs:Math.max(0,o.cs|0),h:Array.isArray(o.h)?o.h.filter(x=>x&&typeof x==='object'&&x.t).slice(-30):[]}}
+function ldData(p){if(!p.ld)p.ld={t:0,un:0,lv:1,cs:0,h:[]};return p.ld}
+let LD=null,LD_PICK=null;
+/* ---- pictures: arrowheads, hops on a number line, groups, the area model, counting up, the four steps ---- */
+function LDH(x,y,a,cls){const L=7,w=.5,f=n=>n.toFixed(1);return `<path class="hd${cls?' '+cls:''}" d="M${f(x)},${f(y)}L${f(x-L*Math.cos(a-w))},${f(y-L*Math.sin(a-w))}L${f(x-L*Math.cos(a+w))},${f(y-L*Math.sin(a+w))}Z"/>`}
+function ldHop(xa,xb,yL,cls){const mid=(xa+xb)/2,h=Math.min(20,(xb-xa)*.55+4);return `<path class="hop ${cls}" d="M${xa.toFixed(1)},${yL-1} Q${mid.toFixed(1)},${(yL-2*h).toFixed(1)} ${(xb-1).toFixed(1)},${yL-2}"/>`+LDH(xb,yL-1,Math.atan2(2*h,xb-mid),cls)}
+/* Divide: hops of the divisor from 0, green while they land on the number or before it, red past it. With g (her
+   answer) it draws her hops instead, and a dashed hop when another one would still fit. */
+function ldFitDia(cur,v,g){const fit=Math.floor(cur/v),m=g==null?fit+1:g,ghost=g!=null&&g*v<cur&&cur-g*v>=v,end=Math.max(cur,m*v,ghost?(g+1)*v:0,1);
+  const W=320,H=82,x0=16,x1=W-16,yL=56,X=val=>x0+(x1-x0)*val/end;let s=`<line class="ax" x1="${x0}" y1="${yL}" x2="${x1}" y2="${yL}"/>`;
+  const T=new Set([0]);for(let i=1;i<=m;i++)T.add(i*v);if(ghost)T.add((g+1)*v);
+  T.forEach(t=>{const x=X(t).toFixed(1);s+=`<line class="ax" x1="${x}" y1="${yL-4}" x2="${x}" y2="${yL+4}"/><text class="tk" x="${x}" y="${yL+17}">${t}</text>`});
+  for(let i=0;i<m;i++)s+=ldHop(X(i*v),X((i+1)*v),yL,(i+1)*v<=cur?'ok':'over');
+  if(ghost)s+=ldHop(X(g*v),X((g+1)*v),yL,'ghost');
+  const xc=X(cur).toFixed(1);s+=`<line class="flag" x1="${xc}" y1="15" x2="${xc}" y2="${yL+5}"/><text class="fl" x="${xc}" y="12">${cur}</text>`;
+  return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" role="img" aria-label="Hops of ${v} on a number line, and ${cur}">${s}</svg>`}
+/* Multiply: that many groups of the divisor with the running total under each but the last; for a 2-digit divisor, an
+   area model split into tens and ones */
+function ldMulDia(a,v){if(!a)return '';let s='';
+  if(v<10){const rows=Math.ceil(v/2),gw=26,sp=9,W=Math.max(120,a*gw+14),H=rows*sp+34;
+    for(let i=0;i<a;i++){const gx=8+i*gw;s+=`<rect class="grp" x="${gx}" y="3" width="${gw-6}" height="${rows*sp+6}" rx="5"/>`;
+      for(let j=0;j<v;j++)s+=`<circle class="dot" cx="${gx+6+(j%2)*8}" cy="${9+Math.floor(j/2)*sp}" r="3"/>`;
+      s+=`<text class="tk${i===a-1?' q':''}" x="${gx+(gw-6)/2}" y="${rows*sp+25}">${i<a-1?(i+1)*v:'?'}</text>`}
+    return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W*1.3)}px" role="img" aria-label="${a} groups of ${v}">${s}</svg>`}
+  const t=Math.floor(v/10)*10,o=v%10,W=300,H=88,x0=30,x1=W-8,y0=22,y1=60,ym=(y0+y1)/2+4;
+  s+=`<text class="tk" x="${x0-13}" y="${ym}">${a}</text>`;
+  if(o){const xm=x0+(x1-x0)*.6;s+=`<rect class="area" x="${x0}" y="${y0}" width="${xm-x0}" height="${y1-y0}"/><rect class="area b" x="${xm}" y="${y0}" width="${x1-xm}" height="${y1-y0}"/>`
+    +`<text class="tk" x="${(x0+xm)/2}" y="${y0-6}">${t}</text><text class="tk" x="${(xm+x1)/2}" y="${y0-6}">${o}</text>`
+    +`<text class="in" x="${(x0+xm)/2}" y="${ym}">${a} × ${t} = ${a*t}</text><text class="in" x="${(xm+x1)/2}" y="${ym}">${a} × ${o} = ${a*o}</text>`
+    +`<text class="tk q" x="${(x0+x1)/2}" y="${y1+20}">${a*t} + ${a*o} = ?</text>`}
+  else s+=`<rect class="area" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}"/><text class="tk" x="${(x0+x1)/2}" y="${y0-6}">${t}</text><text class="in" x="${(x0+x1)/2}" y="${ym}">${a} × ${t/10} tens = ? tens</text>`;
+  return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" role="img" aria-label="${a} times ${v}, split into tens and ones">${s}</svg>`}
+/* Subtract: count up from the number taken away to the number on top, on an open number line: one hop at a time up
+   to 10, else to the next ten, the tens in one hop, then the ones, with each hop's size to add */
+function ldSubDia(from,to){const d=to-from;if(d<=0||!from)return '';let pts=[from];
+  if(d<=10)for(let i=from+1;i<=to;i++)pts.push(i);else{const nt=Math.ceil(from/10)*10,ft=Math.floor(to/10)*10;if(nt>from&&nt<to)pts.push(nt);if(ft>pts[pts.length-1]&&ft<to)pts.push(ft);pts.push(to)}
+  const W=320,H=74,x0=18,x1=W-18,yL=50,n=pts.length-1,X=i=>x0+(x1-x0)*i/n;let s=`<line class="ax" x1="${x0}" y1="${yL}" x2="${x1}" y2="${yL}"/>`;
+  pts.forEach((p,i)=>{const x=X(i).toFixed(1);s+=`<line class="ax" x1="${x}" y1="${yL-4}" x2="${x}" y2="${yL+4}"/>`+(d>10||i===0||i===n?`<text class="tk" x="${x}" y="${yL+17}">${p}</text>`:'')});
+  for(let i=0;i<n;i++){const xa=X(i),xb=X(i+1);s+=ldHop(xa,xb,yL,'ok');if(d>10)s+=`<text class="hl2" x="${((xa+xb)/2).toFixed(1)}" y="${yL-Math.min(20,(xb-xa)*.55+4)-6}">+${pts[i+1]-pts[i]}</text>`}
+  return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" role="img" aria-label="Counting up from ${from} to ${to}">${s}</svg>`}
+/* the four steps going round, for the start page */
+function ldCycleSVG(){const W=320,H=84,bw=66,bh=36,gap=(W-4*bw)/3,y=4;let s='';
+  Object.entries(LD_OPS).forEach(([k,[t,ic]],i)=>{const x=i*(bw+gap);s+=`<rect class="nd" x="${x+1}" y="${y}" width="${bw-2}" height="${bh}" rx="9"/><text class="ni" x="${x+bw/2}" y="${y+16}">${ic}</text><text class="nt" x="${x+bw/2}" y="${y+30}">${t}</text>`;
+    if(i<3){const a=x+bw+1,b=x+bw+gap-2;s+=`<path class="cy" d="M${a},${y+bh/2}L${b-5},${y+bh/2}"/>`+LDH(b,y+bh/2,0,'cy')}});
+  const lx=3*(bw+gap)+bw/2,fx=bw/2,yb=y+bh+2,yd=y+bh+30;
+  s+=`<path class="cy" d="M${lx},${yb} L${lx},${yd-8} Q${lx},${yd} ${lx-8},${yd} L${fx+8},${yd} Q${fx},${yd} ${fx},${yd-8} L${fx},${yb+7}"/>`+LDH(fx,yb+1,-Math.PI/2,'cy')+`<text class="nt" x="${W/2}" y="${yd-6}">and round again, while there is a digit to bring down</text>`;
+  return `<svg class="ld-dia ld-cyc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Divide, then multiply, then subtract, then bring down, and round again">${s}</svg>`}
+/* ---- the screens ---- */
+function openLD(){Snd.init();Snd.click();RD=null;CARRY=null;const p=P(),d=ldData(p);if(!LD_PICK||LD_PICK.kid!==player)LD_PICK={kid:player,st:d.un};LD_PICK.st=Math.min(LD_PICK.st,d.un);
+  show('ld');applyWorld(lookOf(player),sceneLevel(p));ldPick()}
+function ldPane(id){['ldPickPane','ldPlayPane','ldDonePane'].forEach(x=>$('#'+x).hidden=x!==id);window.scrollTo(0,0)}
+const ldDots=lv=>`<span class="ld-dots" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=4-lv?'on':''}"></i>`).join('')}</span>`;
+function ldPick(){if(LD)clearTimeout(LD.autoT);LD=null;KP=null;document.querySelectorAll('.kp').forEach(k=>k.remove());const w=$('#ldWrap').querySelector('svg.ld-ar');if(w)w.remove();
+  ldPane('ldPickPane');const d=ldData(P()),st=LD_PICK.st,S0=LD_ST[st];
+  $('#ldNowT').textContent=`Kind ${st+1} of ${LD_ST.length}: ${S0.t}`;$('#ldNowP').textContent=S0.d;
+  $('#ldMeter').innerHTML=`<b>${ldDots(d.lv)}Help now: ${LD_LV[d.lv]}</b><small>Finish a problem with no mistakes and the help gets smaller. When something is tricky, the help comes back.</small>`;
+  $('#ldGo').textContent=`Start: ${LD_N} problems`+(st<d.un?' (practice)':'');$('#ldCycle').innerHTML=ldCycleSVG();
+  const box=$('#ldStages');box.innerHTML='';LD_ST.forEach((s,i)=>{const b=document.createElement('button');b.type='button';const dn=i<d.un,now=i===d.un;
+    b.className='chip'+(dn?' done':now?' prog':' locked')+(i===st?' now':'');b.disabled=i>d.un;b.innerHTML=`<span class="ci">${dn?'✓':i+1}</span><span class="chip-t">${esc(s.t)}</span>`;
+    b.title=dn?'Done: practice it again':now?'You are here':'Comes later';b.onclick=()=>{Snd.click();LD_PICK.st=i;ldPick()};box.append(b)})}
+function ldStart(){Snd.init();Snd.click();const d=ldData(P());LD={st:LD_PICK.st,i:0,done:0,clean:0,miss:{D:0,M:0,S:0,B:0,A:0},t0:Date.now(),lv0:d.lv,phase:'ask',P:null};ldPane('ldPlayPane');ldNew()}
+function ldNew(){if(!LD||screen!=='ld')return;clearTimeout(LD.autoT);if(LD.i>=LD_N){ldFinish();return}const m=ldMake(LD.st,LD.P&&LD.P.N);
+  LD.P=ldPlan(m.N,m.v);LD.si=0;LD.consec=0;LD.pmiss=false;LD.phase='ask';LD.fb=null;LD.doneHTML='';LD.last=2;$('#ldWork').scrollTop=0;ldStep()}
+function ldLv(){return ldData(P()).lv}
+function ldSetLv(v){const d=ldData(P());v=clamp(v,1,4);if(d.lv!==v){d.lv=v;d.t=Date.now();persist()}}
+const ldCur=()=>LD.P.steps[LD.si];
+/* the numbers a step works with, lit up at levels 1 and 2 (and after a miss) */
+function ldUses(s,lv){const u=[],num=(row,c0,c1)=>{for(let c=c0;c<=c1;c++)u.push(row+':'+c)},on=lv<=2||LD.tries>0;if(!on)return u;
+  if(s.op==='D'){num(s.curRow,s.curC0,s.pos);u.push('v')}
+  else if(s.op==='M')u.push('1:'+s.pos,'v');
+  else if(s.op==='S'){num(s.curRow,s.curC0,s.pos);num(s.prodRow,s.pos-String(s.prod).length+1,s.pos)}
+  else if(s.op==='B'&&(lv===1||LD.tries>0))u.push('2:'+s.pos);
+  return u}
+/* the words and the picture for a step */
+function ldWords(s,lv){const P=LD.P,v=P.v;
+  switch(s.op){
+    case 'D':{const lead=s.first&&s.k>1?`${v} doesn’t fit in ${String(P.N).slice(0,s.k-1)}, so start with ${s.cur}. `:'';
+      return {q:(lv===1?lead:'')+`How many ${v}s fit in ${s.cur}?`+(lv===2&&v>=10?` Round ${v} to ${Math.round(v/10)*10} to guess, then check.`:''),
+        h:s.cur<v?`Even one hop of ${v} goes past ${s.cur}, so no ${v}s fit: write 0.`:`Hop by ${v}s from 0. Count the green hops: they land on ${s.cur} or before it. The red one goes past.`,dia:ldFitDia(s.cur,v,null)}}
+    case 'M':return {q:`${s.qd} × ${v} = ?`,h:s.qd?`Follow the arrows: multiply the ${s.qd} on top by the ${v}. That is ${s.qd} ${s.qd===1?'group':'groups'} of ${v}. Write it under ${s.cur}.`:`0 groups of ${v} is 0. Write it under ${s.cur}.`,dia:ldMulDia(s.qd,v)};
+    case 'S':return {q:`${s.cur} − ${s.prod} = ?`,h:!s.prod?`Take away nothing: ${s.cur} stays the same.`:s.cur===s.prod?`${s.cur} take away ${s.prod} leaves nothing.`:`Count up from ${s.prod} to ${s.cur}.${s.cur-s.prod<=10?' How many hops?':' Add the hops.'} What is left is always less than ${v}.`,dia:ldSubDia(s.prod,s.cur)};
+    case 'B':return {q:'Bring down the next digit. Which digit is it?',h:`Follow the arrow: the next digit of ${ldNum(P.N)} comes down next to the ${s.diff}.`,dia:''};
+    default:return {q:`Nothing left to bring down. What is ${ldNum(P.N)} ÷ ${v}?`,h:`Follow the labels: the number on top is the answer.${s.r?' What is left over at the bottom is the remainder: type the answer, the r key, then the remainder.':' Nothing is left over.'}`,dia:''}}}
+/* the paper: every line written so far, the lit place for the next number, and the labels */
+function ldDraw(){const P=LD.P,lv=ldLv(),done=LD.phase==='done',s=ldCur(),uses=new Set(done?[]:ldUses(s,lv)),C=[],gc=c=>c+3;
+  const put=(row,col,ch,cls)=>C.push(`<span class="ld-c${row<3?' r'+row:''}${cls?' '+cls:''}${uses.has(row+':'+col)?' hl':''}" data-rc="${row}:${col}" style="grid-row:${row};grid-column:${gc(col)}">${ch}</span>`);
+  C.push('<span class="ld-head" style="grid-row:1 / 3;grid-column:1 / -1" aria-hidden="true"></span>');
+  C.push(`<span class="ld-c r2 ld-v${uses.has('v')?' hl':''}" data-rc="v" style="grid-row:2;grid-column:1">${P.v}</span>`);
+  P.D.forEach((d,i)=>put(2,i,d,'dv'+(i===0?' first':'')));
+  const lim=done?P.steps.length:LD.si;let last=2;
+  for(let j=0;j<lim;j++){const t=P.steps[j];
+    if(t.op==='D')put(1,t.pos,t.ans,'q');
+    else if(t.op==='M'){put(t.row,t.c0-1,'−','ul mi');[...String(t.ans)].forEach((ch,x)=>put(t.row,t.c0+x,ch,'ul'));last=Math.max(last,t.row)}
+    else if(t.op==='S'){const nx=P.steps[j+1],z=t.ans===0&&nx&&nx.op==='B'&&j+1<lim;[...String(t.ans)].forEach((ch,x)=>put(t.row,t.c0+x,ch,z?'z':''));last=Math.max(last,t.row)}
+    else if(t.op==='B')put(t.row,t.c0,t.ans,'bd')}
+  if(!done&&s.op!=='A'){if(s.op==='M')put(s.row,s.c0-1,'−','ul mi');
+    C.push(`<span id="ldIn" class="ld-in${s.row<3?' r1':''}${lv>=4?' quiet':''}${s.op==='M'?' ul':''}" data-op="${s.op}" style="grid-row:${s.row};grid-column:${gc(s.c0)} / ${gc(s.c1)+1}" aria-label="Type here"></span>`);last=Math.max(last,s.row)}
+  const A=P.steps[P.steps.length-1];
+  if(done||(s.op==='A'&&(lv===1||LD.tries>0))){C.push('<span class="ld-tag r1" style="grid-row:1;grid-column:-2">← answer</span>');C.push(`<span class="ld-tag" style="grid-row:${A.row};grid-column:-2">${A.r?'← left over':'← none left'}</span>`)}
+  const sh=$('#ldSheet');sh.style.gridTemplateColumns=`auto .7em repeat(${P.n},1.05em) 4.2em`;sh.innerHTML=C.join('');LD.last=last;
+  /* typing goes into the lit place on the paper; the answer at the end is typed into the line under it */
+  const tgt=$('#ldIn');
+  if(tgt&&KP&&!done){KP.box=tgt;KP.onRender=s.op==='A'?null:r=>{const w=s.c1-s.c0+1,t=r.length>w?r:r.padStart(w,' ');tgt.innerHTML=[...t].map(ch=>`<i>${ch===' '?'':esc(ch)}</i>`).join('');tgt.style.gridTemplateColumns=`repeat(${t.length},1fr)`};kpRender()}
+  ldArrows();ldScroll()}
+/* arrows on the paper, drawn where the numbers are on screen (the top two rows stay pinned while the work scrolls) */
+function ldArrows(){const wrap=$('#ldWrap'),old=wrap.querySelector('svg.ld-ar');if(old)old.remove();if(!LD||!LD.P||screen!=='ld'||$('#ldPlayPane').hidden)return;
+  const P=LD.P,lv=ldLv(),done=LD.phase==='done',s=ldCur(),sh=$('#ldSheet'),W=wrap.getBoundingClientRect();
+  const el=rc=>sh.querySelector(`[data-rc="${rc}"]`),bx=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x1:r.left-W.left,x2:r.right-W.left,y1:r.top-W.top,y2:r.bottom-W.top}};
+  const hd=bx(sh.querySelector('.ld-head')),hb=hd?hd.y2:0;let g='';
+  const down=(col,te,cls)=>{const a=bx(el('2:'+col)),b=bx(te);if(!a||!b||b.y1<hb-1)return;const x=((a.x1+a.x2)/2).toFixed(1),y1=a.y2+2,y2=b.y1+1;if(y2-y1<12)return;g+=`<g class="${cls}"><path d="M${x},${y1.toFixed(1)}L${x},${(y2-6).toFixed(1)}"/>${LDH(+x,y2,Math.PI/2)}</g>`};
+  const lim=done?P.steps.length:LD.si;
+  for(let j=0;j<lim;j++){const t=P.steps[j];if(t.op==='B')down(t.pos,el(t.row+':'+t.c0),'past')}
+  if(!done&&s.op==='B'&&(lv===1||LD.tries>0))down(s.pos,$('#ldIn'),'now');
+  if(!done&&s.op==='M'&&(lv===1||LD.tries>0)){const q=bx(el('1:'+s.pos)),tg=bx($('#ldIn')),v=bx(el('v')),mi=bx(el(s.row+':'+(s.c0-1)));
+    if(q&&tg&&v&&mi&&tg.y1>=hb-1){const dl=bx(el('2:'+(P.n-1))),ym=(tg.y1+tg.y2)/2,qy=(q.y1+q.y2)/2,xr=Math.min(W.width-14,Math.max(q.x2,tg.x2,dl?dl.x2:0)+26),f=n=>n.toFixed(1);
+      g+=`<g class="mul"><path d="M${f(q.x2+3)},${f(qy)} C${f(xr)},${f(qy)} ${f(xr)},${f(ym)} ${f(tg.x2+9)},${f(ym)}"/>${LDH(tg.x2+3,ym,Math.PI)}<circle class="badge" cx="${f(xr-7)}" cy="${f((qy+ym)/2)}" r="10"/><text class="bt" x="${f(xr-7)}" y="${f((qy+ym)/2+4.5)}">×</text></g>`;
+      const vx=(v.x1+v.x2)/2,vy=v.y2+2,ex=mi.x1-1;g+=`<g class="mul"><path d="M${f(vx)},${f(vy)} C${f(vx)},${f(ym)} ${f(vx)},${f(ym)} ${f(ex-7)},${f(ym)}"/>${LDH(ex,ym,0)}</g>`}}
+  if(g)wrap.insertAdjacentHTML('beforeend',`<svg class="ld-ar" aria-hidden="true">${g}</svg>`)}
+/* the work scrolls down as she goes: the rows the step works with and the note under them stay in view, under the
+   pinned top rows */
+function ldScroll(){const wk=$('#ldWork'),sh=$('#ldSheet'),note=$('#ldNote'),s=ldCur(),done=LD.phase==='done',K=wk.getBoundingClientRect();
+  const at=e=>{const r=e.getBoundingClientRect();return {t:r.top-K.top+wk.scrollTop,b:r.bottom-K.top+wk.scrollTop}},hd=sh.querySelector('.ld-head'),hh=hd?hd.getBoundingClientRect().height:0;
+  const r0=Math.max(3,done?LD.last:s.op==='A'||s.op==='B'?s.row:s.curRow),e0=sh.querySelector(`[data-rc^="${r0}:"]`)||(s.row===r0?$('#ldIn'):null);
+  const top=e0?at(e0).t-6:0,bot=note.hidden?at(sh).b:at(note).b+8;let y=bot-wk.clientHeight;if(y>top-hh)y=top-hh;y=clamp(y,0,Math.max(0,wk.scrollHeight-wk.clientHeight));
+  if(Math.abs(wk.scrollTop-y)>2)wk.scrollTo({top:y,behavior:'smooth'})}
+/* the note under the work: the question, what went wrong, the hint and its picture, or the problem done */
+function ldShow(){const P=LD.P,s=ldCur(),lv=ldLv(),done=LD.phase==='done',W=ldWords(s,lv),note=$('#ldNote');
+  const st=$('#ldSteps');st.hidden=done||lv>=4||s.op==='A';st.innerHTML=Object.entries(LD_OPS).map(([k,[t,ic]])=>`<span class="${k===s.op?'on':''}"><b>${ic}</b>${t}</span>`).join('');
+  let h='';
+  if(done)h=LD.doneHTML;
+  else{if(s.op==='A')h+=`<p class="ld-q">${W.q}</p><div class="ld-eq">${ldNum(P.N)} ÷ ${P.v} = <span id="ldIn" class="ld-in ld-ansbox${lv>=4?' quiet':''}" data-op="A"></span></div>`;
+    else if(lv<=2)h+=`<p class="ld-q">${W.q}</p>`;
+    if(LD.fb)h+=`<div class="feedback ${LD.fb.cls}"><div>${LD.fb.html}</div>${LD.fb.dia||''}</div>`;
+    if(lv===1)h+=`<div class="ld-hint"><div>${W.h}</div>${LD.fb&&LD.fb.dia?'':W.dia||''}</div>`}
+  note.innerHTML=h;note.hidden=!h;
+  $('#ldProg').textContent=`Problem ${done?LD.i:LD.i+1} of ${LD_N}`;$('#ldHelp').innerHTML=ldDots(lv)+`<span>${LD_LV[lv]}</span>`;$('#ldHelp').title='Help level: '+LD_LV[lv];
+  $('#ldHelpBtn').hidden=done;$('#ldCheck').hidden=done;$('#ldNext').hidden=!done;$('#ldNext').textContent=LD.i>=LD_N?'See how you did':'Next problem'}
+function ldRender(){ldShow();ldDraw()}
+function ldStep(){const s=ldCur();LD.tries=0;LD.fb=null;LD.st0=Date.now();$('#ldHelpBtn').classList.remove('nudge');
+  buildKeypad($('#ldAns'),s.op==='A'?{type:'rem',ans:{q:s.q,r:s.r}}:{type:'num',ans:s.ans});ldRender()}
+function ldCheck(){if(!LD||LD.phase!=='ask'||!KP||screen!=='ld')return;const s=ldCur(),raw=KP.raw;if(!raw){toast('Type your answer first.');return}
+  const ok=s.op==='A'?(raw===(s.r?`${s.q}r${s.r}`:String(s.q))||(!s.r&&raw===`${s.q}r0`)):/^\d+$/.test(raw)&&+raw===s.ans;
+  if(ok)ldRight(s);else ldWrong(s,raw)}
+function ldRight(s){LD.consec=0;LD.fb=null;Snd.right(Math.min(8,1+LD.si%6));markAnswer(true);$('#ldHelpBtn').classList.remove('nudge');
+  if(s.op==='A'){ldDone(s);return}
+  LD.phase='wait';LD.autoT=setTimeout(()=>{if(!LD||screen!=='ld'||LD.phase!=='wait')return;LD.si++;LD.phase='ask';ldStep()},LD.tries?700:350)}
+function ldWrong(s,raw){const P=LD.P,v=P.v,x=parseInt(raw,10);LD.tries++;LD.consec++;LD.pmiss=true;LD.miss[s.op]++;Snd.wrong();let html,dia='';
+  if(LD.consec>=2){ldSetLv(1);html='Let’s do this one together. '+ldWorked(s)}
+  else{ldSetLv(ldLv()-1);
+    if(s.op==='D'){html=x*v>s.cur?`${x} ${x===1?'hop':'hops'} of ${v} reach ${x*v}, past ${s.cur}. Try a smaller number.`:`${x} ${x===1?'hop':'hops'} of ${v} reach ${x*v}. There is room for another ${v} before ${s.cur}: try a bigger number.`;if(x<=12)dia=ldFitDia(s.cur,v,x)}
+    else if(s.op==='M'){html=`Not quite. ${s.qd} ${s.qd===1?'group':'groups'} of ${v}: ${v<10?'skip count to the last one.':'add the two parts.'}`;dia=ldMulDia(s.qd,v)}
+    else if(s.op==='S'){html=(x>=v&&x<s.cur?`What is left has to be less than ${v}. `:'Not quite. ')+`Count up from ${s.prod} to ${s.cur}.`;dia=ldSubDia(s.prod,s.cur)}
+    else if(s.op==='B')html=`Not quite. Follow the arrow: which digit of ${ldNum(P.N)} comes down next?`;
+    else html=s.r&&raw===String(s.q)?'The top is right. Now tap r and type what is left over at the bottom.':'Look at the labels: the answer is on top, and what is left over is at the bottom.'}
+  LD.fb={cls:'bad',html,dia};KP.raw='';ldRender();markAnswer(false);persist()}
+function ldWorked(s){const P=LD.P,v=P.v;switch(s.op){
+  case 'D':return s.ans===0?`${v} doesn’t fit in ${s.cur}, so write <b>0</b> on top.`:`${s.ans} × ${v} = ${s.ans*v} is not more than ${s.cur}, and ${s.ans+1} × ${v} = ${(s.ans+1)*v} is too big. So <b>${s.ans}</b> ${v}s fit. Type ${s.ans}.`;
+  case 'M':return `${s.qd} × ${v} = <b>${s.ans}</b>. Type ${s.ans}.`;
+  case 'S':return `${s.cur} − ${s.prod} = <b>${s.ans}</b>. Type ${s.ans}.`;
+  case 'B':return `The next digit of ${ldNum(P.N)} is <b>${s.ans}</b>. Bring it down: type ${s.ans}.`;
+  default:return `The top says ${s.q}${s.r?` and ${s.r} is left over, so it is <b>${s.q} r ${s.r}</b>: type ${s.q}, the r key, then ${s.r}.`:`, and nothing is left over: type <b>${s.q}</b>.`}`}}
+/* Help: one level more help now (at level 1, the step worked out); the problem no longer counts as no mistakes */
+function ldHelp(){if(!LD||LD.phase!=='ask')return;Snd.click();const lv=ldLv();LD.pmiss=true;$('#ldHelpBtn').classList.remove('nudge');
+  if(lv>1){ldSetLv(lv-1);LD.fb=null}else LD.fb={cls:'try',html:ldWorked(ldCur())};ldRender()}
+/* a problem finished: no mistakes means less help next time; on her own twice in a row means the next kind */
+function ldDone(s){const p=P(),d=ldData(p),P0=LD.P,clean=!LD.pmiss,lv=d.lv;LD.phase='done';LD.i++;LD.done++;if(clean)LD.clean++;let note='';
+  if(clean){if(lv<4){d.lv=lv+1;note=`No mistakes! Next problem: ${LD_LV[d.lv].toLowerCase()}.`}
+    else if(LD.st===d.un){d.cs++;if(d.cs>=2&&d.un<LD_ST.length-1){d.un++;d.cs=0;d.lv=LD_ST[d.un].lv0;LD.st=d.un;LD_PICK.st=d.un;note=`Two in a row on your own! Next: <b>${esc(LD_ST[d.un].t)}</b>, with ${LD_LV[d.lv].toLowerCase()} to start.`;setTimeout(()=>fxConfetti(120),200)}
+      else note=d.cs>=2?'On your own, no mistakes. You have done every kind!':'On your own, no mistakes! One more like that and you move on.'}
+    else note='On your own, no mistakes!'}
+  else{d.cs=0;note=`Some steps were tricky, so there is ${LD_LV[d.lv].toLowerCase()} for now.`}
+  d.t=Date.now();persist();fxStars($('#ldIn')||$('#ldAns'),24);Snd.win();
+  LD.doneHTML=`<div class="feedback good ld-done"><div class="ld-eq">${ldNum(P0.N)} ÷ ${P0.v} = <b>${s.q}${s.r?` r ${s.r}`:''}</b></div><div class="ld-chk">Check by multiplying: ${s.q} × ${P0.v}${s.r?` + ${s.r}`:''} = ${ldNum(P0.N)} ✓</div><div>${note}</div></div>`;
+  ldRender()}
+function ldFinish(){const p=P(),d=ldData(p),now=Date.now(),ms=now-LD.t0,R=LD;R.phase='end';KP=null;const w=$('#ldWrap').querySelector('svg.ld-ar');if(w)w.remove();
+  d.h.push({t:now,st:R.st,n:R.done,clean:R.clean,ms,miss:R.miss,lv0:R.lv0,lv1:d.lv});d.h=d.h.slice(-30);d.t=now;persist();ldPane('ldDonePane');
+  $('#ldResTitle').textContent=R.clean===R.done?'Perfect!':R.clean?'Great work!':'Good practice!';$('#ldResSub').textContent=LD_ST[R.st].t;
+  $('#ldRDone').textContent=R.done;$('#ldRClean').textContent=R.clean;$('#ldRTime').textContent=ttClockText(ms);
+  const tricky=Object.entries(R.miss).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]);
+  $('#ldResNote').innerHTML=`Help now: <b>${LD_LV[d.lv]}</b>${d.lv>R.lv0?' (less help than when you started!)':''}.`+(tricky.length?' Steps to watch:':'');
+  $('#ldTricky').innerHTML=tricky.map(([k,n])=>`<span>${k==='A'?'Reading the answer':LD_OPS[k][0]} · ${n} ${n===1?'miss':'misses'}</span>`).join('');
+  Snd.win();if(R.clean===R.done)setTimeout(()=>fxConfetti(90),200)}
+$('#ldGo').onclick=()=>ldStart();$('#ldCheck').onclick=()=>ldCheck();$('#ldNext').onclick=()=>{Snd.click();ldNew()};$('#ldHelpBtn').onclick=()=>ldHelp();
+$('#ldStop').onclick=()=>{Snd.click();ldPick()};$('#ldBack').onclick=()=>{Snd.click();openHub()};
+$('#ldAgain').onclick=()=>{LD_PICK.st=Math.min(LD_PICK.st,ldData(P()).un);ldStart()};$('#ldMap').onclick=()=>{Snd.click();openHub()};
+{let raf=0;const re=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(screen==='ld'&&LD&&LD.P)ldArrows()})};
+  $('#ldWork').addEventListener('scroll',()=>{$('#ldWork').classList.toggle('scrolled',$('#ldWork').scrollTop>2);re()},{passive:true});window.addEventListener('resize',re)}
+setInterval(()=>{if(screen==='ld'&&LD&&LD.phase==='ask'&&ldLv()>=3&&Date.now()-(LD.st0||Date.now())>40000)$('#ldHelpBtn').classList.add('nudge')},1000);
+document.addEventListener('keydown',e=>{if(screen!=='ld'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Enter'){e.preventDefault();if(LD&&LD.phase==='ask')ldCheck();else if(LD&&LD.phase==='done')$('#ldNext').click();else if(!LD&&!$('#ldPickPane').hidden)ldStart();return}
+  if(!LD||LD.phase!=='ask'||!KP)return;if(/^\d$/.test(e.key))kpPress(e.key);else if(e.key==='Backspace'){e.preventDefault();kpPress('⌫')}else if(e.key==='r'||e.key==='R')kpPress('r')});
+/* the parent view: where she is, the help level, the last sessions and the step missed most */
+function ldCard(k,p){const d=p.ld;if(!d||!(d.h||[]).length)return '';const H=d.h.slice(-5).reverse(),n=esc(k.name);
+  return `<div class="card pv-card"><h3>Long division</h3><p class="pv-p">${n} is on kind ${d.un+1} of ${LD_ST.length}: <b>${esc(LD_ST[d.un].t)}</b>. Help level: <b>${LD_LV[d.lv]}</b> (of: lots of help, some help, a little help, on your own). The help gets smaller after a problem with no mistakes and comes back after a miss; two problems in a row with no mistakes on ${n}'s own move on to the next kind.</p>
+    <ul class="pv-p">${H.map(x=>{const t=Object.entries(x.miss||{}).filter(([,c])=>c).sort((a,b)=>b[1]-a[1])[0];return `<li>${dShort(x.t)}: ${esc(LD_ST[x.st]?LD_ST[x.st].t:'')}, ${x.clean} of ${x.n} with no mistakes in ${ttClockText(x.ms)}${t?`; most misses: ${t[0]==='A'?'reading the answer':LD_OPS[t[0]][0].toLowerCase()}`:''}</li>`}).join('')}</ul></div>`}
+
 /* ---------- effects ---------- */
 const fxc=$('#fx');let FX=[];
 function fxCols(){return (WORLDS[CUR_WORLD]&&WORLDS[CUR_WORLD].confetti)||RAINBOW}
@@ -1211,7 +1459,7 @@ function renderParent(){const keep=pvKeep(),k=kid(PV),p=saves[PV]?saves[PV]:blan
   const conf=(BT.count?`These numbers are worked out from every block ${esc(k.name)} has done, not from the assessment alone: ${pl_(BT.asm,'assessment block')} (${pl_(BT.asmQ,'question')}) and ${pl_(BT.prac,'practice block')} (${pl_(BT.pracN,'problem')}). Assessment blocks place what she already knows; practice blocks add what she masters, and memory checks take away anything that slipped. `:'No blocks done yet. ')+
     {none:'Until an assessment is at least half done, the grade levels only count concepts mastered in practice.',low:'With this few questions they are rough, and they firm up with every block.',medium:'That is a fair amount of work, so they are reasonably firm.',high:'That is a lot of work, so they are firm.'}[R.confidence];
   out.push(`<div class="card pv-card">${head}${assessRow(k,p)}<div class="pv-tiles">${tiles.map(t=>`<div class="sbox pv-tile"><b>${t[0]}</b><span>${t[1]}</span><small>${t[2]}</small></div>`).join('')}</div><p class="pv-p">${sum}</p>${R.partial?`<p class="pv-p"><b>The ${checkName(p.pre).toLowerCase()} is not finished:</b> ${R.placement.parts.filter(x=>x.done).length} of ${R.placement.parts.length} parts done. Its finished parts count so far, together with every practice block. The numbers update after every block, on any device, and are worked out again when ${esc(k.name)} finishes it.</p>`:''}${floorOf(k)?`<p class="pv-p pv-soft">${esc(k.name)} is set to start at ${ord(floorOf(k))} grade: every concept below that counts as known, and a memory check spot-checks one or two of them in each practice block.</p>`:''}<p class="pv-p pv-soft">${conf}</p></div>`);
-  out.push(blockSetCard(k,p),tuneCard(k,p),ttCard(k,p));
+  out.push(blockSetCard(k,p),tuneCard(k,p),ttCard(k,p),ldCard(k,p));
   /* grade level by domain */
   const lo=2,hi=Math.max(grade+3,Math.ceil(Math.max(...R.domains.map(d=>d.ge),O.ge)+0.5)),X=v=>((clamp(v,lo,hi)-lo)/(hi-lo)*100).toFixed(2);
   const ticks=[];for(let g=lo;g<=hi;g++)ticks.push(`<span style="left:${X(g)}%">${g}</span>`);
@@ -1463,7 +1711,7 @@ function wrongFor(p){const a=p.ans;switch(p.type){case 'frac':return {n:a.n+a.d,
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;
       if(v&&v!==window.MW_BUILD&&new URLSearchParams(location.search).get('b')!==v&&free())location.replace(location.pathname+'?b='+encodeURIComponent(v))}catch(e){}}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,6e5);setTimeout(check,5000)})();
-window.__mw={get TT(){return TT},openTT,snd:Snd,startBlock,startAudit,startWarm,openHub,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
+window.__mw={get TT(){return TT},openTT,get LD(){return LD},openLD,ldPlan,LD_ST,snd:Snd,startBlock,startAudit,startWarm,openHub,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
   answerRight(){if(!RD||!RD.cur)return;if(RD.part===1)submit(RD.cur.p.first.ans,null);submit(RD.cur.p.ans,null)},goBack,noClue,
   answerWrong(){if(!RD||!RD.cur)return;const p=RD.cur.p,t=p.traps&&p.traps[0];if(RD.part===1){submit(wrongFor(p.first),null);if(RD.part!==2||RD.phase!=='ask')return}submit(t?t.v:wrongFor(p),null)},
   type(raw){if(!KP)return false;KP.raw='';for(const ch of raw)kpPress(ch);return true}};

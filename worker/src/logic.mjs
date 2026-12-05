@@ -25,8 +25,9 @@ function afterReset(win, other, otherBase, choicesFrom) {
   out.updated = Date.now(); return out;
 }
 /* the tailoring profile (tune, written by the coach skill) and the parent's settings (pset: block minutes, tailoring
-   paused): whichever copy was changed last wins, so a device that has not caught up never undoes either */
-const STAMPED = ['tune', 'pset'];
+   paused), and long-division progress (ld: kinds unlocked, help level, sessions): whichever copy was changed last
+   wins, so a device that has not caught up never undoes any of them */
+const STAMPED = ['tune', 'pset', 'ld'];
 function newerOf(out, a, b) {
   for (const f of STAMPED) { const x = isObj(a[f]) ? a[f] : null, y = isObj(b[f]) ? b[f] : null;
     if (x && (!y || num(x.t) >= num(y.t))) out[f] = clone(x); else if (y) out[f] = clone(y); }

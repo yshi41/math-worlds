@@ -234,6 +234,57 @@ into the lit brick, the two bricks it comes from are outlined, and any brick tha
 the answer to type. Each brick counts for its fact on the chart, and the drill is saved with `kind: 'pyr'`, `pk` and
 `bricks`. `node test/tt-pyr.js ../index.html [folder]` plays both kinds with real taps on a phone and a laptop.
 
+## Long division, step by step
+
+Its own button on the map (Yan, 12/5/2026: "Make a mode to teach long division. It should do a continuous step-by-step
+long division problem that scrolls down as the kids work. It should really hold their hand a lot in the beginning and
+then progressively give fewer clues as they master the steps. If they get confused, it should revert back to the
+handholding. Make several levels of handholding", and "Explain using diagrams and arrows when possible"). Outside the
+practice blocks, like Times tables. Sessions of 4 problems.
+
+The problem is written the way it is on paper and grows down the screen as she works: Divide (the digit on top),
+Multiply (written under), Subtract, Bring down, and round again, then the answer with its remainder and a check by
+multiplying. The divisor, the number and the answer so far stay pinned at the top while the work scrolls under them,
+and the keypad stays below (beside it from 900 px). Typing goes straight into the lit place on the paper. The start page
+shows the four steps going round (Dad, Mom, Sister, Brother) and the kinds of problems.
+
+Four help levels for the whole problem (`p.ld.lv`):
+
+1. **Lots of help**: the question in words ("How many 4s fit in 15?"), a hint with a picture, arrows on the paper, the
+   numbers being used lit up, the step names, and labels on the answer and on what is left over. The pictures: Divide,
+   hops of the divisor on a number line from 0, green while they land on the number or before it and red past it;
+   Multiply, that many groups of dots with the running total under each but the last (an area model split into tens
+   and ones for a 2-digit divisor); Subtract, counting up on an open number line (one hop at a time up to 10, else to
+   the next ten, the tens, then the ones, with each hop's size). The arrows: from the digit on top and from the divisor
+   to the product, and from the next digit down to its place.
+2. **Some help**: the question in words, the numbers lit up, and the step names.
+3. **A little help**: the step names and the lit place to type.
+4. **On your own**: a dashed box where the next number goes, nothing else.
+
+A problem with no mistakes moves the help down one level. A miss moves it up one level at once and explains with a
+picture of her own answer ("3 hops of 3 reach 9, past 6"); a second miss in a row goes back to lots of help and works the
+step out to copy. Help (top right) moves it up one level too, or works the step out at level 1; a step left alone 40
+seconds on levels 3 and 4 makes Help pulse. Using Help or missing means the problem does not count as no mistakes.
+Two problems in a row with no mistakes on her own move her to the next kind (`p.ld.un`), which starts with some help
+(lots for the first 2-digit divisors):
+
+1. Two-digit numbers, each step even (84 ÷ 4)
+2. Carry the leftover down (72 ÷ 3)
+3. A remainder at the end (75 ÷ 4)
+4. Start with two digits (157 ÷ 4)
+5. Three-digit numbers (745 ÷ 3)
+6. Zeros in the answer (612 ÷ 6)
+7. Four-digit numbers
+8. Two-digit divisors, first steps (364 ÷ 14)
+9. Two-digit divisors (2,915 ÷ 37; at level 2 the question says to round 37 to 40 to guess)
+
+Kinds already done can be practiced again from the start page. The save keeps `ld` = kinds unlocked, help level,
+problems in a row on her own, the last 30 sessions (problems, no mistakes, time, misses by step) and when it changed;
+the copy changed last wins across devices. The parent view shows the kind, the help level and the last 5 sessions
+with the step missed most. `node test/ld.js ../index.html [folder]` checks 300 problems of every kind and plays a
+session with real taps on a phone and a laptop: every help level, two misses in a row, a miss on her own, Help, moving
+to the next kind, the place to type always in view and the page never scrolling.
+
 ## Tailoring: each kid's own practice rules
 
 After every block a Claude skill, `math-worlds-tune` (`.claude/skills/math-worlds-tune/SKILL.md`, with

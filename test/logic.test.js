@@ -83,5 +83,10 @@ const assert = require('assert');
     eq(m1.tt.h.map(x => x.t), [300, 500], 'times-table drills from both devices, once each');
     const m2 = mergeState({ cur: 1 }, { cur: 1, tt: tB }, { cur: 1 }); ok(m2.tt.f['3x9'], 'a device that never drilled does not drop the facts');
     const m3 = mergeState({ reset: { t: 50 }, cs: {}, owned: [], tt: tA }, { reset: { t: 10 }, cs: {}, owned: [], tt: tB }, {}); ok(m3.tt.f['3x9'] && m3.tt.f['2x2'], 'a reset keeps the times tables from both'); }
+  /* long division: the copy changed last wins, and a device that never opened it does not drop it */
+  { const lA = { t: 500, un: 3, lv: 2, cs: 0, h: [{ t: 500, st: 3, n: 4, clean: 2, ms: 600000 }] }, lB = { t: 300, un: 2, lv: 4, cs: 1, h: [] };
+    ok(mergeState({ cur: 1, ld: lB }, { cur: 1, ld: lA }, { cur: 1 }).ld.un === 3, 'long division: the newer copy from the other device wins');
+    ok(mergeState({ cur: 1, ld: lA }, { cur: 1, ld: lB }, { cur: 1 }).ld.t === 500, 'long division: the newer copy from this page wins');
+    ok(mergeState({ cur: 1 }, { cur: 1, ld: lA }, { cur: 1 }).ld.un === 3, 'long division: kept when this page never had it'); }
   console.log('logic: ' + n + ' checks ok');
 })().catch(e => { console.error(e); process.exit(1); });
