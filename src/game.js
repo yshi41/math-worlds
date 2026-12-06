@@ -929,7 +929,9 @@ function ttPick(){if(TT){clearTimeout(TT.autoT);if(TT.unsaved)ttSave(true)}TT=nu
   const tb=$('#ttTabs');tb.innerHTML='';
   const tab=(label,on,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='tt-tab'+(cls?' '+cls:'');b.textContent=label;b.setAttribute('aria-pressed',String(on));b.onclick=()=>{Snd.click();fn();ttPick()};tb.append(b)};
   tab('All',all,()=>{TT_PICK.tabs=new Set(all?[]:[1,2,3,4,5,6,7,8,9,10])},'all');
-  for(let i=1;i<=10;i++)tab(String(i),S0.has(i),()=>{if(S0.has(i))S0.delete(i);else S0.add(i)});
+  /* with every table on, tapping a number picks just that table (it used to turn that one off, and tapping it again
+     turned all 10 back on: Yan, 12/6/2026 "'all' gets checked every time you select a number") */
+  for(let i=1;i<=10;i++)tab(String(i),!all&&S0.has(i),()=>{if(all)TT_PICK.tabs=new Set([i]);else if(S0.has(i))S0.delete(i);else S0.add(i)});
   const seg=(box,list,cur,label,set)=>{box.innerHTML='';list.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='tt-n';b.textContent=label(v);b.setAttribute('aria-pressed',String(cur===v));b.onclick=()=>{Snd.click();set(v);ttPick()};box.append(b)})};
   const pyr=TT_PICK.mode==='pyr';
   seg($('#ttModes'),['facts','pyr'],TT_PICK.mode,v=>v==='pyr'?'Pyramids':'Facts',v=>{TT_PICK.mode=v});
