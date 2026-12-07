@@ -4,9 +4,9 @@ A math game for the kids, set in the Spelling Worlds worlds. It runs from 2nd to
 
 ## Concepts, not chapters
 
-The game is a path through 448 concepts. Each concept is one narrow idea or mental-math shortcut, for example
+The game is a path through 447 concepts. Each concept is one narrow idea or mental-math shortcut, for example
 "add 9: add 10, take 1", "×25 is ×100 then ÷4", "squares ending in 5", "8% of 50 = 50% of 8", "slope is rise over run"
-or "the power rule". Pattern recognition runs through every grade: skip counting, the hundred chart, growing patterns,
+or "the power rule". Pattern recognition runs through every grade: skip counting, growing patterns,
 odd and even rules, square and triangular numbers, last-digit cycles, sequences, Pascal's triangle and finite differences.
 The plan, with every concept's grade and strand, is in [docs/CONCEPTS.md](docs/CONCEPTS.md).
 

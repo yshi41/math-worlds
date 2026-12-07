@@ -974,33 +974,6 @@ C.defs(polish([
       steps: [S('What is the first even number after ' + B(a) + '?', e1), S('What is the last even number before ' + B(b) + '?', e2), S('Count by 2s from ' + e1 + ' to ' + e2 + '. How many numbers do you say?', cnt)],
       traps: traps([tp(cnt + 1, 'p_oddeven', '"Between" does not count ' + a + ' and ' + b + ' themselves.'), tp(cnt - 1, 'p_oddeven', 'Count both ' + e1 + ' and ' + e2 + '.'), tp(b - a - 1, 'p_oddeven', 'Count only the even numbers, every other one.'), tp(b - a, 'p_oddeven', 'Count only the even numbers, every other one.')]) };
   } },
-{ id: 'p_hundred', s: 'pat', g: 2, title: 'Hundred chart moves', pre: ['n_tenmore'],
-  trick: ['Down a row: + 10', 'Up a row: − 10', 'Right: + 1, left: − 1', 'Down and right: + 11', '#34 + 11 = 45', 'Down and left: + 9'],
-  pic: () => C.chartSVG(34, 45),
-  gen(d, R) {
-    const okSide = (s, side) => { const col = (s - 1) % 10; return col + side >= 0 && col + side <= 9; };
-    if (d === 0) { const dir = R.pick(['below', 'above', 'right', 'left']); let s; do { s = R.i(12, 89); } while (s % 10 === 0 || s % 10 === 1);
-      const mv = { below: 10, above: -10, right: 1, left: -1 }[dir], t = s + mv;
-      return { text: 'On the hundred chart, what number is just ' + (dir === 'right' ? 'to the right of' : dir === 'left' ? 'to the left of' : dir) + ' ' + B(s) + '?', ans: t, vis: chartSVG(s, t),
-        how: [{ below: 'One row down is +10: the tens digit goes up by 1.', above: 'One row up is ' + MINUS + '10: the tens digit goes down by 1.', right: 'One square right is +1.', left: 'One square left is ' + MINUS + '1.' }[dir], (mv > 0 ? add(s, mv) : sub(s, -mv)) + ' = ' + B(t) + '.'],
-        traps: traps([tp(Math.abs(mv) === 10 ? s + mv / 10 : s + mv * 10, 'p_hundred', Math.abs(mv) === 10 ? 'Up and down change the tens: a row is 10, not 1.' : 'Left and right change the ones: a square is 1, not 10.'), tp(s - mv, 'p_hundred', Math.abs(mv) === 10 ? 'Down is bigger, up is smaller.' : 'Right is bigger, left is smaller.')]) }; }
-    if (d === 1) { const v = R.chance(.5) ? 1 : -1, h = R.chance(.5) ? 1 : -1; let s; do { s = R.i(22, 79); } while (s % 10 === 0 || s % 10 === 1);
-      const t = s + 10 * v + h, words = (v > 0 ? 'down' : 'up') + ' and one square ' + (h > 0 ? 'right' : 'left');
-      return { text: 'On the hundred chart, start at ' + B(s) + '. Go one row ' + words + '. Where do you land?', ans: t, vis: chartSVG(s, t),
-        how: ['One row ' + (v > 0 ? 'down is +10' : 'up is ' + MINUS + '10') + ', and one square ' + (h > 0 ? 'right is +1' : 'left is ' + MINUS + '1') + '.', 'That is ' + (10 * v + h > 0 ? '+' : MINUS) + Math.abs(10 * v + h) + ' in all: ' + (10 * v + h > 0 ? add(s, 10 * v + h) : sub(s, -(10 * v + h))) + ' = ' + B(t) + '.'],
-        steps: [S('On the hundred chart, what number is just ' + (v > 0 ? 'below' : 'above') + ' ' + B(s) + '?', s + 10 * v), S('On the hundred chart, what number is just to the ' + (h > 0 ? 'right' : 'left') + ' of ' + B(s + 10 * v) + '?', t)],
-        traps: traps([tp(s + 10 * v, 'p_hundred', 'You moved the row. Now move one square to the side too.'), tp(s + h, 'p_hundred', 'You moved to the side. Now move one row too.'), tp(s + 10 * v - h, 'p_hundred', 'Right is +1 and left is ' + MINUS + '1.'), tp(s - 10 * v + h, 'p_hundred', 'Down is +10 and up is ' + MINUS + '10.')]) }; }
-    const down = R.pick([-3, -2, 2, 3]), side = R.pick([-3, -2, 2, 3, 4]); let s; do { s = R.i(11, 90); } while (s + down * 10 < 1 || s + down * 10 > 100 || !okSide(s, side));
-    const mid = s + down * 10, t = mid + side, rows = Math.abs(down) + ' rows ' + (down > 0 ? 'down' : 'up'), sq = Math.abs(side) + ' squares ' + (side > 0 ? 'right' : 'left');
-    if (R.chance(.35)) return { text: 'On the hundred chart, you went ' + B(rows) + ' and ' + B(sq) + '. You landed on ' + B(t) + '. Where did you start?', ans: s, vis: chartSVG(t, s),
-      how: ['Work backwards: undo each move.', 'Undo ' + sq + ': ' + (side > 0 ? sub(t, side) : add(t, -side)) + ' = ' + mid + '. Undo ' + rows + ': ' + (down > 0 ? sub(mid, 10 * down) : add(mid, -10 * down)) + ' = ' + B(s) + '.'],
-      steps: [S('On the hundred chart, you are on ' + B(t) + '. To undo ' + sq + ', go ' + Math.abs(side) + ' squares ' + (side > 0 ? 'left' : 'right') + '. Where do you land?', mid), S('On the hundred chart, you are on ' + B(mid) + '. To undo ' + rows + ', go ' + Math.abs(down) + ' rows ' + (down > 0 ? 'up' : 'down') + '. Where do you land?', s)],
-      traps: traps([tp(t + down * 10 + side, 'p_hundred', 'This asks where you started, so undo the moves: go the other way.'), tp(t - side, 'p_hundred', 'Undo the rows too.'), tp(t - down * 10, 'p_hundred', 'Undo the squares too.')]) };
-    return { text: 'On the hundred chart, start at ' + B(s) + '. Go ' + B(rows) + ' and ' + B(sq) + '. Where do you land?', ans: t, vis: chartSVG(s, t),
-      how: [rows + ' is ' + (down > 0 ? '+' : MINUS) + Math.abs(10 * down) + ': ' + s + ' → ' + mid + '.', sq + ' is ' + (side > 0 ? '+' : MINUS) + Math.abs(side) + ': ' + mid + ' → ' + B(t) + '.'],
-      steps: [S('On the hundred chart, go ' + rows + ' from ' + B(s) + '. Where do you land?', mid), S('On the hundred chart, go ' + sq + ' from ' + B(mid) + '. Where do you land?', t)],
-      traps: traps([tp(s + down + side * 10, 'p_hundred', 'Rows change the tens (10 each); squares change the ones (1 each).'), tp(mid, 'p_hundred', 'Now move the squares too.'), tp(s + side, 'p_hundred', 'Move the rows too.'), tp(mid - side, 'p_hundred', 'Right is + and left is ' + MINUS + '.')]) };
-  } },
 { id: 'p_skip2', s: 'pat', g: 3, title: 'Skip count by 3s, 4s, 25s, 100s',
   trick: ['By 3s: 3, 6, 9, 12, 15', 'By 4s: 4, 8, 12, 16, 20', 'By 25s: like quarters', '#25, 50, 75, 100', 'By 100s: only the hundreds change', 'You can count back too'],
   pic: () => C.hopsSVG(0, [25, 25, 25, 25]),

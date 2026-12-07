@@ -191,7 +191,6 @@ pat:
 |---|---|---|
 | p_skip | 2 | Skip count by 2s, 5s, 10s (skip1) |
 | p_oddeven | 2 | Odd and even: only the last digit matters (oddeven) — ask typed questions, e.g. "the next even number after 347" |
-| p_hundred | 2 | Hundred chart moves: down is +10, right is +1, diagonals are +9 and +11 (hundred) [n_tenmore] |
 | p_skip2 | 3 | Skip count by 3s, 4s, 25s, 100s, and backwards (skip2) |
 | p_rule | 3 | Same-jump patterns: find the missing number (addrule) |
 | p_grow | 3 | Growing patterns: the jump grows each time (growpat) |

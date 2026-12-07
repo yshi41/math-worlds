@@ -334,7 +334,6 @@ C.align({
   /* Patterns */
   p_skip: ['1.NBT.A.1', '2.NBT.A.2'],
   p_oddeven: ['2.OA.C.3'],
-  p_hundred: ['1.NBT.C.5', '2.NBT.B.5'],
   p_skip2: ['2.NBT.A.2', '3.OA.D.9'],
   p_rule: ['4.OA.C.5'],
   p_grow: ['4.OA.C.5'],

@@ -33,7 +33,7 @@ Standards a typed-answer game cannot practise (drawing, constructing, proofs, ex
 | 1.NBT.B.2 | Two-digit numbers are tens and ones; 10 is a bundle of ten ones; decade numbers | What each digit is worth (n_place) |
 | 1.NBT.B.3 | Compare two two-digit numbers by tens and ones using >, = and < | Biggest and smallest numbers (n_compare) |
 | 1.NBT.C.4 | Add within 100: a two-digit number and a one-digit number or a multiple of 10; make a ten | Add and take away tens (a_tens), Trade 10 ones for a ten (a_regroup) |
-| 1.NBT.C.5 | Mentally find 10 more or 10 less than a two-digit number | 10 more, 10 less, 100 more (n_tenmore), Add or take away 10 (a_ten), Hundred chart moves (p_hundred) |
+| 1.NBT.C.5 | Mentally find 10 more or 10 less than a two-digit number | 10 more, 10 less, 100 more (n_tenmore), Add or take away 10 (a_ten) |
 | 1.NBT.C.6 | Subtract multiples of 10 from multiples of 10 in the range 10–90 | — |
 | 1.OA.A.1 | Add and subtract within 20 to solve word problems with the unknown in any position | Parts and wholes (s_join), How many more? How many fewer? (s_compare) |
 | 1.OA.A.2 | Solve word problems that add three whole numbers with a sum up to 20 | Parts and wholes (s_join) |
@@ -65,7 +65,7 @@ Standards a typed-answer game cannot practise (drawing, constructing, proofs, ex
 | 2.NBT.A.2 | Count within 1000; skip-count by 5s, 10s and 100s | Skip count by 2s, 5s and 10s (p_skip), Skip count by 3s, 4s, 25s, 100s (p_skip2) |
 | 2.NBT.A.3 | Read and write numbers to 1000 as numerals, number names and expanded form | Expanded form (n_expand) |
 | 2.NBT.A.4 | Compare two three-digit numbers by place value using >, = and < | Biggest and smallest numbers (n_compare) |
-| 2.NBT.B.5 | Fluently add and subtract within 100 using place value, properties and fact families | Adding and taking away 5s (a_fives), Add 9: add 10, take 1 (a_plus9), Take away 9: take 10, add 1 (a_minus9), Add and take away tens (a_tens), Friends of 100 (a_bond100), Add 2-digit numbers: tens, then ones (a_split), Take away by counting up (a_countup), Take away tens, then ones (a_subsplit), Round and adjust (a_compensate), Hundred chart moves (p_hundred), Column adding (a_coladd) |
+| 2.NBT.B.5 | Fluently add and subtract within 100 using place value, properties and fact families | Adding and taking away 5s (a_fives), Add 9: add 10, take 1 (a_plus9), Take away 9: take 10, add 1 (a_minus9), Add and take away tens (a_tens), Friends of 100 (a_bond100), Add 2-digit numbers: tens, then ones (a_split), Take away by counting up (a_countup), Take away tens, then ones (a_subsplit), Round and adjust (a_compensate), Column adding (a_coladd) |
 | 2.NBT.B.6 | Add up to four two-digit numbers using place value and properties | Add in a smart order (a_friendly), Add a list fast (a_list), Column adding (a_coladd) |
 | 2.NBT.B.7 | Add and subtract within 1000 with models and strategies; compose and decompose tens and hundreds | Trade 10 ones for a ten (a_regroup), Trade a ten for 10 ones (a_borrow), Take away from 100 and 1,000 (a_from100), Add 3-digit numbers place by place (a_3digit), Take away 3-digit numbers (a_sub3), Column adding (a_coladd) |
 | 2.NBT.B.8 | Mentally add or subtract 10 or 100 to or from a number 100–900 | 10 more, 10 less, 100 more (n_tenmore), Add or take away 10 (a_ten) |
