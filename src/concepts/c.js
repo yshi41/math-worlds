@@ -35,6 +35,8 @@ const W = (work, note) => work + (note ? ' &nbsp; (' + note + ')' : '');
 /* the last written lines of solving k·v = rhs: one line if k is 1, else "kv = rhs" then "v = …" */
 const isol = (k, v, rhs, note, bold) => { const val = rhs / k, vs = bold ? B(num(val)) : num(val); return k === 1 ? [W(v + ' = ' + vs, note)] : [W(term(k, v) + ' = ' + num(rhs), note), W(v + ' = ' + vs, 'divide both sides by ' + num(k))]; };
 const lin2 = (a, b, c) => ex([[a, 'x'], [b, 'y']]) + ' = ' + num(c);                    /* 2x + 3y = 12 */
+/* a lesson picture made of several small pictures, one under the other */
+const pics = (...a) => '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px;justify-items:center;width:100%;min-width:0">' + a.join('') + '</div>';
 
 /* gap patterns (sorted, adding to 0, each gap at most 6) whose squares average to a perfect square: data sets with a
    whole-number standard deviation. SDP[n] lists the patterns for n numbers. */
@@ -52,7 +54,8 @@ const SDP = {};
 const DEFS = [
 /* ======================= Algebra & Functions ======================= */
 { id: 'x_missing', s: 'alg', g: 3, title: 'Missing numbers: undo it', pre: ['a_thinkadd', 'm_divfam'],
-  tip: 'Undo what was done. 7 + ? = 15: undo the + 7 by taking 7 away, so 15 − 7 = 8. ? × 6 = 42: undo × 6 with ÷ 6, so 42 ÷ 6 = 7.',
+  trick: ['Undo what was done', 'Undo + with −', '#15 − 7 = 8', 'Undo × with ÷', '#42 ÷ 6 = 7'],
+  pic: () => pics(C.flowHTML('7 + ? = 15', [['undo + 7', '15 − 7 = 8']]), C.flowHTML('? × 6 = 42', [['undo × 6', '42 ÷ 6 = 7']])),
   gen(d, R) {
     const kind = d === 0 ? R.pick(['add', 'add', 'sub2']) : d === 1 ? R.pick(['sub1', 'sub2', 'mul', 'mul']) : R.pick(['add', 'sub1', 'mul', 'div', 'div']);
     const ask = s => 'What is the missing number? ' + B(s);
@@ -103,7 +106,8 @@ const DEFS = [
   } },
 
 { id: 'x_order', s: 'alg', g: 5, title: 'Order of operations', pre: ['m_breakapart'], paper: true,
-  tip: 'Brackets first, then powers, then × and ÷ from left to right, then + and − from left to right. 3 + 4 × 5: do 4 × 5 = 20 first, so 23.',
+  trick: ['Brackets first', 'Then powers', 'Then × and ÷, left to right', 'Then + and −, left to right', '#3 + 4 × 5 = 23'],
+  pic: () => C.flowHTML('3 + 4 × 5', [['× first', '3 + 20'], ['then +', '23']]),
   gen(d, R) {
     const k = d === 0 ? R.i(0, 2) : R.i(0, 3), M = ' ' + MINUS + ' ', Q = e => 'Work it out: ' + B(e) + ' = ?';
     if (d === 0) {
@@ -158,7 +162,8 @@ const DEFS = [
   } },
 
 { id: 'x_eval', s: 'alg', g: 6, title: 'Evaluate an expression', pre: ['w_exp'], paper: true,
-  tip: 'Swap the letter for its number, then follow the order of operations. 3x + 2 when x = 5: 3 × 5 + 2 = 15 + 2 = 17. (3x means 3 × x.)',
+  trick: ['3x means 3 × x', 'Swap the letter for its number', 'Then follow the order of operations', 'Try 3x + 2 with x = 5', '#3 × 5 + 2 = 17'],
+  pic: () => C.flowHTML('3x + 2', [['x = 5', '3 × 5 + 2'], ['× first', '15 + 2'], ['add', '17']]),
   gen(d, R) {
     const M = ' ' + MINUS + ' ', Q = (e, v) => 'What is ' + B(e) + ' when ' + B('x = ' + v) + '?';
     if (d === 0) {
@@ -201,7 +206,8 @@ const DEFS = [
   } },
 
 { id: 'x_onestep', s: 'alg', g: 6, title: 'One-step equations: undo it', paper: true,
-  tip: 'Do the opposite to both sides. x + 8 = 20: take 8 from both sides, x = 12. 4x = 36: divide both sides by 4, x = 9.',
+  trick: ['Do the opposite to both sides', 'Adding 8? Take 8 from both sides', '#x = 20 − 8 = 12', 'Times 4? Divide both sides by 4', '#x = 36 ÷ 4 = 9'],
+  pic: () => pics(C.flowHTML('x + 8 = 20', [['− 8', 'x = 12']]), C.flowHTML('4x = 36', [['÷ 4', 'x = 9']])),
   gen(d, R) {
     const M = ' ' + MINUS + ' ', Q = e => 'Solve for x: ' + B(e);
     const k = d === 0 ? R.i(0, 1) : d === 1 ? R.i(2, 3) : R.i(0, 4);
@@ -238,7 +244,8 @@ const DEFS = [
   } },
 
 { id: 'x_distribute', s: 'alg', g: 6, title: 'The distributive property',
-  tip: 'Times a sum means times each part. 6 × 47 = 6 × 40 + 6 × 7 = 240 + 42 = 282. Same with letters: 3(x + 4) = 3x + 12.',
+  trick: ['Split 47 into 40 and 7', 'Times each part by 6', 'Add the two answers', '#240 + 42 = 282', 'Same with letters', '#3(x + 4) = 3x + 12'],
+  pic: () => pics(C.splitHTML('6 × 47', ['6 × 40', '6 × 7'], { op: '+' }), C.flowHTML('240 + 42', [['add', '282']])),
   gen(d, R) {
     const M = ' ' + MINUS + ' ';
     if (d === 0 && R.chance(.65) || d === 2 && R.chance(.25)) {
@@ -288,7 +295,8 @@ const DEFS = [
   } },
 
 { id: 'x_combine', s: 'alg', g: 6, title: 'Combine like terms', paper: true,
-  tip: 'Like terms have the same letter part. Add their numbers like counting apples: 3x + 5x = 8x. Numbers join numbers: 4x + 7 + 2x + 3 = 6x + 10.',
+  trick: ['Like terms have the same letter part', 'Add their numbers, like counting apples', '#3x + 5x = 8x', 'Numbers join numbers', '#4x + 7 + 2x + 3', '#= 6x + 10'],
+  pic: () => C.table([['x terms', '4x + 2x = 6x'], ['numbers', '7 + 3 = 10'], ['answer', '6x + 10']]),
   gen(d, R) {
     if (d === 0) {
       const sub = R.chance(.35), a = R.i(sub ? 3 : 1, 12), b = sub ? R.i(1, a - 1) : R.i(2, 12), ans = sub ? a - b : a + b, op = sub ? ' ' + MINUS + ' ' : ' + ';
@@ -322,7 +330,8 @@ const DEFS = [
   } },
 
 { id: 'x_twostep', s: 'alg', g: 7, title: 'Two-step equations', pre: ['n_intadd'], paper: true,
-  tip: 'Undo in reverse order: the last thing done comes off first. 3x + 5 = 26: take 5 from both sides (3x = 21), then divide by 3 (x = 7).',
+  trick: ['Undo in reverse order', 'The last thing done comes off first', 'Take 5 from both sides', 'Then divide both sides by 3', '#3x = 21 → x = 7'],
+  pic: () => C.flowHTML('3x + 5 = 26', [['− 5', '3x = 21'], ['÷ 3', 'x = 7']]),
   gen(d, R) {
     const Q = e => 'Solve for x: ' + B(e);
     const x = d === 0 ? R.i(2, 12) : d === 1 ? nz(R, -9, 12) : nz(R, -12, 12);
@@ -353,7 +362,8 @@ const DEFS = [
   } },
 
 { id: 'x_ineq', s: 'alg', g: 7, title: 'Inequalities: the biggest that works', paper: true,
-  tip: 'Solve it like an equation, then check the edge. 3x is less than 20 means x is less than 6⅔, so the biggest whole number is 6. Dividing by a negative number flips the sign.',
+  trick: ['Solve it like an equation', 'Then check the edge', '#3x < 20 → x < 6⅔', 'Biggest whole number: 6', 'Divide by a negative? Flip the sign'],
+  pic: () => C.flowHTML('3x &lt; 20', [['÷ 3', 'x &lt; 6⅔'], ['biggest whole', '6']]),
   gen(d, R) {
     const neg = d === 2, a = neg ? -R.i(2, 6) : d === 0 ? 1 : R.i(2, 9), c = d === 0 ? R.i(2, 30) * (R.chance(.3) ? -1 : 1) : d === 1 ? R.pick([0, 0, R.i(1, 20)]) : nz(R, -15, 15);
     const rel = R.pick(['<', '<=', '>', '>=']), b = d === 0 ? R.i(c > 0 ? c + 3 : 5, c > 0 ? c + 40 : 40) : neg ? R.i(-40, 40) : c + R.i(5, 60);
@@ -382,7 +392,8 @@ const DEFS = [
   } },
 
 { id: 'x_rate', s: 'alg', g: 7, title: 'Distance = speed × time', pre: ['f_rate'], paper: true,
-  tip: 'Distance = speed × time. 50 km per hour for 3 hours is 150 km. Turn it around: time = distance ÷ speed, speed = distance ÷ time. Minutes? 30 minutes is half an hour.',
+  trick: ['Distance = speed × time', '50 km each hour for 3 hours', '#50 × 3 = 150 km', 'Time = distance ÷ speed', 'Speed = distance ÷ time', '30 minutes is half an hour'],
+  pic: () => C.table([['hours', 1, 2, 3], ['km', 50, 100, 150]]),
   gen(d, R) {
     const u = R.pick([['miles', 'mph', 'miles per hour'], ['km', 'km/h', 'km per hour']]), who = R.pick(NAMES), how2 = R.pick(['drives', 'travels']);
     if (d === 0) {
@@ -429,7 +440,8 @@ const DEFS = [
   } },
 
 { id: 'x_bothsides', s: 'alg', g: 8, title: 'Variables on both sides', paper: true,
-  tip: 'Move the smaller x-term so the x\'s stay positive. 5x + 3 = 2x + 15: take 2x from both sides (3x + 3 = 15), then 3x = 12, x = 4.',
+  trick: ['Take the smaller x-term from both sides', 'The x-terms stay positive', '#3x + 3 = 15', 'Then solve the two-step equation', '#x = 4'],
+  pic: () => C.flowHTML('5x + 3 = 2x + 15', [['− 2x', '3x + 3 = 15'], ['− 3', '3x = 12'], ['÷ 3', 'x = 4']]),
   gen(d, R) {
     const x = d === 0 ? R.i(1, 10) : nz(R, -9, 9), br = d === 2;
     let a = R.i(2, 9), c = R.i(1, 9); if (a === c) return null;
@@ -458,7 +470,8 @@ const DEFS = [
   } },
 
 { id: 'x_slope', s: 'alg', g: 8, title: 'Slope: rise over run', pre: ['n_intsub'], paper: true,
-  tip: 'Slope = rise ÷ run = (change in y) ÷ (change in x). From (1, 2) to (4, 8): rise 6, run 3, slope 2. Going down to the right means a negative slope.',
+  trick: ['Slope = rise ÷ run', 'Rise: how much y changes', 'Run: how much x changes', 'From (1, 2) to (4, 8):', '#6 ÷ 3 = 2', 'Down to the right? Negative slope'],
+  pic: () => pics(C.plotSVG([{ x: 1, y: 2, t: '(1, 2)' }, { x: 4, y: 8, t: '(4, 8)' }, { x: 4, y: 2 }], { r: 9, line: [{ x: 1, y: 2 }, { x: 4, y: 8 }] }), C.table([['rise', '8 − 2 = 6'], ['run', '4 − 1 = 3']])),
   gen(d, R) {
     let x1, y1, x2, y2, mn, md;
     if (d === 0) { mn = R.i(1, 3); md = 1; const dx = R.i(1, 3); x1 = R.i(0, 6 - dx); y1 = R.i(0, Math.max(0, 6 - mn * dx)); x2 = x1 + dx; y2 = y1 + mn * dx; if (y2 > 6) return null; }
@@ -477,7 +490,8 @@ const DEFS = [
   } },
 
 { id: 'x_intercept', s: 'alg', g: 8, title: 'Intercepts: where a line crosses', paper: true,
-  tip: 'On the x-axis y = 0; on the y-axis x = 0. For 2x + 3y = 12, cover up the y-term: 2x = 12, so it crosses the x-axis at x = 6. Cover the x-term: 3y = 12, y = 4.',
+  trick: ['On an axis, the other letter is 0', '#2x + 3y = 12', 'x-axis: cover up the y-term', '#2x = 12 → x = 6', 'y-axis: cover up the x-term', '#3y = 12 → y = 4'],
+  pic: () => C.plotSVG([{ x: 6, y: 0, t: '(6, 0)' }, { x: 0, y: 4, t: '(0, 4)' }], { r: 10, line: [{ x: 9, y: -2 }, { x: -3, y: 6 }] }),
   gen(d, R) {
     const undo = b => b < 0 ? 'add ' + num(-b) + ' to both sides' : 'take ' + num(b) + ' from both sides';
     const std = d === 0 || d === 2 && R.chance(.6);
@@ -503,7 +517,8 @@ const DEFS = [
   } },
 
 { id: 'x_linear', s: 'alg', g: 8, title: 'Use y = mx + b', paper: true,
-  tip: 'In y = mx + b, m is the slope and b is where it starts (y when x = 0). Each step of 1 to the right changes y by m. y = 3x + 4 at x = 5: 15 + 4 = 19.',
+  trick: ['m is the slope', 'b is y when x = 0', 'Each step right changes y by m', '#y = 3x + 4', '#x = 5: 15 + 4 = 19'],
+  pic: () => C.table([['x', 0, 1, 2, '…', 5], ['y', 4, 7, 10, '…', 19]]),
   gen(d, R) {
     const m = nz(R, -6, 6), b = nz(R, -15, 15), M = ' ' + MINUS + ' ', eq = 'y = ' + poly([m, b]);
     if (d === 0) {
@@ -536,7 +551,8 @@ const DEFS = [
   } },
 
 { id: 'x_system', s: 'alg', g: 8, title: 'Systems: add or subtract to cancel', paper: true,
-  tip: 'Add or subtract the equations so one letter cancels. x + y = 10 and x − y = 4: add them, 2x = 14, so x = 7. Then 7 + y = 10, so y = 3.',
+  trick: ['Add or subtract the two equations', 'One letter must cancel', 'Here + y and − y cancel', '#2x = 14 → x = 7', 'Put 7 back in for x', '#7 + y = 10 → y = 3'],
+  pic: () => C.table([['', 'x + y = 10'], ['+', 'x − y = 4'], ['', '2x = 14']]),
   gen(d, R) {
     const askX = R.chance(.5), v = askX ? 'x' : 'y', o = askX ? 'y' : 'x';
     let x, y, e1, e2, how, steps;
@@ -567,7 +583,8 @@ const DEFS = [
   } },
 
 { id: 'x_functab', s: 'alg', g: 8, title: 'Function tables: find y = mx + b', paper: true,
-  tip: 'm is how much y changes when x goes up by 1 (change in y ÷ change in x). b is y when x = 0: step back from the table. x 1, 2, 3 and y 5, 8, 11: m = 3, b = 5 − 3 = 2.',
+  trick: ['m: how much y changes', 'Look when x goes up by 1', 'b: y when x = 0', 'Step back one column to find b', '#m = 3', '#b = 5 − 3 = 2'],
+  pic: () => C.table([['x', 0, 1, 2, 3], ['y', '?', 5, 8, 11], ['', '', '+3', '+3', '+3']]),
   gen(d, R) {
     const st = d === 0 ? 1 : R.pick([2, 3]), m = d === 0 ? R.i(2, 6) : d === 1 ? nz(R, -5, 6) : (R.chance(.8) ? -1 : 1) * R.i(2, 6), b = d === 0 ? R.i(1, 9) : nz(R, -9, 9);
     const x0 = d === 0 ? R.i(1, 2) : d === 1 ? R.i(1, 3) : R.i(-4, 1), xs = [0, 1, 2, 3].map(i => x0 + i * st), ys = xs.map(v => m * v + b);
@@ -593,7 +610,8 @@ const DEFS = [
   } },
 
 { id: 'x_perp', s: 'alg', g: 9, title: 'Parallel and perpendicular slopes',
-  tip: 'Parallel lines have the same slope. Perpendicular slopes flip and change sign: slope 2/3 goes with −3/2, and slope 4 goes with −1/4.',
+  trick: ['Parallel lines: same slope', 'Perpendicular: flip the fraction', 'Then change the sign', '#2/3 → −3/2', '#4 → −1/4'],
+  pic: () => C.flowHTML('2/3', [['flip', '3/2'], ['change sign', '−3/2']]),
   gen(d, R) {
     const perp = d === 0 ? R.chance(.6) : d === 1 ? R.chance(.7) : true;
     let mn, md, src, how0;
@@ -610,7 +628,8 @@ const DEFS = [
   } },
 
 { id: 'x_foil', s: 'alg', g: 9, title: 'Multiply binomials: (x + a)(x + b)', paper: true,
-  tip: '(x + a)(x + b) = x² + (a + b)x + ab: the middle number is the sum, the last is the product. (x + 3)(x + 5) = x² + 8x + 15.',
+  trick: ['Middle number: add the two numbers', 'Last number: multiply the two numbers', '#(x + 3)(x + 5)', '#3 + 5 = 8', '#3 × 5 = 15', '#= x² + 8x + 15'],
+  pic: () => C.table([['×', 'x', '5'], ['x', 'x²', '5x'], ['3', '3x', '15']]),
   gen(d, R) {
     const X2 = 'x<sup>2</sup>';
     let p = 1, q = 1, a, b;
@@ -634,7 +653,8 @@ const DEFS = [
   } },
 
 { id: 'x_factor', s: 'alg', g: 9, title: 'Factor x² + bx + c', paper: true,
-  tip: 'Find two numbers that multiply to c and add to b. x² + 7x + 12: 3 × 4 = 12 and 3 + 4 = 7, so (x + 3)(x + 4).',
+  trick: ['Find two numbers', 'Multiply to c', 'Add to b', '#x² + 7x + 12', '#= (x + 3)(x + 4)'],
+  pic: () => C.table([['×', '1,&nbsp;12', '2,&nbsp;6', '3,&nbsp;4'], ['+', 13, 8, '7&nbsp;✓']]),
   gen(d, R) {
     let p, q;
     if (d === 0) { p = R.i(1, 9); q = R.i(1, 9); if (p === q && R.chance(.7)) return null; }
@@ -665,7 +685,8 @@ const DEFS = [
   } },
 
 { id: 'x_diffsq', s: 'alg', g: 9, title: 'Difference of squares', pre: ['m_diffsq'],
-  tip: 'a² − b² = (a − b)(a + b). In your head: 41² − 39² = 2 × 80 = 160. And 47 × 53 = (50 − 3)(50 + 3) = 2,500 − 9 = 2,491.',
+  trick: ['#a² − b²', '#= (a − b)(a + b)', 'Do it in your head', '#41² − 39² = 160', 'Use it the other way too', '#47 × 53 = 50² − 3²'],
+  pic: () => pics(C.flowHTML('41² − 39²', [['a − b, a + b', '2 × 80'], ['multiply', '160']]), C.flowHTML('47 × 53', [['50² − 3²', '2,500 − 9'], ['', '2,491']])),
   gen(d, R) {
     const M = ' ' + MINUS + ' ';
     if (d === 0) {
@@ -709,7 +730,8 @@ const DEFS = [
   } },
 
 { id: 'x_absval', s: 'alg', g: 9, title: 'Absolute value equations', pre: ['n_abs'], paper: true,
-  tip: '|x − 3| = 5 means x is 5 away from 3, so x − 3 = 5 or x − 3 = −5: x = 8 or x = −2. Get the |…| alone first.',
+  trick: ['Get the |…| alone first', '|x − 3| = 5 means:', 'x is 5 away from 3', '#x = 3 + 5 = 8', '#x = 3 − 5 = −2'],
+  pic: () => C.hopsSVG(-2, [5, 5]),
   gen(d, R) {
     const big = R.chance(.5), word = big ? 'larger' : 'smaller', abs = s => '|' + s + '|';
     let e, how, r1, r2, steps = [], traps = [];
@@ -740,7 +762,8 @@ const DEFS = [
   } },
 
 { id: 'x_vertex', s: 'alg', g: 9, title: 'The vertex of a parabola', paper: true,
-  tip: 'The vertex is at x = −b ÷ 2a. For y = x² − 6x + 1: x = 6 ÷ 2 = 3. Put x back in for the y-value: 9 − 18 + 1 = −8.',
+  trick: ['Find x first:', '#x = −b ÷ 2a', '#y = x² − 6x + 1', '#x = 6 ÷ 2 = 3', 'Put x = 3 back in for y', '#9 − 18 + 1 = −8'],
+  pic: () => C.flowHTML('x² − 6x + 1', [['−b ÷ 2a', 'x = 3'], ['put in 3', 'y = −8']]),
   gen(d, R) {
     const a = d === 0 ? 1 : d === 1 ? R.pick([1, 1, 2, 3, -1, -2, 4]) : R.pick([2, 3, -1, -2, -3, 4, 5]), h = nz(R, -6, 6), b = -2 * a * h, c = nz(R, -15, 15), e = 'y = ' + poly([a, b, c]);
     const askY = d === 2 || d === 1 && a === 1 && R.chance(.5), k = a * h * h + b * h + c;
@@ -756,7 +779,8 @@ const DEFS = [
   } },
 
 { id: 'x_quadform', s: 'alg', g: 10, title: 'The quadratic formula', paper: true,
-  tip: 'For ax² + bx + c = 0, x = (−b ± √D) ÷ 2a with D = b² − 4ac. D above 0: two solutions; D = 0: one; D below 0: no real solutions.',
+  trick: ['#x = (−b ± √D) ÷ 2a', '#D = b² − 4ac', 'D above 0: two solutions', 'D = 0: one solution', 'D below 0: no real solutions'],
+  pic: () => C.table([['D', '&gt;&nbsp;0', '=&nbsp;0', '&lt;&nbsp;0'], ['answers', '2', '1', 'none']]),
   gen(d, R) {
     const Dl = (a, b, c) => { const D = b * b - 4 * a * c; return [W('D = ' + sq(b) + ' ' + MINUS + ' 4 × ' + par2(a) + ' × ' + par2(c), 'D = b² ' + MINUS + ' 4ac'), 'D = ' + num(b * b) + ' ' + signed(-4 * a * c), 'D = ' + num(D)]; };
     if (d === 0 || d === 1 && R.chance(.5)) {
@@ -787,7 +811,8 @@ const DEFS = [
   } },
 
 { id: 'x_vieta', s: 'alg', g: 10, title: 'Sum and product of the roots',
-  tip: 'For ax² + bx + c = 0 the two solutions add to −b/a and multiply to c/a, no solving needed. x² − 7x + 10 = 0: sum 7, product 10.',
+  trick: ['No solving needed', 'The roots add to −b/a', 'The roots multiply to c/a', '#x² − 7x + 10 = 0', 'Sum 7, product 10'],
+  pic: () => C.table([['a, b, c', '1, −7, 10'], ['sum: −b/a', '7'], ['product: c/a', '10']]),
   gen(d, R) {
     if (d === 0) {
       const r = nz(R, -9, 9), s = nz(R, -9, 9), b = -(r + s), c = r * s; if (b === 0) return null;
@@ -823,7 +848,8 @@ const DEFS = [
   } },
 
 { id: 'x_compose', s: 'alg', g: 10, title: 'Composing functions: f(g(x))', paper: true,
-  tip: 'Work from the inside out. f(g(2)): find g(2) first, then put that answer into f. Order matters: f(g(x)) and g(f(x)) are usually different.',
+  trick: ['Work from the inside out', 'Find g(2) first', 'Put g(2) into f', 'Order matters', 'f(g(x)) and g(f(x)) usually differ'],
+  pic: () => C.flowHTML('2', [['g first', 'g(2)'], ['then f', 'f(g(2))']]),
   gen(d, R) {
     const M = ' ' + MINUS + ' ';
     if (d < 2) {
@@ -851,7 +877,8 @@ const DEFS = [
   } },
 
 { id: 'x_inverse', s: 'alg', g: 10, title: 'Inverse functions: undo it', paper: true,
-  tip: 'f⁻¹ undoes f. To find f⁻¹(17) for f(x) = 3x + 2, ask which x gives 17: 3x + 2 = 17, so 3x = 15 and x = 5. Undo the steps in reverse order.',
+  trick: ['f⁻¹ undoes f', '#f(x) = 3x + 2', 'f⁻¹(17): which x gives 17?', 'Undo the steps in reverse order', '#(17 − 2) ÷ 3 = 5'],
+  pic: () => pics(C.flowHTML('x', [['× 3', '3x'], ['+ 2', '17']]), C.flowHTML('17', [['− 2', '15'], ['÷ 3', 'x = 5']])),
   gen(d, R) {
     const FI = 'f<sup>' + MINUS + '1</sup>', undo = b => b < 0 ? 'add ' + num(-b) + ' to both sides' : 'take ' + num(b) + ' from both sides';
     if (d === 0 || d === 2 && R.chance(.3)) {
@@ -891,7 +918,8 @@ const DEFS = [
   } },
 
 { id: 'x_complete', s: 'alg', g: 10, title: 'Completing the square', paper: true,
-  tip: 'Half of b, squared, makes a perfect square: x² + 6x + 9 = (x + 3)², because half of 6 is 3 and 3² = 9. So x² + 6x + 5 = (x + 3)² − 4.',
+  trick: ['Take half of b, square it', '#6 → 3 → 9', '#x² + 6x + 9', '#= (x + 3)²', 'Need 5, not 9? Take away 4', '#(x + 3)² − 4'],
+  pic: () => pics(C.table([['', 'x', '3'], ['x', 'x²', '3x'], ['3', '3x', '9']]), C.flowHTML('x² + 6x + 5', [['9 − 4', '(x + 3)² − 4']])),
   gen(d, R) {
     const h = nz(R, -8, 8), b = 2 * h, h2 = h * h, sqx = pw(bin(1, h), 2);
     if (d === 0) return { text: B(poly([1, b, 0]) + ' + ?') + ' is a perfect square. What is the missing number?', ans: h2,
@@ -922,7 +950,8 @@ const DEFS = [
   } },
 
 { id: 'x_polyrem', s: 'alg', g: 11, title: 'The remainder theorem', paper: true,
-  tip: 'The remainder of p(x) ÷ (x − a) is p(a): just plug in a. For (x + 2), plug in −2. If p(a) = 0, then (x − a) is a factor.',
+  trick: ['Dividing by (x − a)?', 'The remainder is p(a)', 'Just plug in a', 'For (x + 2), plug in −2', 'If p(a) = 0', 'Then (x − a) is a factor'],
+  pic: () => C.table([['divide by', 'x − a', 'x + 2'], ['plug in', 'a', '−2'], ['remainder', 'p(a)', 'p(−2)']]),
   gen(d, R) {
     const ev = (cs, v) => cs.reduce((s, c) => s * v + c, 0);
     if (d < 2) {
@@ -948,7 +977,8 @@ const DEFS = [
   } },
 
 { id: 'x_complex', s: 'alg', g: 11, title: 'Complex numbers: i and its powers', paper: true,
-  tip: 'i² = −1, and powers of i repeat every 4: i, −1, −i, 1. For i³⁰, 30 ÷ 4 leaves 2, so i³⁰ = i² = −1. Multiply (a + bi)(c + di) like brackets, then use i² = −1.',
+  trick: ['#i² = −1', 'Powers of i repeat every 4', 'i³⁰: 30 ÷ 4 leaves 2', '#i³⁰ = i² = −1', 'Multiply brackets as usual', 'Swap each i² for −1'],
+  pic: () => C.flowHTML('i¹ = i', [['× i', 'i² = −1'], ['× i', 'i³ = −i'], ['× i', 'i⁴ = 1']]),
   gen(d, R) {
     const ti = (v, t) => (v < 0 ? MINUS + ' ' : '+ ') + (Math.abs(v) === 1 ? '' : num(Math.abs(v))) + (t || 'i');
     const cx = (a, b) => '(' + num(a) + ' ' + (b < 0 ? MINUS : '+') + ' ' + (Math.abs(b) === 1 ? '' : num(Math.abs(b))) + 'i)', I2 = pw('i', 2);
@@ -983,7 +1013,8 @@ const DEFS = [
   } },
 
 { id: 'x_matrix', s: 'alg', g: 11, title: '2 × 2 matrices: the determinant', paper: true,
-  tip: 'For a 2 × 2 matrix with rows (a, b) and (c, d), the determinant is ad − bc: multiply down the main diagonal, then take away the other diagonal.',
+  trick: ['Rows (a, b) and (c, d)', 'Multiply down the main diagonal', 'Take away the other diagonal', '#ad − bc'],
+  pic: () => pics('<table class="io"><tr><td class="q">a</td><td>b</td></tr><tr><td>c</td><td class="q">d</td></tr></table>', C.flowHTML('a × d', [['− b × c', 'ad − bc']])),
   gen(d, R) {
     const mat = (a, b, c, e) => '<table class="io"><tr><td>' + a + '</td><td>' + b + '</td></tr><tr><td>' + c + '</td><td>' + e + '</td></tr></table>', M = ' ' + MINUS + ' ';
     if (d < 2) {
@@ -1007,7 +1038,8 @@ const DEFS = [
   } },
 
 { id: 'x_rational', s: 'alg', g: 11, title: 'Rational expressions: factor, then cancel', paper: true,
-  tip: 'Factor the top and bottom first, then cancel whole brackets, never single terms. (x² − 9) ÷ (x − 3) = (x − 3)(x + 3) ÷ (x − 3) = x + 3.',
+  trick: ['Factor the top and bottom', 'Cancel whole brackets only', 'Never single terms', '#(x² − 9) ÷ (x − 3)', '#= x + 3'],
+  pic: () => C.flowHTML(fl('x² − 9', 'x − 3'), [['factor', fl('(x − 3)(x + 3)', 'x − 3')], ['cancel', 'x + 3']]),
   gen(d, R) {
     const p = nz(R, -9, 9), q = nz(R, -9, 9); if (p + q === 0 && d === 2) return null;
     const top = poly([1, p + q, p * q]), fac = bin(1, p) + bin(1, q), bot = bin(1, p).slice(1, -1);
@@ -1034,7 +1066,8 @@ const DEFS = [
 
 /* ======================= Data & Chance ======================= */
 { id: 'd_bar', s: 'data', g: 3, title: 'Read bar graphs and picture graphs',
-  tip: 'Read the top of each bar against the numbers on the side. "How many more" means take away: 9 dogs and 4 cats is 9 − 4 = 5 more dogs.',
+  trick: ['Go to the top of the bar', 'Read the number at the side', '"How many more"? Take away', '9 dogs and 4 cats', '#9 − 4 = 5', '5 more dogs'],
+  pic: () => C.barSVG(['dogs', 'cats'], [9, 4]),
   gen(d, R) {
     const sets = [[['dogs', 'cats', 'fish', 'birds'], l => l, 'pets in our class'], [['apples', 'pears', 'plums', 'lemons'], l => l, 'fruits picked'],
       [['red', 'blue', 'green', 'pink'], l => 'votes for ' + l, 'votes for a favorite color'], [['soccer', 'tennis', 'swim', 'dance'], l => 'kids in ' + l, 'kids in each club'],
@@ -1074,7 +1107,8 @@ const DEFS = [
   } },
 
 { id: 'd_mean', s: 'data', g: 6, title: 'Mean: balance around a guess',
-  tip: 'Guess a middle number, find how far each number is above or below it, and share out the total. 82, 87, 90, 85: guess 85; the gaps −3, +2, +5, 0 add to 4, and 4 ÷ 4 = 1, so the mean is 86.',
+  trick: ['Guess a middle number: 85', 'Find each gap above or below', '#−3 + 2 + 5 + 0 = 4', 'Share the gaps out', '#4 ÷ 4 = 1', '#85 + 1 = 86'],
+  pic: () => C.table([['', 82, 87, 90, 85], ['gap', '−3', '+2', '+5', '0']]),
   gen(d, R) {
     const n = d === 0 ? R.i(3, 5) : d === 1 ? R.i(4, 5) : R.i(5, 7), m = d === 0 ? R.i(5, 20) : d === 1 ? R.i(40, 95) : R.pick([R.i(60, 99), R.i(150, 320)]), sp = d === 0 ? 4 : d === 1 ? 9 : 15;
     const dev = []; for (let k = 0; k < n - 1; k++) dev.push(R.i(-sp, sp)); const last = -sum(dev); if (Math.abs(last) > sp + 3) return null; dev.push(last);
@@ -1089,7 +1123,8 @@ const DEFS = [
   } },
 
 { id: 'd_median', s: 'data', g: 6, title: 'Median, mode and range', paper: true,
-  tip: 'Put the numbers in order first. Median: the middle one (or halfway between the two middle ones). Mode: the most common. Range: biggest − smallest.',
+  trick: ['Put the numbers in order first', 'Median: the middle one', 'Two middles? Go halfway between', 'Mode: the most common', 'Range: biggest − smallest'],
+  pic: () => C.table([['in order', '2, 2, 5, 7, 9'], ['median', 5], ['mode', 2], ['range', '9 − 2 = 7']]),
   gen(d, R) {
     const n = d === 0 ? R.pick([5, 7]) : d === 1 ? R.pick([6, 6, 7]) : R.pick([8, 9]), hi = d === 2 ? 99 : 30, lo = d === 2 ? 10 : 1;
     const kind = d === 0 ? R.pick(['med', 'med', 'range']) : R.pick(['med', 'mode', 'range']);
@@ -1119,7 +1154,8 @@ const DEFS = [
   } },
 
 { id: 'd_meanmiss', s: 'data', g: 7, title: 'Find the missing number for a mean', paper: true,
-  tip: 'Total needed = mean × how many. Missing number = total needed − total so far. Mean 8 for 4 numbers needs 32; if three add to 22, the last is 10.',
+  trick: ['Mean 8 for 4 numbers', 'Total needed: mean × how many', '#8 × 4 = 32', 'Three numbers add to 22', 'Take away the total so far', '#32 − 22 = 10'],
+  pic: () => C.flowHTML('8 × 4', [['total', '32'], ['− 22', '10']]),
   gen(d, R) {
     const M = ' ' + MINUS + ' ';
     if (d < 2) {
@@ -1148,7 +1184,8 @@ const DEFS = [
   } },
 
 { id: 'd_prob', s: 'data', g: 7, title: 'Probability as a fraction', pre: ['f_simplify'], paper: true,
-  tip: 'Probability = ways it can happen ÷ all the ways (when every way is equally likely). 3 red and 5 blue marbles: P(red) = 3/8.',
+  trick: ['Top: ways it can happen', 'Bottom: all the ways', 'Every way must be equally likely', '3 red and 5 blue marbles', '#P(red) = 3/8'],
+  pic: () => C.fracBarSVG(3, 8),
   gen(d, R) {
     const low = (a, b) => gcd(a, b) > 1 ? [W('= ' + B(fr(a, b)), 'lowest terms: divide top and bottom by ' + gcd(a, b))] : [];
     const fin = (a, b, lines) => { const L = lines.concat(low(a, b)); if (gcd(a, b) === 1) L[L.length - 1] = L[L.length - 1].replace(fl(num(a), num(b)), B(frac(a, b))); return L; };
@@ -1180,7 +1217,8 @@ const DEFS = [
   } },
 
 { id: 'd_complement', s: 'data', g: 7, title: 'Not happening: 1 − P', paper: true,
-  tip: 'The chance something does NOT happen is 1 − the chance it does. P(rain) = 3/10, so P(no rain) = 7/10. "At least one" = 1 − P(none).',
+  trick: ['Find the chance it happens', 'Take that away from 1', 'Rain chance is 3/10', '#1 − 3/10 = 7/10', 'No rain is 7/10', '"At least one" = 1 − P(none)'],
+  pic: () => C.fracBarSVG(3, 10),
   gen(d, R) {
     if (d === 0) {
       const b = R.pick([5, 7, 8, 9, 10, 12, 20, 100]), a = R.i(1, b - 1), ev = R.pick([['it rains tomorrow', 'it does not rain tomorrow'], ['the bus is late', 'the bus is not late'], ['a spinner lands on red', 'the spinner does not land on red'], ['Mia wins the game', 'Mia does not win the game'], ['the phone rings in the next hour', 'the phone does not ring in the next hour']]), ans = F(b - a, b); if (gcd(a, b) > 1) return null;
@@ -1221,7 +1259,8 @@ const DEFS = [
   } },
 
 { id: 'd_countways', s: 'data', g: 7, title: 'Counting choices: multiply',
-  tip: 'If you make one choice and then another, multiply the number of options. 3 shirts and 4 pants make 3 × 4 = 12 outfits. A 3-digit code has 10 × 10 × 10 = 1,000.',
+  trick: ['One choice after another? Multiply', '3 shirts and 4 pants', '#3 × 4 = 12', 'A 3-digit code', '#10 × 10 × 10', '#= 1,000'],
+  pic: () => C.dotsSVG(3, 4),
   gen(d, R) {
     if (d === 0) {
       const a = R.i(2, 8), b = R.i(2, 8), w = R.pick([['shirts', 'pairs of pants', 'outfits', 'shirt', 'pair of pants'], ['kinds of bread', 'fillings', 'sandwiches', 'kind of bread', 'filling'], ['ice cream flavors', 'toppings', 'sundaes', 'flavor', 'topping'], ['colors of paper', 'stickers', 'cards', 'color', 'sticker']]), ans = a * b;
@@ -1257,7 +1296,8 @@ const DEFS = [
   } },
 
 { id: 'd_indep', s: 'data', g: 7, title: 'Two things in a row: multiply', pre: ['f_mult'], paper: true,
-  tip: 'For two separate events, P(A and B) = P(A) × P(B). A coin lands heads (1/2) and a die shows 6 (1/6): 1/2 × 1/6 = 1/12.',
+  trick: ['Two separate events?', 'Multiply the two chances', 'Heads: 1/2', 'A 6 on a die: 1/6', '#1/2 × 1/6 = 1/12'],
+  pic: () => C.table([['heads', '1/2'], ['a 6', '1/6'], ['both: ×', '1/12']]),
   gen(d, R) {
     const mul = (fs, names, note) => { const n = fs.reduce((a, f) => a * f[0], 1), dd = fs.reduce((a, f) => a * f[1], 1);
       return { n, dd, how: [W(names.map((nm, i) => 'P(' + nm + ') = ' + frac(fs[i][0], fs[i][1])).join(', '), note), W(fs.map(f => frac(f[0], f[1])).join(' × ') + ' = ' + fl(num(n), num(dd)), 'separate events: multiply tops, multiply bottoms')].concat(gcd(n, dd) > 1 ? [W('= ' + B(fr(n, dd)), 'lowest terms')] : ['So the answer is ' + B(fr(n, dd)) + '.']) }; };
@@ -1293,7 +1333,8 @@ const DEFS = [
   } },
 
 { id: 'd_weighted', s: 'data', g: 8, title: 'Weighted averages: combine two groups', paper: true,
-  tip: 'To combine groups, add their totals, then divide by everyone. 3 kids averaging 70 and 1 kid scoring 90: (210 + 90) ÷ 4 = 75, closer to the bigger group.',
+  trick: ['Add all the totals first', 'Then divide by everyone', '3 kids at 70: total 210', '1 kid at 90', '#300 ÷ 4 = 75', 'Closer to the bigger group'],
+  pic: () => C.flowHTML('3 × 70 + 90', [['add', '300'], ['÷ 4', '75']]),
   gen(d, R) {
     const M = ' ' + MINUS + ' ';
     if (d < 2) {
@@ -1320,7 +1361,8 @@ const DEFS = [
   } },
 
 { id: 'd_factorial', s: 'data', g: 10, title: 'Factorials: cancel before multiplying', paper: true,
-  tip: 'n! = n × (n − 1) × … × 1. To divide factorials, write the bigger one down until it reaches the smaller one, then cancel: 10! ÷ 8! = 10 × 9 = 90.',
+  trick: ['n!: multiply n down to 1', 'Write out the bigger one', 'Stop when you reach the smaller', 'Cancel the smaller one', '#10! ÷ 8! = 10 × 9', '#= 90'],
+  pic: () => C.flowHTML(fl('10 × 9 × 8!', '8!'), [['cancel 8!', '10 × 9'], ['multiply', '90']]),
   gen(d, R) {
     const fct = v => { let p = 1; for (let i = 2; i <= v; i++) p *= i; return p; }, f = v => v + '!';
     if (d === 0 && R.chance(.4)) {
@@ -1345,7 +1387,8 @@ const DEFS = [
   } },
 
 { id: 'd_perm', s: 'data', g: 10, title: 'Arrangements in order', paper: true,
-  tip: 'When order matters, multiply the choices, one fewer each time. 1st, 2nd and 3rd place from 8 runners: 8 × 7 × 6 = 336. All 5 books on a shelf: 5! = 120.',
+  trick: ['Order matters? Multiply the choices', 'One fewer each time', '1st, 2nd, 3rd from 8 runners', '#8 × 7 × 6 = 336', 'All 5 books on a shelf', '#5! = 120'],
+  pic: () => C.table([['place', '1st', '2nd', '3rd'], ['choices', 8, 7, 6]]),
   gen(d, R) {
     const fct = v => { let p = 1; for (let i = 2; i <= v; i++) p *= i; return p; };
     if (d < 2) {
@@ -1374,7 +1417,8 @@ const DEFS = [
   } },
 
 { id: 'd_comb', s: 'data', g: 10, title: 'Choosing groups: combinations',
-  tip: 'When order does not matter, count in order and divide by the ways to arrange the group. C(10, 2) = 10 × 9 ÷ 2 = 45. Choosing 8 to keep is choosing 2 to leave: C(10, 8) = C(10, 2).',
+  trick: ['Order does not matter?', 'Divide by the ways to arrange', 'C(10, 2): pick 2 from 10', '#10 × 9 ÷ 2 = 45', 'Keeping 8 = leaving out 2', 'C(10, 8) = C(10, 2)'],
+  pic: () => C.flowHTML('10 × 9', [['in order', '90'], ['÷ 2', '45']]),
   gen(d, R) {
     const Cn = (n, r) => { let p = 1; for (let i = 0; i < r; i++) p = p * (n - i) / (i + 1); return Math.round(p); }, fct = v => { let p = 1; for (let i = 2; i <= v; i++) p *= i; return p; };
     const show = (n, r) => 'C(' + n + ', ' + r + ')';
@@ -1408,7 +1452,8 @@ const DEFS = [
   } },
 
 { id: 'd_pascal', s: 'data', g: 10, title: 'Pascal\'s triangle', pre: ['w_exp'],
-  tip: 'Each number is the sum of the two above it. Row n (the one starting 1, n, …) adds up to 2ⁿ, and its numbers are C(n, 0), C(n, 1), … C(n, n).',
+  trick: ['Add the two numbers above', '#3 + 3 = 6', 'Row n starts 1, n, …', 'Row n adds up to 2ⁿ', 'Row 4: sum 16 = 2⁴', 'Entries: C(n, 0) to C(n, n)'],
+  pic: () => pics(...[[1, 3, 3, 1], [1, 4, 6, 4, 1]].map(r => '<div style="display:flex;gap:6px;justify-content:center">' + r.map(v => '<span class="fl-box' + (v === 6 ? ' end' : '') + '">' + v + '</span>').join('') + '</div>')),
   gen(d, R) {
     const row = n => { let r = [1]; for (let i = 0; i < n; i++) { const t = [1]; for (let j = 1; j < r.length; j++) t.push(r[j - 1] + r[j]); t.push(1); r = t; } return r; };
     if (d === 0) {
@@ -1439,7 +1484,8 @@ const DEFS = [
   } },
 
 { id: 'd_expected', s: 'data', g: 11, title: 'Expected value', paper: true,
-  tip: 'Expected value = add up (value × probability) for every outcome. Win $10 with chance 1/5, else nothing: 10 × 1/5 = $2 a game on average.',
+  trick: ['Each outcome: value × chance', 'Add up the results', 'Win $10 with chance 1/5', 'Else win nothing', '#10 × 1/5 = 2', 'Average: $2 a game'],
+  pic: () => C.table([['win', '$10', '$0'], ['chance', '1/5', '4/5'], ['value × chance', '$2', '$0']]),
   gen(d, R) {
     if (d === 0) {
       if (R.chance(.5)) { const vals = R.shuffle([0, R.i(1, 5), R.i(2, 8), R.i(5, 15)]); const S = sum(vals); if (S % 4) return null; const ans = S / 4;
@@ -1473,7 +1519,8 @@ const DEFS = [
   } },
 
 { id: 'd_stdev', s: 'data', g: 11, title: 'Standard deviation of small sets', pre: ['w_roots'], paper: true,
-  tip: 'Find the mean, the gap of each number from it, square the gaps, average the squares (that is the variance), then take the square root. {2, 8}: mean 5, gaps ±3, SD 3.',
+  trick: ['Find the mean', 'Find each gap from the mean', 'Square each gap', 'Average the squares: the variance', 'Take the square root: the SD', '#{2, 8} → SD = 3'],
+  pic: () => C.flowHTML('{2, 8}', [['mean', '5'], ['gaps', '−3, +3'], ['squares', '9, 9'], ['average, √', '3']]),
   gen(d, R) {
     const n = d === 0 ? R.pick([2, 4]) : d === 1 ? R.pick([4, 5]) : 6, pats = SDP[n] || [];
     let dev;
@@ -1488,7 +1535,8 @@ const DEFS = [
   } },
 
 { id: 'd_zscore', s: 'data', g: 12, title: 'z-scores: how many SDs away', paper: true,
-  tip: 'z = (value − mean) ÷ SD: how many standard deviations above (+) or below (−) the mean. Mean 70, SD 8: a score of 86 has z = 16 ÷ 8 = 2.',
+  trick: ['z: how many SDs from the mean', 'Take away the mean', 'Then divide by the SD', 'Mean 70, SD 8, score 86', '#(86 − 70) ÷ 8 = 2', 'Below the mean? z is negative'],
+  pic: () => C.hopsSVG(70, [8, 8]),
   gen(d, R) {
     const mu = R.i(40, 90), sd = d === 0 ? R.i(2, 12) : 2 * R.i(2, 8), z = d === 0 ? R.i(1, 3) : R.pick([-2.5, -2, -1.5, -1, -0.5, 0.5, 1.5, 2.5, -3]), x = mu + z * sd, gap = x - mu;
     const ctx = R.pick(['Test scores', 'Heights (cm) in a class', 'Weights (g) of apples', 'Race times (s)']);
@@ -1508,7 +1556,8 @@ const DEFS = [
   } },
 
 { id: 'd_binom', s: 'data', g: 12, title: 'Binomial probability', paper: true,
-  tip: 'P(exactly k successes in n tries) = C(n, k) × pᵏ × qⁿ⁻ᵏ, with q = 1 − p. Exactly 2 heads in 4 flips: 6 × (1/2)⁴ = 6/16 = 3/8.',
+  trick: ['Exactly k successes in n tries:', '#C(n, k) × pᵏ × qⁿ⁻ᵏ', 'q = 1 − p', 'Exactly 2 heads in 4 flips', '#6 × (1/2)⁴ = 3/8'],
+  pic: () => C.flowHTML('C(4, 2) = 6', [['× (1/2)⁴', '6/16'], ['simplify', '3/8']]),
   gen(d, R) {
     const Cn = (n, r) => { let p = 1; for (let i = 0; i < r; i++) p = p * (n - i) / (i + 1); return Math.round(p); };
     const [pn, pd, what, one, act] = d === 0 ? [1, 2, 'heads', 'head', n => 'You flip a fair coin ' + B(n + ' times') + '.'] : d === 1 ? R.pick([[1, 6, 'sixes', 'six', n => 'You roll a fair die ' + B(n + ' times') + '.'], [1, 3, 'reds', 'red', n => 'A spinner is 1/3 red. You spin it ' + B(n + ' times') + '.']])
@@ -1523,7 +1572,8 @@ const DEFS = [
   } },
 
 { id: 'd_condprob', s: 'data', g: 12, title: 'Conditional probability from a table', paper: true,
-  tip: '"Given B" means only look at the B group. P(A given B) = (number in both A and B) ÷ (number in B). Read the right row or column total for the bottom.',
+  trick: ['"Given B": look at B only', 'Top: number in both A and B', 'Bottom: the B total', 'Read the row or column total', '#6/10 = 3/5'],
+  pic: () => C.table([['', 'A', 'not A', 'total'], ['B', '<span style="color:var(--good)">6</span>', 4, '<span style="color:var(--good)">10</span>'], ['not B', 3, 7, 10]]),
   gen(d, R) {
     const lowL = (a, b) => gcd(a, b) > 1 ? [W('= ' + B(fr(a, b)), 'lowest terms')] : [];
     if (d < 2 || R.chance(.5)) {

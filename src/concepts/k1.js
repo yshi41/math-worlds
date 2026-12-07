@@ -168,6 +168,15 @@ function tileSVG(a, cols, c, rows, unit) {
   s += '<text x="' + (x0 + a * cw / 2).toFixed(1) + '" y="' + (y0 + S + 22) + '" class="fig-small" style="fill:var(--ink)">' + a + '/' + cols + '</text><text x="' + (x0 - 6) + '" y="' + (y0 + S - c * rh / 2 + 5).toFixed(1) + '" class="fig-small" style="fill:var(--ink)" text-anchor="end">' + c + '/' + rows + '</text>';
   return s + '</svg>';
 }
+/* k pizzas, each cut into n slices, with one slice of each shaded: a ÷ b as sharing (the f_fracdiv lesson picture) */
+function piesSVG(k, n) {
+  const r = 40, W = k * (2 * r + 16) + 8;
+  let s = SVG(W, 2 * r + 16, Math.min(380, W * 1.2));
+  for (let p = 0; p < k; p++) { const cx = 8 + r + 8 + p * (2 * r + 16) - 8, cy = r + 8;
+    for (let i = 0; i < n; i++) { const a0 = -Math.PI / 2 + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n, P = a => (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
+      s += '<path d="M' + cx + ' ' + cy + ' L' + P(a0) + ' A' + r + ' ' + r + ' 0 0 1 ' + P(a1) + ' Z" class="' + (i === 0 ? 'fig-on' : 'fig-cell') + '"/>'; } }
+  return s + '</svg>';
+}
 
 const PARTS = { 2: 'halves', 3: 'thirds', 4: 'fourths', 5: 'fifths', 6: 'sixths', 8: 'eighths', 10: 'tenths', 12: 'twelfths' };
 /* ---------- written lines for mixed numbers with the same bottom (a and b are counts of 1/den) ---------- */
@@ -231,7 +240,8 @@ function digitProblem(R, p, bigger, cc) {
 defs([
 /* =================== Grade 2 =================== */
 { id: 's_length', s: 'story', g: 2, title: 'Length stories', pre: ['g_length'], paper: true, cc: ['2.MD.B.5'],
-  tip: 'Draw a bar for each length. Laid end to end? Add them. Cut off, or how much longer? Take away. Keep the same unit all the way through.',
+  trick: ['Draw a bar for each length', 'End to end? Add them', 'Cut off? Take away', 'How much longer? Take away', '#35 cm − 20 cm = 15 cm', 'Keep the same unit all the way'],
+  pic: () => bmSVG([{ lab: 'red', segs: [{ v: 35, t: '35 cm' }] }, { lab: 'blue', segs: [{ v: 20, t: '20 cm' }, { v: 15, t: '?', q: true }] }]),
   gen(d, R) {
     const [A, Bn] = people(R);
     const [u, things] = R.pick([['cm', ['ribbon', 'string', 'paper strip', 'piece of yarn']], ['inches', ['ribbon', 'rope', 'board', 'stick']], ['feet', ['rope', 'board', 'hose', 'ribbon']], ['meters', ['rope', 'hose', 'ribbon', 'string']]]);
@@ -284,7 +294,8 @@ defs([
   } },
 
 { id: 'g_shapecount', s: 'meas', g: 2, title: 'Sides, corners and faces', pre: [], cc: ['2.G.A.1'],
-  tip: 'Touch each side once as you count. A flat shape has as many corners as sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6. A cube has 6 square faces.',
+  trick: ['Touch each side once as you count', 'A flat shape: corners = sides', 'Triangle 3, quadrilateral 4', 'Pentagon 5, hexagon 6', 'A cube has 6 square faces'],
+  pic: () => '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' + [3, 4, 5, 6].map(k => '<div style="width:72px;text-align:center"><div style="height:76px;display:flex;align-items:center;justify-content:center">' + shapeSVG(k === 4 ? [[0, 0], [1, 0], [1, 1], [0, 1]] : polyPts(k, null, false), { max: 72 }) + '</div><b>' + k + '</b></div>').join('') + '</div>',
   gen(d, R) {
     const SH = { 3: ['triangle', 'triangles'], 4: ['quadrilateral', 'quadrilaterals'], 5: ['pentagon', 'pentagons'], 6: ['hexagon', 'hexagons'] };
     const mixT = { 3: [4, 'A triangle is a three-sided shape: tri means 3, like a tricycle.'], 4: [3, 'Quad means 4, like the 4 sides of a square.'], 5: [6, 'Hexagons and pentagons are easy to mix up. A hexagon has an x, like six.'], 6: [5, 'Hexagons and pentagons are easy to mix up. A hexagon has an x, like six.'] };
@@ -344,7 +355,8 @@ defs([
   } },
 
 { id: 'a_hopline', s: 'add', g: 2, title: 'Hops on a number line', pre: ['n_tenmore'], cc: ['2.MD.B.6'],
-  tip: 'Start at the first number. Big hops for the tens, small hops for the ones. 38 + 25: hop +20 to 58, then +5 to 63.',
+  trick: ['Start at the first number', 'Big hops for the tens', 'Small hops for the ones', '#38 + 20 = 58', '#58 + 5 = 63'],
+  pic: () => C.hopsSVG(38, [20, 5]),
   gen(d, R) {
     const lbl = (show, q) => v => q.includes(v) ? '?' : show.includes(v) ? nm(v) : '';
     if (d === 0) {
@@ -394,7 +406,8 @@ defs([
 
 /* =================== Grade 3 =================== */
 { id: 'g_massvol', s: 'meas', g: 3, title: 'Grams, kilograms and liters', pre: ['m_divfam'], cc: ['3.MD.A.2'],
-  tip: 'Grams and kilograms measure how heavy something is; liters measure how much a jug holds. Keep the same unit, then add, take away, times or divide.',
+  trick: ['Grams and kilograms: how heavy', 'Liters: how much a jug holds', 'Keep the same unit', 'Then add, take away, times or divide', '#3 L + 2 L = 5 L'],
+  pic: () => jugSVG(6, 1, 1, 5, 'L'),
   gen(d, R) {
     const [A] = people(R);
     const KG = ['a bag of potatoes', 'a box of books', 'a bag of rice', 'a watermelon', 'a pumpkin', 'a bag of sand'];
@@ -474,7 +487,8 @@ defs([
   } },
 
 { id: 'g_ruler4', s: 'meas', g: 3, title: 'Measure to the quarter inch', pre: ['f_numline'], cc: ['3.MD.B.4'],
-  tip: 'Count the equal parts in one inch: 2 parts are halves, 4 parts are quarters. Read the whole inches, then count the small jumps past them: 2 and 3 quarters is 2 3/4.',
+  trick: ['Count the parts in one inch', '2 parts: halves', '4 parts: quarters', 'Read the whole inches first', 'Count the small jumps past them', '#2 and 3/4 = 2 3/4'],
+  pic: () => ruler4SVG(3, [{ a: 0, b: 11, t: '2 3/4' }]),
   gen(d, R) {
     const obj = R.shuffle(['crayon', 'pencil', 'eraser', 'key', 'leaf', 'bug', 'paper clip', 'feather', 'shell', 'straw']);
     const half = d === 0, per = half ? 2 : 4, unitF = half ? 'half' : 'quarter', unitFs = half ? 'halves' : 'quarters';
@@ -505,7 +519,8 @@ defs([
   } },
 
 { id: 's_twostep4', s: 'story', g: 3, title: 'Two-step stories with times', pre: ['m_divfam'], paper: true, cc: ['3.OA.D.8'],
-  tip: 'Plan: what must you find first? Equal groups mean times or divide; joining or taking away means add or subtract. Then check that the answer is about the right size.',
+  trick: ['Plan: what do you find first?', 'Equal groups? Times or divide', 'Joining? Add', 'Taking away? Subtract', '#4 × 6 = 24 → 24 − 5 = 19', 'Is the answer about the right size?'],
+  pic: () => C.flowHTML('4 packs of 6', [['4 × 6', '24'], ['− 5', '19']]),
   gen(d, R) {
     const [A, Bn] = people(R), ts = R.pick(['cards', 'stickers', 'marbles', 'beads', 'shells', 'stamps']);
     const lines = (plan, s1, s2, fin) => ['Plan: ' + plan, 'Step 1: ' + s1 + '.', 'Step 2: ' + s2 + '.', fin];
@@ -575,7 +590,8 @@ defs([
   } },
 
 { id: 'g_areasplit', s: 'meas', g: 3, title: 'Split a rectangle\'s area', pre: ['m_x7'], cc: ['3.MD.C.7c'],
-  tip: 'Cut a rectangle into two smaller ones and add their areas. 7 × 8 is 7 × 5 plus 7 × 3: 35 + 21 = 56. Easy facts can build a hard one.',
+  trick: ['Cut the rectangle in two', 'Find each area', 'Add the two areas', '#7 × 8 = 7 × 5 + 7 × 3', '#35 + 21 = 56', 'Easy facts build a hard one'],
+  pic: () => splitRectSVG(7, 5, 3, { in1: '7 × 5', in2: '7 × 3', big: true }),
   gen(d, R) {
     if (d === 0) {
       const h = R.i(2, 5), w1 = R.i(2, 6), w2 = R.i(1, 4), A1 = h * w1, A2 = h * w2, A = A1 + A2, part = R.chance(0.3) ? R.pick([1, 2]) : 0;
@@ -606,7 +622,8 @@ defs([
 
 /* =================== Grade 4 =================== */
 { id: 's_fraclike', s: 'story', g: 4, title: 'Fraction stories: same bottom', pre: ['f_addlike'], paper: true, cc: ['4.NF.B.3d', '4.NF.B.3c'],
-  tip: 'Same bottom? Add or take away the tops; the bottom stays. Mixed numbers: do the wholes, then the parts. Not enough parts to take away? Trade 1 whole: 5 = 4 8/8.',
+  trick: ['Same bottom? Add or subtract the tops', 'The bottom stays', 'Mixed numbers? Do the wholes', 'Then do the parts', 'Too few parts? Trade 1 whole', '#5 = 4 8/8'],
+  pic: () => C.flowHTML('5 ' + MINUS + ' ' + mixed(1, 3, 8), [['trade 1', mixed(4, 8, 8) + ' ' + MINUS + ' ' + mixed(1, 3, 8)], ['take away', mixed(3, 5, 8)]]),
   gen(d, R) {
     const [A, Bn] = people(R), den = R.pick([3, 4, 5, 6, 8, 10, 12]), fr = n => mx(n, den);
     const kind = R.pick(d === 0 ? ['ate', 'left', 'farther'] : d === 1 ? ['walk', 'cut', 'walk'] : ['wholes', 'borrow', 'three']);
@@ -661,7 +678,8 @@ defs([
   } },
 
 { id: 'f_dec100', s: 'frac', g: 4, title: 'Compare decimals to hundredths', pre: ['n_compare'], cc: ['4.NF.C.7'],
-  tip: 'Give every decimal two places: 0.5 = 0.50. Then compare the hundredths like whole numbers: 50 is more than 45, so 0.5 is bigger than 0.45. More digits does not mean bigger.',
+  trick: ['Give every decimal two places', '#0.5 = 0.50', 'Compare the hundredths', '#50 > 45, so 0.5 > 0.45', 'More digits does not mean bigger'],
+  pic: () => C.numLineSVG(0.4, 0.6, 0.01, [{ v: 0.45, t: '0.45' }, { v: 0.5, t: '0.50' }], 0.05),
   gen(d, R) {
     if (d === 2 && R.chance(0.6)) return digitProblem(R, 2, R.chance(0.5), 'f_dec100');
     const t = R.i(3, 9), n = d === 0 ? 3 : 4, whole = d > 0 && R.chance(0.35);
@@ -674,7 +692,8 @@ defs([
   } },
 
 { id: 'd_lineplot', s: 'data', g: 4, title: 'Line plots with fractions', pre: ['f_addlike', 'f_numline'], paper: true, cc: ['4.MD.B.4'],
-  tip: 'Each X is one thing that was measured, sitting over its length. Longest minus shortest: the X farthest right take away the X farthest left. Same bottom? Work with the tops.',
+  trick: ['Each X is one thing measured', 'The X sits over its length', 'Longest: the X farthest right', 'Shortest: the X farthest left', 'Same bottom? Work with the tops', '#7/4 − 2/4 = 5/4 = 1 1/4'],
+  pic: () => linePlotSVG(4, 14, 2, { 4: 1, 6: 2, 8: 3, 10: 2, 14: 1 }, 'inches'),
   gen(d, R) {
     const q = d === 0, den = q ? 4 : 8, stp = q ? 2 : 1, w = R.i(0, 2), lo = q ? w * 8 : w * 8 + R.pick([0, 2, 4, 6]), hi = lo + (q ? 16 : 8);
     const ticks = []; for (let v = lo; v <= hi; v += stp) if (v > 0) ticks.push(v);
@@ -709,7 +728,8 @@ defs([
   } },
 
 { id: 'g_symlines', s: 'meas', g: 4, title: 'Lines of symmetry', pre: [], cc: ['4.G.A.3'],
-  tip: 'A line of symmetry is a fold line where the two halves match exactly. Try folding down, across and corner to corner. A square has 4; a rectangle has only 2.',
+  trick: ['A line of symmetry is a fold', 'The two halves match exactly', 'Try down, across, corner to corner', 'A square has 4', 'A rectangle has only 2'],
+  pic: () => '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">' + shapeSVG([[0, 0], [1, 0], [1, 1], [0, 1]], { max: 130, axes: [[0.5, 0, 0.5, 1], [0, 0.5, 1, 0.5], [0, 0, 1, 1], [1, 0, 0, 1]] }) + shapeSVG([[0, 0], [2, 0], [2, 1], [0, 1]], { max: 170, axes: [[1, 0, 1, 1], [0, 0.5, 2, 0.5]] }) + '</div>',
   gen(d, R) {
     const regAxes = n => Array.from({ length: n }, (_, i) => { const th = -Math.PI / 2 + i * Math.PI / n, c = Math.cos(th) * 1.12, s = Math.sin(th) * 1.12; return [c, s, -c, s * -1]; });
     const regHow = n => ['All sides and corners are equal, so each fold line matches. ' + (n % 2 ? 'Each one goes from a corner to the middle of the opposite side: ' + n + ' corners, ' + n + ' lines.' : n / 2 + ' go corner to corner and ' + n / 2 + ' go through the middles of opposite sides.'), 'A regular shape with ' + n + ' sides has ' + B(n) + ' lines of symmetry.'];
@@ -770,7 +790,8 @@ defs([
   } },
 
 { id: 's_fracwhole', s: 'story', g: 4, title: 'Fraction-times-whole stories', pre: ['f_xwhole'], paper: true, cc: ['4.NF.B.4c'],
-  tip: '5 people each eat 3/8 of a pound: that is 5 groups of 3/8, so 5 × 3/8 = 15/8. Multiply only the top; the bottom names the size of the pieces. 15/8 = 1 7/8.',
+  trick: ['5 people each eat 3/8 pound', 'That is 5 groups of 3/8', 'Times only the top', 'The bottom is the piece size', '#5 × 3/8 = 15/8', '#15/8 = 1 7/8'],
+  pic: () => fracBarSVG(15, 8),
   gen(d, R) {
     const den = R.pick(d === 0 ? [2, 3, 4, 5, 6, 8] : [3, 4, 5, 6, 8, 10, 12]);
     let a; do a = d === 0 ? R.pick([1, 1, 2, 3]) : R.i(2, den - 1); while (a >= den || gcd(a, den) !== 1);
@@ -801,7 +822,8 @@ defs([
   } },
 
 { id: 's_units', s: 'story', g: 4, title: 'Measurement stories with units', pre: ['g_metric'], paper: true, cc: ['4.MD.A.2', '4.MD.A.1'],
-  tip: 'Change everything to the smaller unit first: 1 m = 100 cm, 1 km = 1,000 m, 1 kg = 1,000 g, 1 L = 1,000 mL, 1 ft = 12 in. Then add, take away, times or divide.',
+  trick: ['Change to the smaller unit first', '#2 m = 200 cm', 'Then add, take away, times or divide', '#200 cm + 35 cm = 235 cm'],
+  pic: () => table([['1 m', '100 cm'], ['1 km', '1,000 m'], ['1 kg', '1,000 g'], ['1 L', '1,000 mL'], ['1 ft', '12 in']]),
   gen(d, R) {
     const [A] = people(R);
     const kind = R.pick(d === 0 ? ['cut', 'cut', 'pour'] : d === 1 ? ['cups', 'laps', 'bottles'] : ['mixsub', 'mixdiv', 'feet', 'part']);
@@ -877,7 +899,8 @@ defs([
 
 /* =================== Grade 5 =================== */
 { id: 'x_readexpr', s: 'alg', g: 5, title: 'Read it, don\'t work it out', pre: ['m_groups'], cc: ['5.OA.A.2'],
-  tip: 'Read the shape of an expression before you work it out. 3 × (18,932 + 921) is 3 groups of (18,932 + 921), so it is 3 times as big. No need to add.',
+  trick: ['Read the shape first', 'Do not work it out', '#3 × (18,932 + 921)', 'That is 3 groups of the sum', 'So it is 3 times as big', 'No need to add'],
+  pic: () => bmSVG([{ lab: 'the sum', segs: [{ v: 1, t: 'sum' }] }, { lab: '3 × sum', segs: [{ v: 1, t: 'sum' }, { v: 1, t: 'sum' }, { v: 1, t: 'sum' }] }]),
   gen(d, R) {
     const A = R.i(1200, 48000), Bv = R.i(120, 9800), S = nm(A) + ' + ' + nm(Bv), D = nm(A) + ' ' + MINUS + ' ' + nm(Bv), grp = R.chance(0.5) ? S : D, val = grp === S ? A + Bv : A - Bv;
     const kind = R.pick(d === 0 ? ['times', 'less'] : d === 1 ? ['ratio', 'div', 'more', 'words'] : ['onemore', 'groupsub', 'ratio']);
@@ -931,7 +954,8 @@ defs([
   } },
 
 { id: 'p_twopat', s: 'pat', g: 5, title: 'Two patterns side by side', pre: ['s_times'], cc: ['5.OA.B.3'],
-  tip: 'Line the two patterns up step by step. If A adds 3 and B adds 6, both from 0, then every B is 2 times its A, because 6 is 2 times 3.',
+  trick: ['Line the patterns up step by step', 'A adds 3. B adds 6.', 'Both start at 0', 'Every B is 2 times its A', '#6 = 2 × 3'],
+  pic: () => C.table([['A', 0, 3, 6, 9, 12], ['B', 0, 6, 12, 18, 24]]),
   gen(d, R) {
     const a = R.i(2, 6), k = R.i(2, d === 0 ? 3 : 5), b = a * k, cols = [0, 1, 2, 3, 4];
     const tbl = (q) => table([['A: add ' + a].concat(cols.map(i => a * i)), ['B: add ' + b].concat(cols.map(i => q && i === 4 ? '?' : b * i))]);
@@ -967,7 +991,8 @@ defs([
   } },
 
 { id: 'n_deccomp', s: 'count', g: 5, title: 'Compare decimals to thousandths', pre: ['f_dec100'], cc: ['5.NBT.A.3b'],
-  tip: 'Give every decimal three places: 0.4 = 0.400 and 0.47 = 0.470. Then compare the thousandths like whole numbers, starting with the biggest place.',
+  trick: ['Give every decimal three places', '#0.4 = 0.400', '#0.47 = 0.470', 'Compare like whole numbers', 'Start with the biggest place', '#400 < 470, so 0.4 < 0.47'],
+  pic: () => C.table([['number', '0.4', '0.47'], ['3 places', '0.400', '0.470'], ['read as', '400', '470']]),
   gen(d, R) {
     if (d === 2 && R.chance(0.6)) return digitProblem(R, 3, R.chance(0.5), 'n_deccomp');
     const t = R.i(2, 8), k = R.i(1, 9), n = d === 0 ? 3 : 4, W = d > 0 && R.chance(0.35) ? R.i(1, 5) * 1000 : 0;
@@ -979,7 +1004,8 @@ defs([
   } },
 
 { id: 'f_fracdiv', s: 'frac', g: 5, title: 'A fraction is a division', pre: ['m_remain'], cc: ['5.NF.B.3'],
-  tip: 'a ÷ b = a/b. 3 pizzas shared by 4 kids: cut each pizza into 4, and each kid gets one piece of each, 3/4 of a pizza. 7 ÷ 2 = 7/2 = 3 1/2.',
+  trick: ['#a ÷ b = a/b', '3 pizzas shared by 4 kids', 'Cut each pizza into 4', 'Each kid gets 1 piece of each', '#3 ÷ 4 = 3/4', '#7 ÷ 2 = 7/2 = 3 1/2'],
+  pic: () => piesSVG(3, 4),
   gen(d, R) {
     const shareSVG = (a, b) => { const w = 300 / b, h = 26; let s = SVG(310, a * (h + 8) + 4, 340); for (let r = 0; r < a; r++) for (let i = 0; i < b; i++) s += '<rect x="' + (4 + i * w).toFixed(1) + '" y="' + (2 + r * (h + 8)) + '" width="' + w.toFixed(1) + '" height="' + h + '" class="' + (i === 0 ? 'fig-on' : 'fig-cell') + '"/>'; return s + '</svg>'; };
     if (d === 0) {
@@ -1022,7 +1048,8 @@ defs([
   } },
 
 { id: 'g_fracarea', s: 'meas', g: 5, title: 'Area with fraction sides', pre: ['f_mult'], paper: true, cc: ['5.NF.B.4b'],
-  tip: 'Area is still length × width. 3/4 m by 2/3 m: the square meter is cut into 4 × 3 = 12 tiles and the rectangle covers 3 × 2 = 6, so 6/12 = 1/2 square meter.',
+  trick: ['Area is still length × width', '#3/4 × 2/3 = 6/12', 'Cut 1 square meter into 12 tiles', 'The rectangle covers 6 tiles', '#6/12 = 1/2 m²'],
+  pic: () => tileSVG(3, 4, 2, 3, 'm'),
   gen(d, R) {
     const U = R.pick([['m', 'square m', 'meter'], ['ft', 'square ft', 'foot'], ['yd', 'square yd', 'yard']]);
     if (d === 0) {
@@ -1052,7 +1079,8 @@ defs([
   } },
 
 { id: 'd_lineplot5', s: 'data', g: 5, title: 'Line plots: share it out', pre: ['f_addunlike', 'f_fracdiv'], paper: true, cc: ['5.MD.B.2'],
-  tip: 'Change every amount to the same bottom (eighths), add up each column (count × amount), then add the columns. To share it out equally, divide the total by how many there are.',
+  trick: ['Change every amount to eighths', 'Each column: count × amount', '#2 × 3/8 = 6/8', 'Add the columns: 18/8 in all', 'Share it equally? Divide by how many', '#18/8 ÷ 6 = 3/8'],
+  pic: () => linePlotSVG(0, 8, 1, { 1: 2, 3: 2, 4: 1, 6: 1 }, 'liters in each beaker'),
   gen(d, R) {
     let used, cnt, S, N, tries = 0;
     do {
@@ -1084,7 +1112,8 @@ defs([
   } },
 
 { id: 'g_cubes', s: 'meas', g: 5, title: 'Count the cubes', pre: ['m_groups'], cc: ['5.MD.C.4', '5.MD.C.5a'],
-  tip: 'Count one layer (rows × cubes in a row), then count the layers. Cubes hidden at the back still count: each layer is full. 4 × 3 in a layer, 2 layers: 24 cubes.',
+  trick: ['One layer: rows × cubes in a row', 'Then count the layers', 'Hidden cubes still count', 'Each layer is full', '#4 × 3 = 12', '#12 × 2 = 24'],
+  pic: () => { const c = []; for (let k = 0; k < 2; k++) for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) c.push([i, j, k]); return cubesSVG(c) + C.flowHTML('4 × 3', [['1 layer', '12'], ['2 layers', '24']]); },
   gen(d, R) {
     const box = (l, w, h) => { const c = []; for (let k = 0; k < h; k++) for (let j = 0; j < w; j++) for (let i = 0; i < l; i++) c.push([i, j, k]); return c; };
     if (d < 2) {
@@ -1107,7 +1136,8 @@ defs([
   } },
 
 { id: 'g_twoboxes', s: 'meas', g: 5, title: 'Two boxes stuck together', pre: [], paper: true, cc: ['5.MD.C.5c'],
-  tip: 'Split the solid into two boxes. Find each volume (length × width × height), then add. Missing edge? Use the whole length or height: take away the part you know.',
+  trick: ['Split the solid into two boxes', 'Find each volume: length × width × height', 'Then add the volumes', '#30 + 16 = 46', 'Missing edge? Use the whole length', 'Take away the part you know'],
+  pic: () => solidSVG([{ i0: 0, j0: 0, k0: 0, l: 3, w: 2, h: 5 }, { i0: 3, j0: 0, k0: 0, l: 4, w: 2, h: 2 }], 24, [{ p: [1.5, 2, 0], t: 3, dx: -8, dy: 22 }, { p: [7, 1, 0], t: 2, dx: 12, dy: 18, anc: 'start' }, { p: [0, 2, 2.5], t: 5, dx: -10, anc: 'end' }, { p: [5, 2, 0], t: 4, dx: -8, dy: 22 }, { p: [7, 0, 1], t: 2, dx: 10, anc: 'start' }]),
   gen(d, R) {
     const W = R.i(2, d === 0 ? 4 : 6), L1 = R.i(2, d === 0 ? 5 : 8), L2 = R.i(2, d === 0 ? 5 : 8), H1 = R.i(4, d === 0 ? 7 : 10), H2 = R.i(2, H1 - 2), T = L1 + L2, Dp = H1 - H2;
     const V1 = L1 * W * H1, V2 = L2 * W * H2, V = V1 + V2, a = Math.min(24, 230 / (T + W));

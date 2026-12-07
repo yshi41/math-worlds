@@ -254,7 +254,7 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
   check(await ev(p, () => document.querySelector('#nextQBtn').textContent === 'Watch a short lesson'), 'two shown answers in a round offer a help lesson (' + hid + ')');
   await next(p); await wait(100);
   check(await ev(p, () => !document.querySelector('#help').hidden && document.querySelectorAll('#hvBar i').length >= 4), 'the help lesson opens with a video of the trick and a worked example');
-  await until(() => ev(p, () => !document.querySelector('#hvAfter').hidden), 8000);
+  await until(() => ev(p, () => !document.querySelector('#hvAfter').hidden), 25000); /* the trick plays one short line to a frame */
   check(await ev(p, () => document.querySelectorAll('#hvStage .hv-f').length === document.querySelectorAll('#hvBar i').length && document.querySelector('#hvCap').textContent.length > 5), 'the video plays every frame with captions');
   await ev(p, () => document.querySelector('#hvDone').click()); await wait(50);
   check(await ev(p, () => !document.querySelector('#hlFeel').hidden && document.querySelectorAll('#hfBtns button').length === 3), 'after the video: did it make sense? (3 answers)');

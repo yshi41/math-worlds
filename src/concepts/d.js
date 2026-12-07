@@ -33,6 +33,7 @@ function factC(a, b) {
   return 'm_breakapart';
 }
 const zw = z => (z === 1 ? 'one zero' : z === 2 ? 'two zeros' : z === 3 ? 'three zeros' : z + ' zeros');
+const both = (...p) => '<div style="display:grid;gap:10px;justify-items:center;width:100%">' + p.join('') + '</div>';   /* two trick pictures, one above the other */
 const nonzero = (R, lo, hi) => { let v; do { v = R.i(lo, hi); } while (!v); return v; };
 
 /* ======================= Times & Dividing (5–8) ======================= */
@@ -41,7 +42,8 @@ const r10 = v => Math.round(v / 10) * 10, r100 = v => Math.round(v / 100) * 100;
 
 C.defs([
   { id: 'm_x99', s: 'mul', g: 5, title: 'Times 9, 99 and 999', pre: ['n_times10'],
-    tip: '99 is 100 take away 1. So 34 × 99 is 34 × 100 take away one 34: 3,400 − 34 = 3,366. ×9 and ×999 work the same way.',
+    trick: ['99 is 1 less than 100', 'Times 100 first', 'Then take away one 34', '#34 × 99 = 3,400 − 34', '#= 3,366', '×9 and ×999 work the same way'],
+    pic: () => C.flowHTML('34 × 99', [['× 100', '3,400'], ['− 34', '3,366']]),
     gen(d, R) {
       const k = d === 0 ? 9 : d === 1 ? 99 : R.pick([999, 99]);
       const a = d === 0 ? R.i(12, 49) : d === 1 ? R.i(12, 89) : k === 999 ? R.i(12, 89) : R.i(102, 480);
@@ -59,7 +61,8 @@ C.defs([
     } },
 
   { id: 'm_div5', s: 'mul', g: 5, title: 'Divide by 5 and by 25', pre: ['f_decx10'],
-    tip: '÷5: double it, then ÷10 (5 is half of 10). 135 ÷ 5: 270, then 27. ÷25: times 4, then ÷100 (4 quarters in a dollar).',
+    trick: ['5 is half of 10', 'Double it first', 'Then ÷ 10', '#135 ÷ 5 → 270 → 27', 'For ÷ 25: × 4 → ÷ 100', '4 quarters make a dollar'],
+    pic: () => C.flowHTML('135 ÷ 5', [['double', '270'], ['÷ 10', '27']]),
     gen(d, R) {
       if (d < 2) {
         const a = d === 0 ? 5 * R.i(11, 49) : R.i(41, 499);
@@ -84,7 +87,8 @@ C.defs([
     } },
 
   { id: 'm_divzeros', s: 'mul', g: 5, title: 'Cross off zeros first', pre: ['n_times10'],
-    tip: 'Cross off the same number of zeros from both numbers first. 2,400 ÷ 60 is the same as 240 ÷ 6, which is 40.',
+    trick: ['Cross off zeros first', 'Take the same number from each', '#2,400 ÷ 60 = 240 ÷ 6', 'Then do the easy fact', '#240 ÷ 6 = 40'],
+    pic: () => C.flowHTML('2,40<s>0</s> ÷ 6<s>0</s>', [['cross off', '240 ÷ 6'], ['easy fact', '40']]),
     gen(d, R) {
       const b = d === 2 ? R.pick([2, 3, 4, 5, 6, 7, 8, 9, 11, 12]) : R.i(2, 9), q = d === 2 ? R.pick([2, 3, 4, 5, 6, 7, 8, 9, 11, 12]) : R.i(2, 9);
       const dz = d === 2 ? 2 : 1, az = d === 0 ? 1 : d === 1 ? R.i(2, 3) : R.i(3, 4);
@@ -101,7 +105,8 @@ C.defs([
     } },
 
   { id: 'm_x15', s: 'mul', g: 5, title: 'Times 15: ×10 plus half', pre: ['f_half'],
-    tip: '15 is 10 + 5, and 5 is half of 10. So 24 × 15: 24 × 10 = 240, half of 240 is 120, and 240 + 120 = 360.',
+    trick: ['15 is 10 + 5', '5 is half of 10', 'Times 10 first', 'Add half of that', '#24 × 15 = 240 + 120', '#= 360'],
+    pic: () => C.flowHTML('24 × 15', [['× 10', '240'], ['+ half (120)', '360']]),
     gen(d, R) {
       const a = d === 0 ? 2 * R.i(6, 24) : d === 1 ? R.i(13, 99) : R.i(102, 480);
       if (a % 10 === 0) return null;
@@ -115,7 +120,8 @@ C.defs([
     } },
 
   { id: 'm_x11big', s: 'mul', g: 5, title: 'Times 11 with carrying', pre: ['a_regroup'],
-    tip: '75 × 11: write 7 and 5 on the outside, 7 + 5 = 12 in the middle. 12 is too big, so keep 2 and carry 1 onto the 7: 825.',
+    trick: ['Write the two digits apart', 'Add them for the middle', '#7 + 5 = 12', 'Too big? Keep the 2', 'Carry the 1 onto the 7', '#75 × 11 = 825'],
+    pic: () => C.flowHTML('75 × 11', [['split', '7 _ 5'], ['7 + 5', '7 12 5'], ['carry 1', '825']]),
     gen(d, R) {
       let v;
       if (d < 2) { const t = R.i(d === 0 ? 2 : 3, 9), o = d === 0 ? R.i(10 - t, Math.min(9, 12 - t)) : R.i(Math.max(1, 10 - t), 9); v = 10 * t + o; if (t + o < 10) return null; }
@@ -137,7 +143,8 @@ C.defs([
     } },
 
   { id: 'm_est', s: 'mul', g: 5, title: 'Estimate: round, then multiply', pre: ['n_round100'],
-    tip: 'Round to friendly numbers first, then use the easy fact. 48 × 31 is about 50 × 30 = 1,500.',
+    trick: ['Round each number first', 'Use friendly numbers', '#48 → 50 and 31 → 30', 'Then use the easy fact', '#50 × 30 = 1,500', 'So 48 × 31 is about 1,500'],
+    pic: () => C.flowHTML('48 × 31', [['round', '50 × 30'], ['5 × 3 = 15', '1,500']]),
     gen(d, R) {
       const okT = v => v % 10 !== 0 && v % 10 !== 5;
       if (d === 0) {
@@ -173,7 +180,8 @@ C.defs([
     } },
 
   { id: 'm_teens', s: 'mul', g: 6, title: 'Teens times teens', pre: [],
-    tip: '13 × 14: add 13 and the 4 (17), times 10 (170), then add 3 × 4 = 12. So 182. In the twenties, times 20 instead.',
+    trick: ['Add 13 and the 4 from 14', 'Times 10', '#17 × 10 = 170', 'Add the ones times the ones', '#170 + 3 × 4 = 182', 'In the twenties: times 20'],
+    pic: () => C.flowHTML('13 × 14', [['13 + 4', '17'], ['× 10', '170'], ['+ 3 × 4', '182']]),
     gen(d, R) {
       let T = 10, a, b;
       if (d === 0) { a = R.i(11, 15); b = R.i(11, 15); if ((a % 10) * (b % 10) >= 10) return null; }
@@ -192,7 +200,8 @@ C.defs([
     } },
 
   { id: 'm_sq5', s: 'mul', g: 6, title: 'Squares ending in 5', pre: ['w_exp'],
-    tip: '35²: cover the 5, take the 3, times the next number up: 3 × 4 = 12. Then write 25 on the end: 1,225.',
+    trick: ['Cover the 5', 'Take the 3', 'Times the next number up', '#3 × 4 = 12', 'Write 25 on the end', '#35² = 1,225'],
+    pic: () => C.flowHTML('35²', [['3 × 4', '12'], ['25 on the end', '1,225']]),
     gen(d, R) {
       let n, dec = false;
       if (d === 0) n = R.i(1, 9); else if (d === 1) { if (R.chance(.6)) n = R.i(6, 12); else { n = R.i(1, 4); dec = true; } }
@@ -210,7 +219,8 @@ C.defs([
     } },
 
   { id: 'm_nearsq', s: 'mul', g: 7, title: 'Squares near a known square', pre: ['w_exp'],
-    tip: '51² = 50² + 2 × 50 × 1 + 1² = 2,500 + 100 + 1 = 2,601. 49² = 2,500 − 100 + 1 = 2,401. The little square is always added.',
+    trick: ['Start from the square you know', 'Find the middle part', '#2 × 50 × 1 = 100', 'Always add the little square 1²', '#51² = 2,500 + 100 + 1', '#49² = 2,500 − 100 + 1'],
+    pic: () => C.flowHTML('51²', [['50²', '2,500'], ['+ 100', '2,600'], ['+ 1²', '2,601']]),
     gen(d, R) {
       if (d === 2 && R.chance(.5)) {
         const n = R.i(21, 79); if (n % 10 === 0) return null;
@@ -238,7 +248,8 @@ C.defs([
     } },
 
   { id: 'm_near100', s: 'mul', g: 7, title: 'Numbers near 100', pre: ['n_intmul'],
-    tip: '97 × 96: the gaps below 100 are 3 and 4. 97 − 4 = 93 (hundreds), and 3 × 4 = 12, so 9,312.',
+    trick: ['Find each gap below 100: 3 and 4', 'Take a gap from the other number', '#97 − 4 = 93', 'Multiply the gaps', '#3 × 4 = 12', 'Write 93 then 12: 9,312'],
+    pic: () => C.flowHTML('97 × 96', [['97 − 4', '93'], ['then 3 × 4', '9,312']]),
     gen(d, R) {
       let a, b;
       if (d === 0) { const [p, q] = R.pick([[1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [2, 2], [2, 3], [2, 4], [3, 3], [1, 9]]); const s = R.chance(.5); a = 100 - (s ? p : q); b = 100 - (s ? q : p); }
@@ -260,7 +271,8 @@ C.defs([
     } },
 
   { id: 'm_diffsq', s: 'mul', g: 8, title: 'Around a middle: 47 × 53', pre: ['w_exp'],
-    tip: '47 and 53 are both 3 away from 50. So 47 × 53 = 50² − 3² = 2,500 − 9 = 2,491.',
+    trick: ['Find the middle: 50', 'Each number is 3 away', 'Square the middle', 'Take away the gap squared', '#47 × 53 = 50² − 3²', '#= 2,500 − 9 = 2,491'],
+    pic: () => both(C.numLineSVG(40, 60, 1, [{ v: 47, t: '47' }, { v: 50, t: '50' }, { v: 53, t: '53' }], 10), C.flowHTML('47 × 53', [['50² − 3²', '2,500 − 9'], ['', '2,491']])),
     gen(d, R) {
       let m, k;
       if (d === 0) { m = 10 * R.i(2, 9); k = R.i(1, 3); }
@@ -283,7 +295,8 @@ const why = (s, w) => s + '   (' + w + ')';   /* a written line with its reason 
 
 C.defs([
   { id: 'n_decplace', s: 'count', g: 5, title: 'Tenths, hundredths, thousandths', pre: ['f_dec10'],
-    tip: 'After the point come tenths, then hundredths, then thousandths. In 3.472 the 7 is worth 7 hundredths = 0.07.',
+    trick: ['After the point: tenths', 'Next: hundredths', 'Next: thousandths', 'In 3.472 the 7 is in hundredths', 'So the 7 is worth 0.07'],
+    pic: () => C.splitHTML('3.472', ['3', '0.4', '0.07', '0.002'], { op: '+' }),
     gen(d, R) {
       if (d === 0 || (d === 1 && R.chance(.5))) {
         const k = d === 0 ? 2 : 3, ds = [R.i(1, 9)]; for (let i = 0; i < k; i++) ds.push(R.i(1, 9));
@@ -331,7 +344,8 @@ C.defs([
     } },
 
   { id: 'n_decround', s: 'count', g: 5, title: 'Round decimals', pre: [],
-    tip: 'Look one place past where you round. 5 or more rounds up, less than 5 rounds down. 3.47 to the nearest tenth: the 7 rounds up, so 3.5.',
+    trick: ['Look one place past where you round', '5 or more: round up', 'Less than 5: round down', '3.47 to tenths: the 7 rounds up', '#3.47 → 3.5'],
+    pic: () => C.numLineSVG(3.4, 3.5, 0.01, [{ v: 3.47, t: '3.47' }], 0.05),
     gen(d, R) {
       let k, X;
       if (d === 0) { k = 1; X = R.i(1, 40) * 10 + R.i(1, 9); }
@@ -353,7 +367,8 @@ C.defs([
     } },
 
   { id: 'n_neg', s: 'count', g: 6, title: 'Negative numbers on the line', pre: [],
-    tip: 'Numbers below zero are negative. To find the distance from −4 to 3, count to zero, then on: 4 + 3 = 7.',
+    trick: ['Below zero is negative', 'From −4 to 3: hop to zero', 'Then hop on to 3', 'Add the two hops', '#4 + 3 = 7'],
+    pic: () => C.hopsSVG(-4, [4, 3], { fmt: C.num }),
     gen(d, R) {
       const line = (pts) => numLineSVG(-10, 10, 1, pts.map(v => ({ v, t: num(v) })), 5);
       if (d === 0) {
@@ -405,7 +420,8 @@ C.defs([
     } },
 
   { id: 'n_abs', s: 'count', g: 6, title: 'Absolute value', pre: [],
-    tip: 'The absolute value |−7| is the distance from 0, so it is never negative: |−7| = 7 and |7| = 7. Work inside the bars first.',
+    trick: ['|−7| means the distance from 0', 'A distance is never negative', '#|−7| = 7', '#|7| = 7', 'Work inside the bars first'],
+    pic: () => C.hopsSVG(-7, [7, 7], { fmt: C.num }),
     gen(d, R) {
       const bar = v => '|' + v + '|';
       if (d === 0) {
@@ -446,7 +462,8 @@ C.defs([
     } },
 
   { id: 'n_intadd', s: 'count', g: 7, title: 'Add positive and negative numbers', pre: [], paper: true,
-    tip: 'Same signs: add the sizes and keep the sign (−3 + −5 = −8). Different signs: take away the sizes, and the bigger size wins (−9 + 4 = −5).',
+    trick: ['Same signs: add the sizes', 'Keep the sign', '#−3 + −5 = −8', 'Different signs: take away the sizes', 'The bigger size wins the sign', '#−9 + 4 = −5'],
+    pic: () => both(C.hopsSVG(-3, [-5], { fmt: C.num }), C.hopsSVG(-9, [4], { fmt: C.num })),
     gen(d, R) {
       if (d < 2) {
         const lim = d === 0 ? 9 : 60, lo = d === 0 ? 1 : 5;
@@ -485,7 +502,8 @@ C.defs([
     } },
 
   { id: 'n_intsub', s: 'count', g: 7, title: 'Subtract: add the opposite', pre: [], paper: true,
-    tip: 'Taking away a number is adding its opposite. 4 − (−6) = 4 + 6 = 10, and −2 − 5 = −2 + (−5) = −7.',
+    trick: ['Taking away = adding the opposite', 'Change − to +', 'Flip the sign of the second number', '#4 − (−6) = 4 + 6 = 10', '#−2 − 5 = −2 + (−5)', '#= −7'],
+    pic: () => C.flowHTML('4 − (−6)', [['flip', '4 + 6'], ['add', '10']]),
     gen(d, R) {
       if (d < 2 || R.chance(.6)) {
         const lim = d === 0 ? 9 : d === 1 ? 40 : 150, lo = d === 2 ? 20 : 1;
@@ -507,7 +525,8 @@ C.defs([
     } },
 
   { id: 'n_intmul', s: 'count', g: 7, title: 'Times and divide with negatives', pre: ['m_divfam'], paper: true,
-    tip: 'Do the sizes, then the sign: one negative makes a negative, two negatives make a positive. (−3) × 4 = −12 and (−6) × (−2) = 12.',
+    trick: ['Multiply the sizes first', 'Then pick the sign', 'One negative: negative', 'Two negatives: positive', '#(−3) × 4 = −12', '#(−6) × (−2) = 12'],
+    pic: () => C.table([['×', '+', '−'], ['+', '+', '−'], ['−', '−', '+']]),
     gen(d, R) {
       const sgnWord = k => k % 2 ? 'odd, so negative' : 'even, so positive';
       if (d === 0 || (d === 1 && R.chance(.5))) {
@@ -557,7 +576,8 @@ const sj = v => (v < 0 ? num(v) : '+' + num(v));
 
 C.defs([
   { id: 'p_gauss', s: 'pat', g: 6, title: 'Add a long list: pair the ends', pre: ['a_friendly'],
-    tip: '1 + 2 + … + 100: pair the ends. 1 + 100, 2 + 99, 3 + 98 all make 101. There are 50 pairs, so 50 × 101 = 5,050.',
+    trick: ['Pair the ends', '#1 + 100 = 101', '#2 + 99 = 101', 'Every pair makes 101', 'There are 50 pairs', '#50 × 101 = 5,050'],
+    pic: () => C.table([['', 1, 2, 3, '…'], ['+', 100, 99, 98, '…'], ['=', 101, 101, 101, '…']]),
     gen(d, R) {
       let a, b, step = 1;
       if (d === 0) { a = 1; b = 2 * R.i(5, 20); }
@@ -579,7 +599,8 @@ C.defs([
     } },
 
   { id: 'p_oddsum', s: 'pat', g: 6, title: 'Odd numbers add up to squares', pre: ['m_squares'],
-    tip: 'Add the first few odd numbers and you get a square: 1 + 3 + 5 + 7 = 16 = 4 × 4. The first 10 odd numbers add to 10 × 10 = 100.',
+    trick: ['Add the first odd numbers', 'The total is a square', '#1 + 3 + 5 = 9 = 3 × 3', '3 odd numbers make 3 × 3', '10 odd numbers make 10 × 10', '#10 × 10 = 100'],
+    pic: () => both(C.dotsSVG(3, 3), C.flowHTML('1', [['+ 3', '4'], ['+ 5', '9']])),
     gen(d, R) {
       if (d === 2 && R.chance(.5)) {
         if (R.chance(.5)) {
@@ -604,7 +625,8 @@ C.defs([
     } },
 
   { id: 'p_fib', s: 'pat', g: 6, title: 'Add the two before', pre: ['a_split'],
-    tip: 'Each number is the sum of the two before it: 2, 3, 5, 8, 13. Going backwards, take away: the number before 8, 13 is 13 − 8 = 5.',
+    trick: ['Add the two numbers before', '#2, 3, 5, 8, 13', '#5 + 8 = 13', 'Going backwards? Take away', '#13 − 8 = 5'],
+    pic: () => both(seqB([2, 3, 5, 8, 13]), C.flowHTML('5 + 8', [['add', '13']])),
     gen(d, R) {
       const a = d === 0 ? R.i(1, 6) : R.i(1, 12), b = d === 0 ? R.i(1, 6) : R.i(1, 12), t = [a, b];
       while (t.length < 8) t.push(t[t.length - 1] + t[t.length - 2]);
@@ -639,7 +661,8 @@ C.defs([
     } },
 
   { id: 'p_lastdigit', s: 'pat', g: 7, title: 'Last digits of powers repeat', pre: ['w_exp', 'fa_units'],
-    tip: 'Last digits of powers repeat. 2, 4, 8, 16, 32: the last digits go 2, 4, 8, 6, 2, … every 4. So 2¹⁰ ends like 2²: in 4.',
+    trick: ['Watch only the last digit', 'Last digits: 2, 4, 8, 6', 'The cycle repeats every 4', '#10 ÷ 4 = 2 r 2', '2¹⁰ ends like 2²', 'So 2¹⁰ ends in 4'],
+    pic: () => C.table([['power', '2¹', '2²', '2³', '2⁴'], ['ends in', 2, 4, 8, 6]]),
     gen(d, R) {
       const CY = { 2: [2, 4, 8, 6], 3: [3, 9, 7, 1], 7: [7, 9, 3, 1], 8: [8, 4, 2, 6], 4: [4, 6], 9: [9, 1] };
       const u = d === 0 ? R.pick([2, 3]) : R.pick([2, 3, 4, 7, 8, 9]), base = d === 2 ? 10 * R.i(1, 12) + u : u;
@@ -656,7 +679,8 @@ C.defs([
     } },
 
   { id: 'p_cycle', s: 'pat', g: 7, title: 'Repeating cycles: the 100th one', pre: ['m_remain'],
-    tip: 'A pattern that repeats every 3: divide by 3 and look at the remainder. 100 ÷ 3 = 33 r 1, so the 100th item is the 1st of the pattern.',
+    trick: ['The pattern repeats every 3', 'Divide by 3', 'Look at the remainder', '#100 ÷ 3 = 33 r 1', 'Remainder 1: the 1st one', 'No remainder: the last one'],
+    pic: () => both(seqB([4, 7, 2, 4, 7, 2, '…']), C.flowHTML('100 ÷ 3', [['', '33 r 1'], ['1st one', '4']])),
     gen(d, R) {
       const pick = (L) => { let c; do { c = Array.from({ length: L }, () => R.i(1, 9)); } while (new Set(c).size < L); return c; };
       const kind = d === 0 ? 0 : d === 1 ? R.pick([0, 1]) : R.pick([2, 3]);
@@ -695,7 +719,8 @@ C.defs([
     } },
 
   { id: 'p_nth', s: 'pat', g: 8, title: 'The nth term: start + (n − 1) jumps', pre: ['x_eval'], paper: true,
-    tip: '3, 7, 11, 15, …: the jump is 4. The 20th term is 19 jumps after the 1st: 3 + 19 × 4 = 79.',
+    trick: ['Find the jump', '#3 → 7 → 11 → 15', 'The jump is 4', 'The 20th term is 19 jumps on', 'Start + (n − 1) jumps', '#3 + 19 × 4 = 79'],
+    pic: () => C.hopsSVG(3, [4, 4, 4]),
     gen(d, R) {
       const s = d === 0 ? R.i(1, 12) : R.i(-20, 50), j = d === 0 ? R.i(2, 6) : (R.chance(.5) ? -1 : 1) * R.i(2, 9), T = k => s + (k - 1) * j;
       const show = [T(1), T(2), T(3), T(4)];
@@ -724,7 +749,8 @@ C.defs([
     } },
 
   { id: 'p_geo', s: 'pat', g: 8, title: 'Multiply patterns: ×r each time', pre: ['w_exp'],
-    tip: '3, 6, 12, 24: each term is 2 times the one before. The 7th term is 6 doublings after 3: 3 × 2⁶ = 192.',
+    trick: ['Each term is × 2', '#3, 6, 12, 24', 'The 7th term: 6 doublings after 3', '#3 × 2⁶ = 192'],
+    pic: () => C.flowHTML('3', [['× 2', '6'], ['× 2', '12'], ['× 2', '24']]),
     gen(d, R) {
       if (d === 0) {
         if (R.chance(.3)) { const end = R.i(1, 9), t = [end * 16, end * 8, end * 4, end * 2], ans = end;
@@ -761,7 +787,8 @@ C.defs([
     } },
 
   { id: 'p_diffs', s: 'pat', g: 9, title: 'Second differences', pre: [], paper: true,
-    tip: '2, 5, 10, 17, 26: the jumps are 3, 5, 7, 9 and they grow by 2. Next jump 11, so the next term is 37.',
+    trick: ['Find the jumps', '#2, 5, 10, 17, 26', 'Jumps: 3, 5, 7, 9', 'The jumps grow by 2', 'Next jump: 11', '#26 + 11 = 37'],
+    pic: () => C.hopsSVG(10, [7, 9, 11]),
     gen(d, R) {
       const s2 = d === 0 ? R.pick([1, 2]) : (R.chance(.25) ? -1 : 1) * R.i(2, 5), f = d === 0 ? R.i(1, 5) : R.i(-6, 8), t0 = d === 0 ? R.i(0, 10) : R.i(-10, 20);
       const t = [t0]; let jmp = f; for (let i = 0; i < 9; i++) { t.push(t[t.length - 1] + jmp); jmp += s2; }
@@ -788,7 +815,8 @@ C.defs([
     } },
 
   { id: 'p_recursive', s: 'pat', g: 10, title: 'Recursive rules', pre: ['x_eval'], paper: true,
-    tip: 'A recursive rule makes each term from the one before. a₁ = 3 and aₙ = 2aₙ₋₁ + 1: 3, then 2 × 3 + 1 = 7, then 2 × 7 + 1 = 15.',
+    trick: ['Each term comes from the one before', '#a₁ = 3, aₙ = 2aₙ₋₁ + 1', 'Put the last term into the rule', '#2 × 3 + 1 = 7', '#2 × 7 + 1 = 15'],
+    pic: () => C.flowHTML('3', [['× 2 + 1', '7'], ['× 2 + 1', '15']]),
     gen(d, R) {
       const A = k => sub('a', k), An = sub('a', 'n'), An1 = sub('a', 'n' + MINUS + '1'), An2 = sub('a', 'n' + MINUS + '2');
       if (d === 2 && R.chance(.5)) {
@@ -820,7 +848,8 @@ C.defs([
     } },
 
   { id: 'p_series', s: 'pat', g: 11, title: 'Sum a same-jump series', pre: [], paper: true,
-    tip: 'Sum = how many terms × the average of the first and last. 4 + 7 + … + 31: 10 terms, average (4 + 31) ÷ 2 = 17.5, sum 175.',
+    trick: ['Count the terms: 10', 'Average the first and last', '#(4 + 31) ÷ 2 = 17.5', 'Times the number of terms', '#10 × 17.5 = 175'],
+    pic: () => C.flowHTML('4 + 7 + … + 31', [['average', '17.5'], ['× 10 terms', '175']]),
     gen(d, R) {
       let a, j, N, text, mult = null;
       if (d === 0) { a = R.i(1, 9); j = R.i(2, 5); N = R.i(8, 20); }
@@ -839,7 +868,8 @@ C.defs([
     } },
 
   { id: 'p_geoseries', s: 'pat', g: 11, title: 'Geometric series', pre: ['f_divfrac'], paper: true,
-    tip: 'Finite: sum = (next term − first) ÷ (r − 1), so 1 + 2 + 4 + … + 128 = 255. Forever with |r| < 1: sum = first ÷ (1 − r), so 8 + 4 + 2 + … = 16.',
+    trick: ['Finite: the next term minus the first', 'Then divide by r − 1', '#1 + 2 + … + 128 = 255', 'Forever with |r| < 1:', 'First term ÷ (1 − r)', '#8 + 4 + 2 + … = 16'],
+    pic: () => both(C.flowHTML('1 + … + 128', [['(256 − 1) ÷ 1', '255']]), C.flowHTML('8 + 4 + 2 + …', [['8 ÷ ½', '16']])),
     gen(d, R) {
       if (d === 0 || (d === 2 && R.chance(.3))) {
         const a = d === 0 ? R.pick([1, 2, 3, 5]) : R.i(2, 6), r = d === 0 ? R.pick([2, 2, 3]) : R.pick([3, 4]), N = d === 0 ? R.i(4, 7) : R.i(5, 6);
@@ -874,7 +904,8 @@ const fsl = (a, b) => a + '/' + b;   /* a fraction written inside a power */
 
 C.defs([
   { id: 'w_pow10', s: 'pow', g: 5, title: 'Powers of 10: count the zeros', pre: ['n_times10'],
-    tip: '10⁴ is four 10s multiplied: 1 followed by 4 zeros, 10,000. 3.6 × 10³: move the point 3 places right, 3,600.',
+    trick: ['10⁴ is four 10s multiplied', 'The power counts the zeros', '#10⁴ = 10,000', 'Times 10³? Move the point 3 right', '#3.6 × 10³ = 3,600'],
+    pic: () => C.flowHTML('3.6', [['× 10', '36'], ['× 10', '360'], ['× 10', '3,600']]),
     gen(d, R) {
       if (d === 0) {
         const n = R.i(2, 8), V = P(10, n);
@@ -911,7 +942,8 @@ C.defs([
     } },
 
   { id: 'w_exp', s: 'pow', g: 6, title: 'Powers: repeated multiplying', pre: ['m_squares'],
-    tip: '2⁵ means five 2s multiplied: 2 × 2 × 2 × 2 × 2. Build it up: 2 → 4 → 8 → 16 → 32. It is not 2 × 5.',
+    trick: ['2⁵ means five 2s multiplied', '#2 × 2 × 2 × 2 × 2', 'Build up one step at a time', '#2 → 4 → 8 → 16 → 32', '2⁵ is not 2 × 5'],
+    pic: () => C.flowHTML('2', [['× 2', '4'], ['× 2', '8'], ['× 2', '16'], ['× 2', '32']]),
     gen(d, R) {
       const val = (b, e) => {
         const V = P(b, e);
@@ -945,7 +977,8 @@ C.defs([
     } },
 
   { id: 'w_roots', s: 'pow', g: 6, title: 'Square roots and cube roots', pre: ['m_squares'],
-    tip: '√144 asks: what times itself is 144? 12. ∛27 asks: what times itself three times is 27? 3. For √576: 576 ends in 6, so the root ends in 4 or 6: 24.',
+    trick: ['√ asks: what times itself?', '#12 × 12 = 144', '∛ asks: what times itself 3 times?', '#3 × 3 × 3 = 27', 'Ends in 6? Try 4 or 6', '#√576 = 24'],
+    pic: () => both(C.flowHTML('√144', [['? × ? = 144', '12']]), C.flowHTML('∛27', [['? × ? × ? = 27', '3']])),
     gen(d, R) {
       const ENDS = { 1: [1, 9], 4: [2, 8], 5: [5], 6: [4, 6], 9: [3, 7], 0: [0] };
       if (d === 0) { const k = R.i(2, 12), n = k * k;
@@ -991,7 +1024,8 @@ C.defs([
     } },
 
   { id: 'w_sqrtest', s: 'pow', g: 8, title: 'Estimate square roots', pre: [],
-    tip: '√50 is between √49 = 7 and √64 = 8. 50 is much closer to 49, so √50 is about 7.',
+    trick: ['Find the squares on each side', '#49 < 50 < 64', '#7 < √50 < 8', '50 is much closer to 49', 'So √50 is about 7'],
+    pic: () => C.numLineSVG(7, 8, 0.1, [{ v: 7.07, t: '√50' }], 1),
     gen(d, R) {
       const near = n => { const k = Math.floor(Math.sqrt(n)); return n - k * k <= (k + 1) * (k + 1) - n ? k : k + 1; };
       if (d === 2 && R.chance(.5)) {
@@ -1017,7 +1051,8 @@ C.defs([
     } },
 
   { id: 'w_sci', s: 'pow', g: 8, title: 'Scientific notation', pre: ['f_decx10'], paper: true,
-    tip: 'Scientific notation is a number from 1 to 10 times a power of 10. 3,200,000 = 3.2 × 10⁶ (the point moves 6 places). 0.00052 = 5.2 × 10⁻⁴.',
+    trick: ['A number from 1 to 10', 'Times a power of 10', 'Count how far the point moves', '#3,200,000 = 3.2 × 10⁶', 'Small numbers get a negative power', '#0.00052 = 5.2 × 10⁻⁴'],
+    pic: () => both(C.flowHTML('3,200,000', [['6 places', '3.2 × 10⁶']]), C.flowHTML('0.00052', [['4 places', '5.2 × 10⁻⁴']])),
     gen(d, R) {
       const A = R.i(12, 99); if (A % 10 === 0) return null;
       const a = A / 10;
@@ -1063,7 +1098,8 @@ C.defs([
     } },
 
   { id: 'w_rules', s: 'pow', g: 8, title: 'Exponent rules', pre: [], paper: true,
-    tip: 'Same base: multiply → add the powers (x³ · x⁴ = x⁷), divide → take away (x⁹ ÷ x⁴ = x⁵), power of a power → multiply ((x³)⁴ = x¹²).',
+    trick: ['Same base, multiply: add the powers', '#x³ · x⁴ = x⁷', 'Divide: take away the powers', '#x⁹ ÷ x⁴ = x⁵', 'Power of a power: multiply', '#(x³)⁴ = x¹²'],
+    pic: () => C.table([['x³ · x⁴', '3 + 4', 'x⁷'], ['x⁹ ÷ x⁴', '9 − 4', 'x⁵'], ['(x³)⁴', '3 × 4', 'x¹²']]),
     gen(d, R) {
       const X = R.pick(['x', 'a', 'y', 2, 3, 5, 10]);
       const ask = (lhs, ans, how, steps, traps, unk) => ({ text: 'Fill in the power: ' + B(lhs + ' = ' + pw(unk || X, '?')), ans, how, steps, traps: TR(traps) });
@@ -1108,7 +1144,8 @@ C.defs([
     } },
 
   { id: 'w_negexp', s: 'pow', g: 8, title: 'Zero and negative powers', pre: [],
-    tip: 'Any number (not 0) to the power 0 is 1. A negative power means one over: 2⁻³ = 1/2³ = 1/8. It is never a negative number.',
+    trick: ['Power 0 gives 1 (base not 0)', '#2⁰ = 1', 'A negative power means one over', '#2⁻³ = 1/2³ = 1/8', 'The answer is never negative'],
+    pic: () => C.flowHTML('2¹ = 2', [['÷ 2', '2⁰ = 1'], ['÷ 2', '2⁻¹ = ½'], ['÷ 2', '2⁻² = ¼'], ['÷ 2', '2⁻³ = ⅛']]),
     gen(d, R) {
       if (d === 0) {
         if (R.chance(.5)) { const v = R.i(2, 99), k = R.i(2, 20);
@@ -1158,7 +1195,8 @@ C.defs([
     } },
 
   { id: 'w_radical', s: 'pow', g: 9, title: 'Simplify square roots', pre: ['fa_primefact'], paper: true,
-    tip: 'Pull out the biggest square: √72 = √(36 × 2) = √36 × √2 = 6√2.',
+    trick: ['Find the biggest square factor', '#72 = 36 × 2', 'Split the root', '#√72 = √36 × √2', 'Take the root of the square', '#= 6√2'],
+    pic: () => C.flowHTML('√72', [['36 × 2', '√36 × √2'], ['√36 = 6', '6√2']]),
     gen(d, R) {
       const smaller = (k, m) => { for (let s = k - 1; s > 1; s--) if (k % s === 0) return s; return null; };
       if (d < 2) {
@@ -1197,7 +1235,8 @@ C.defs([
     } },
 
   { id: 'w_fracexp', s: 'pow', g: 10, title: 'Fraction powers: roots', pre: [], paper: true,
-    tip: 'The bottom of the fraction is the root, the top is the power: 8^(2/3) = (∛8)² = 2² = 4. Root first keeps the numbers small.',
+    trick: ['Bottom of the fraction: the root', 'Top of the fraction: the power', '#8^(2/3) = (∛8)²', '#= 2² = 4', 'Take the root first', 'Root first keeps numbers small'],
+    pic: () => C.flowHTML('8<sup>2/3</sup>', [['∛ first', '2'], ['square', '4']]),
     gen(d, R) {
       const rootOf = (b, n) => (n === 2 ? rt(num(b)) : rt(num(b), n)), rName = n => (n === 2 ? 'square root' : n === 3 ? 'cube root' : n + 'th root');
       if (d === 0) {
@@ -1235,7 +1274,8 @@ C.defs([
     } },
 
   { id: 'w_expeq', s: 'pow', g: 10, title: 'Make the bases match', pre: ['x_onestep'], paper: true,
-    tip: 'Write both sides as powers of the same number, then set the powers equal. 4ˣ = 32: (2²)ˣ = 2⁵, so 2x = 5 and x = 5/2.',
+    trick: ['Write both sides with the same base', 'Then set the powers equal', '#4ˣ = 32', '#(2²)ˣ = 2⁵', '#2x = 5, x = 5/2'],
+    pic: () => C.flowHTML('4ˣ = 32', [['base 2', '2²ˣ = 2⁵'], ['match powers', '2x = 5'], ['÷ 2', 'x = 5/2']]),
     gen(d, R) {
       const F = { type: 'frac' };
       if (d === 0) {
@@ -1280,7 +1320,8 @@ C.defs([
     } },
 
   { id: 'w_growth', s: 'pow', g: 10, title: 'Doubling and half-life', pre: [], paper: true,
-    tip: 'Count the doublings or halvings, then multiply or divide by 2 that many times. 640 g with a half-life of 3 days, after 12 days: 4 halvings, 40 g.',
+    trick: ['Count the halvings (or doublings)', 'Half-life 3 days, after 12 days:', '#12 ÷ 3 = 4', 'Halve 4 times', '#640 ÷ 2⁴ = 40', 'Doubling? Times 2 each time'],
+    pic: () => C.flowHTML('640 g', [['3 days', '320 g'], ['3 days', '160 g'], ['3 days', '80 g'], ['3 days', '40 g']]),
     gen(d, R) {
       if (d === 0 || (d === 1 && R.chance(.5))) {
         const per = d === 0 ? 60 : R.pick([15, 20, 30]), hrs = d === 0 ? R.i(2, 5) : R.i(1, 2), n = hrs * 60 / per, s = d === 0 ? 5 * R.i(2, 20) : R.i(2, 12), ans = s * P(2, n);
@@ -1304,7 +1345,8 @@ C.defs([
     } },
 
   { id: 'w_log', s: 'pow', g: 10, title: 'Logs: what power?', pre: [],
-    tip: 'log₂ 32 asks: 2 to what power is 32? 2⁵ = 32, so log₂ 32 = 5. log₁₀ 0.01 = −2, because 10⁻² = 0.01.',
+    trick: ['A log asks: what power?', 'log₂ 32: 2 to what power?', '#2⁵ = 32 → log₂ 32 = 5', '#log₁₀ 0.01 = −2', 'Because 10⁻² = 0.01'],
+    pic: () => C.table([['n', 3, 4, 5], ['2ⁿ', 8, 16, 32]]),
     gen(d, R) {
       const F = { type: 'frac' };
       if (d === 0) {
@@ -1349,7 +1391,8 @@ C.defs([
     } },
 
   { id: 'w_logrules', s: 'pow', g: 11, title: 'Log rules', pre: [], paper: true,
-    tip: 'Adding logs multiplies the insides, subtracting divides, and a power inside comes out front: log 4 + log 25 = log 100 = 2; log₂ 8⁵ = 5 log₂ 8 = 15.',
+    trick: ['Adding logs: multiply the insides', 'Taking away logs: divide the insides', 'A power inside comes out front', '#log 4 + log 25', '#= log 100 = 2', '#log₂ 8⁵ = 5 log₂ 8 = 15'],
+    pic: () => C.table([['log a + log b', 'log (a × b)'], ['log a − log b', 'log (a ÷ b)'], ['log aⁿ', 'n log a']]),
     gen(d, R) {
       const F = { type: 'frac' }, L10 = (x) => 'log ' + x;
       const LS = (b, x) => (b === 10 ? L10(x) : logS(b, x));
@@ -1414,7 +1457,8 @@ C.defs([
     } },
 
   { id: 'w_rule72', s: 'pow', g: 11, title: 'Growth factors and the rule of 72', pre: ['f_pctchange'],
-    tip: 'Rule of 72: money growing r% a year doubles in about 72 ÷ r years (8% → 9 years). Growing 6% means × 1.06 each year; shrinking 15% means × 0.85.',
+    trick: ['Doubling time ≈ 72 ÷ the rate', '#72 ÷ 8 = 9', 'At 8% a year: about 9 years', 'Growing 6%: × 1.06 each year', 'Shrinking 15%: × 0.85 each year'],
+    pic: () => both(C.flowHTML('$100', [['8% for 9 years', '≈ $200']]), C.table([['change', '+6%', '−15%'], ['times', '1.06', '0.85']])),
     gen(d, R) {
       if (d === 0) { const r = R.pick([2, 3, 4, 6, 8, 9, 12, 18]), ans = 72 / r;
         return { text: 'Money grows ' + B(r + '%') + ' a year. About how many years until it doubles? Use the rule of 72.', ans, unit: 'years',
@@ -1446,7 +1490,8 @@ C.defs([
     } },
 
   { id: 'w_ln', s: 'pow', g: 12, title: 'e and natural logs', pre: [], paper: true,
-    tip: 'ln is log base e, and ln undoes e: ln(eˣ) = x and e^(ln x) = x. The log rules still work: ln(e³ · e⁴) = 3 + 4 = 7.',
+    trick: ['ln is log base e', 'ln undoes e to a power', '#ln(eˣ) = x', '#e^(ln x) = x', 'The log rules still work', '#ln(e³ · e⁴) = 3 + 4 = 7'],
+    pic: () => C.flowHTML('x', [['e to the power', 'eˣ'], ['ln', 'x']]),
     gen(d, R) {
       const F = { type: 'frac' }, E = k => pw('e', k);
       const out = (text, ans, how, steps, traps) => ({ text, ans, type: 'frac', how, steps, traps: TR(traps) });
@@ -1512,7 +1557,8 @@ const tvS = v => { const body = v.n === 0 ? '0' : v.r === 1 ? fr(v.n, v.d) : (v.
 
 C.defs([
   { id: 'r_pyth', s: 'trig', g: 8, title: 'Pythagoras: the long side', pre: ['w_roots'], paper: true,
-    tip: 'In a right triangle, long side² = short² + short². 6 and 8: 36 + 64 = 100, so 10. Spot families: 6, 8, 10 is 2 × (3, 4, 5).',
+    trick: ['Square the two short sides', 'Add the squares', '#36 + 64 = 100', 'Square root: √100 = 10', 'Spot the family 3, 4, 5', '#6, 8, 10 = 2 × (3, 4, 5)'],
+    pic: () => C.triSVG('6', '8', '10'),
     gen(d, R) {
       let f, k;
       if (d === 0) { f = FAM[0]; k = R.i(1, 5); }
@@ -1528,7 +1574,8 @@ C.defs([
     } },
 
   { id: 'r_leg', s: 'trig', g: 8, title: 'Pythagoras: a short side', pre: [], paper: true,
-    tip: 'For a short side, take away: short² = long² − other short². Long 13, short 5: 169 − 25 = 144, so 12.',
+    trick: ['Missing a short side? Take away', 'short² = long² − other short²', '#169 − 25 = 144', 'Take the square root', '#√144 = 12'],
+    pic: () => C.triSVG('?', '5', '13'),
     gen(d, R) {
       let f, k;
       if (d === 0) { f = FAM[0]; k = R.i(1, 5); } else if (d === 1) { f = R.pick([FAM[1], FAM[2]]); k = R.i(1, f === FAM[1] ? 3 : 2); } else { f = R.pick(FAM); k = f[2] > 20 ? 1 : R.i(2, 6); }
@@ -1543,7 +1590,8 @@ C.defs([
     } },
 
   { id: 'r_dist', s: 'trig', g: 8, title: 'Distance between two points', pre: ['n_intsub'], paper: true,
-    tip: 'Find how far across and how far up, then use Pythagoras. (1, 2) to (4, 6): across 3, up 4, distance 5.',
+    trick: ['Find how far across', 'Find how far up', 'Use Pythagoras on the two', '#(1, 2) to (4, 6)', '#3² + 4² = 25', '#√25 = 5'],
+    pic: () => C.plotSVG([{ x: 1, y: 2 }, { x: 4, y: 6, t: '(4, 6)' }], { r: 7, line: [{ x: 1, y: 2 }, { x: 4, y: 6 }] }).replace('</svg>', '<path d="M135.7 88.6 L182.9 88.6 L182.9 25.7" class="fig-thin" stroke-dasharray="6 4"/><text x="128" y="84" class="fig-small" text-anchor="end">(1, 2)</text><text x="159" y="108" class="fig-lab">3</text><text x="192" y="64" class="fig-lab" text-anchor="start">4</text></svg>'),
     gen(d, R) {
       const pt = (x, y) => '(' + num(x) + ', ' + num(y) + ')';
       if (d === 0) {
@@ -1575,7 +1623,8 @@ C.defs([
     } },
 
   { id: 'r_special', s: 'trig', g: 9, title: 'Special right triangles', pre: ['w_radical'], paper: true,
-    tip: '45–45–90 sides are x, x, x√2. 30–60–90 sides are x, x√3, 2x (x is opposite the 30°). Hypotenuse 10 in a 30–60–90: x = 5.',
+    trick: ['45–45–90: sides x, x, x√2', '30–60–90: sides x, x√3, 2x', 'x is across from the 30°', 'Hypotenuse 10 means 2x = 10', '#x = 5, x√3 = 5√3'],
+    pic: () => C.triSVG('5', '5√3', '10', { angle: '30°' }),
     gen(d, R) {
       const L30 = 'sides x, x' + rt(3) + ', 2x', L45 = 'sides x, x, x' + rt(2);
       const kind = d === 0 ? R.i(0, 2) : d === 1 ? R.i(3, 5) : R.i(6, 8), k = R.i(2, 12);
@@ -1618,7 +1667,8 @@ C.defs([
     } },
 
   { id: 'r_ratio', s: 'trig', g: 10, title: 'Sine, cosine, tangent', pre: ['f_simplify'], paper: true,
-    tip: 'SOH CAH TOA: sine = opposite ÷ hypotenuse, cosine = adjacent ÷ hypotenuse, tangent = opposite ÷ adjacent.',
+    trick: ['SOH CAH TOA', 'sin = opposite ÷ hypotenuse', 'cos = adjacent ÷ hypotenuse', 'tan = opposite ÷ adjacent', '#sin θ = 3/5', '#tan θ = 3/4'],
+    pic: () => C.triSVG('opp 3', 'adj 4', 'hyp 5', { angle: 'θ' }).replace('viewBox="0 0 300 200"', 'viewBox="-26 0 326 200"'),
     gen(d, R) {
       const F = { type: 'frac' }, NAME = { sin: 'opposite ÷ hypotenuse', cos: 'adjacent ÷ hypotenuse', tan: 'opposite ÷ adjacent' }, side = { o: 'opposite', a: 'adjacent', h: 'hypotenuse' };
       const parts = { sin: ['o', 'h'], cos: ['a', 'h'], tan: ['o', 'a'] };
@@ -1641,7 +1691,8 @@ C.defs([
     } },
 
   { id: 'r_area', s: 'trig', g: 10, title: 'Triangle area: ½ab·sin C', pre: ['g_tri'], paper: true,
-    tip: 'Two sides and the angle between them: area = ½ × a × b × sin C. Sides 8 and 6 with 30° between: ½ × 8 × 6 × ½ = 12.',
+    trick: ['Use two sides and the angle between', '#A = ½ × a × b × sin C', 'Sides 8 and 6, angle 30°', '#sin 30° = ½', '#½ × 8 × 6 × ½ = 12'],
+    pic: () => '<svg class="fig" viewBox="0 0 300 180" style="max-width:300px" aria-hidden="true"><path d="M40 150 L270 150 L189.4 63.8 Z" class="fig-shape"/><path d="M80 150 A40 40 0 0 0 74.6 130" class="fig-thin"/><text x="88" y="142" class="fig-small" text-anchor="start">30°</text><text x="155" y="173" class="fig-lab">8</text><text x="104" y="96" class="fig-lab">6</text></svg>',
     gen(d, R) {
       const a = 2 * R.i(1, 8), b = 2 * R.i(1, 8), Cang = d === 0 ? 30 : d === 1 ? R.pick([30, 150, 90]) : R.pick([60, 120, 45, 135]), ab = a * b;
       const txt = 'A triangle has sides ' + B(a) + ' and ' + B(b) + ' with a ' + B(Cang + DEG) + ' angle between them.';
@@ -1662,7 +1713,8 @@ C.defs([
     } },
 
   { id: 'r_radians', s: 'trig', g: 11, title: 'Degrees and radians', pre: ['g_circle'], paper: true,
-    tip: '180° is π radians. 30° = π/6, 45° = π/4, 60° = π/3, 90° = π/2. So 135° = 3 × 45° = 3π/4.',
+    trick: ['180° is π radians', '#30° = π/6, 45° = π/4', '#60° = π/3, 90° = π/2', 'Build from the ones you know', '#135° = 3 × 45°', 'So 135° = 3π/4'],
+    pic: () => C.flowHTML('180° = π', [['÷ 4', '45° = π/4'], ['× 3', '135° = 3π/4']]),
     gen(d, R) {
       const F = { type: 'frac' };
       const via = deg => (deg % 30 === 0 ? '; check: ' + deg / 30 + ' × 30°, and 30° = ' + radS(Q(1, 6)) : deg % 45 === 0 ? '; check: ' + deg / 45 + ' × 45°, and 45° = ' + radS(Q(1, 4)) : '');
@@ -1683,7 +1735,8 @@ C.defs([
     } },
 
   { id: 'r_unit', s: 'trig', g: 11, title: 'Unit circle values', pre: [], paper: true,
-    tip: 'Find the reference angle (how far from the x-axis), use the 30°, 45°, 60° values, then the sign: sin 150° = sin 30° = 1/2, and cos 150° = −cos 30°.',
+    trick: ['Reference angle: how far from the x-axis', 'Use the 30°, 45°, 60° values', 'Then pick the sign', '#sin 150° = sin 30°', '#cos 150° = −cos 30°'],
+    pic: () => both(C.angleSVG(150, '150°'), C.flowHTML('sin 150°', [['180° − 150°', 'sin 30°'], ['', '1/2']])),
     gen(d, R) {
       let deg, shown, conv = '';
       if (d === 0) deg = R.pick([0, 30, 45, 60, 90, 30, 60]);
@@ -1716,7 +1769,8 @@ C.defs([
     } },
 
   { id: 'r_identity', s: 'trig', g: 11, title: 'sin² + cos² = 1', pre: [], paper: true,
-    tip: 'For every angle, sin²θ + cos²θ = 1. If sin θ = 3/5, then cos²θ = 1 − 9/25 = 16/25, so cos θ = 4/5 (or −4/5, depending on the quarter).',
+    trick: ['#sin²θ + cos²θ = 1', 'Say sin θ = 3/5', 'Take 9/25 from 1', '#cos²θ = 16/25', '#cos θ = 4/5 or −4/5', 'The quarter picks the sign'],
+    pic: () => C.triSVG('3', '4', '5', { angle: 'θ' }),
     gen(d, R) {
       const F = { type: 'frac' };
       if (d === 0) {
@@ -1757,7 +1811,8 @@ C.defs([
     } },
 
   { id: 'r_inverse', s: 'trig', g: 11, title: 'Inverse trig: which angle?', pre: [], paper: true,
-    tip: 'sin⁻¹(1/2) asks: which angle has sine 1/2? 30°. sin⁻¹ and tan⁻¹ give angles from −90° to 90°; cos⁻¹ gives 0° to 180°.',
+    trick: ['sin⁻¹ asks: which angle?', '#sin 30° = 1/2', '#sin⁻¹(1/2) = 30°', 'sin⁻¹ and tan⁻¹: −90° to 90°', 'cos⁻¹: 0° to 180°'],
+    pic: () => C.flowHTML('30°', [['sin', '1/2'], ['sin⁻¹', '30°']]),
     gen(d, R) {
       const half = fr(1, 2), r2 = fs(rt(2), 2), r3 = fs(rt(3), 2), i3 = fs(1, rt(3));
       const RANGE = { sin: '−90° to 90°', cos: '0° to 180°', tan: '−90° to 90°' };
@@ -1793,7 +1848,8 @@ C.defs([
     } },
 
   { id: 'r_period', s: 'trig', g: 11, title: 'Period and amplitude', pre: [], paper: true,
-    tip: 'y = a sin(bx): the amplitude is |a| (how high it goes) and the period is 360° ÷ b (how often it repeats). y = 3 sin(2x) has amplitude 3, period 180°.',
+    trick: ['#y = a sin(bx)', 'Amplitude is |a|: how high', 'Period is 360° ÷ b', 'The period is one full repeat', '#y = 3 sin(2x)', 'Amplitude 3, period 180°'],
+    pic: () => { let d = ''; for (let t = 0; t <= 360; t += 5) d += (t ? ' L' : 'M') + (30 + t * 0.75).toFixed(1) + ' ' + (75 - 50 * Math.sin(2 * t * Math.PI / 180)).toFixed(1); return '<svg class="fig" viewBox="0 0 320 160" style="max-width:340px" aria-hidden="true"><line x1="22" y1="75" x2="312" y2="75" class="fig-thin"/><line x1="30" y1="15" x2="30" y2="135" class="fig-thin"/><line x1="30" y1="25" x2="64" y2="25" class="fig-grid" stroke-dasharray="4 3"/><text x="22" y="31" class="fig-lab" text-anchor="end">3</text><path d="' + d + '" class="fig-shape" style="fill:none"/><path d="M30 145 L30 151 L165 151 L165 145" class="fig-thin"/><text x="97" y="146" class="fig-small">180°</text></svg>'; },
     gen(d, R) {
       const F = { type: 'frac' }, inside = b => (b === 1 ? 'x' : b + 'x');
       if (d === 0) {
@@ -1847,7 +1903,8 @@ const subIn = (cs, x) => { const deg = cs.length - 1; let s = ''; cs.forEach((c,
 
 C.defs([
   { id: 'k_rate', s: 'calc', g: 11, title: 'Average rate of change', pre: ['x_slope'], paper: true,
-    tip: 'Average rate of change = (change in f) ÷ (change in x), the slope between two points. For f(x) = x² from 1 to 4: (16 − 1) ÷ 3 = 5.',
+    trick: ['Rate = slope between two points', 'Change in f ÷ change in x', '#f(x) = x² on [1, 4]', '#(16 − 1) ÷ (4 − 1) = 5'],
+    pic: () => both(C.table([['x', 1, 4, '+3'], ['f(x)', 1, 16, '+15']]), C.flowHTML('15 ÷ 3', [['', '5']])),
     gen(d, R) {
       const F = { type: 'frac' };
       const lines = (a, b, faS, fbS, dyS, dx, r, extra) => [why('rate = ' + fs(fx(b) + M + fx(a), num(b) + M + ng(a)), 'the slope between the two points'), '= ' + fs(fbS + M + (faS.indexOf(MINUS) === 0 ? '(' + faS + ')' : faS), num(b) + M + ng(a)) + ' = ' + fs(dyS, num(dx)), '= ' + B(fq(r)) + (extra || '')];
@@ -1880,7 +1937,8 @@ C.defs([
     } },
 
   { id: 'k_limit', s: 'calc', g: 12, title: 'Limits: plug in or factor', pre: ['x_factor'], paper: true,
-    tip: 'Plug in first. If you get 0/0, factor and cancel, then plug in. (x² − 9)/(x − 3) as x → 3: (x − 3)(x + 3)/(x − 3) = x + 3 → 6.',
+    trick: ['Plug in first', 'x = 3 gives 0/0', 'Got 0/0? Factor and cancel', '#x² − 9 = (x − 3)(x + 3)', 'Then plug in again', '#x + 3 → 6'],
+    pic: () => C.flowHTML(fs('x² − 9', 'x − 3'), [['factor, cancel', 'x + 3'], ['x = 3', '6']]),
     gen(d, R) {
       const F = { type: 'frac' }, lin = r => poly([1, -r]);
       if (d === 0) {
@@ -1922,7 +1980,8 @@ C.defs([
     } },
 
   { id: 'k_infinity', s: 'calc', g: 12, title: 'Limits at infinity', pre: [], paper: true,
-    tip: 'As x gets huge, only the biggest powers matter. (6x² + 5)/(2x² − x) → 6x²/2x² = 3. If the bottom has the bigger power, the limit is 0.',
+    trick: ['x gets huge: biggest powers win', 'Keep the top power on each side', '#(6x² + 5)/(2x² − x)', '#→ 6x²/2x² = 3', 'Bigger power on the bottom? Limit 0'],
+    pic: () => C.flowHTML(fs('6x² + 5', '2x² − x'), [['keep x²', fs('6x²', '2x²')], ['cancel', '3']]),
     gen(d, R) {
       const F = { type: 'frac' }, lead = (c, n) => (Math.abs(c) === 1 ? (c < 0 ? MINUS : '') : num(c)) + xp(n);
       const mk = (n, c) => { const cs = [c]; for (let i = 0; i < n; i++) cs.push(R.i(-9, 9)); return cs; };
@@ -1958,7 +2017,8 @@ C.defs([
     } },
 
   { id: 'k_power', s: 'calc', g: 12, title: 'The power rule', pre: ['w_negexp'], paper: true,
-    tip: 'd/dx of xⁿ is n·xⁿ⁻¹: bring the power down, take 1 off. f(x) = x⁵ gives f′(x) = 5x⁴, so f′(2) = 5 × 16 = 80.',
+    trick: ['Bring the power down in front', 'Take 1 off the power', '#x⁵ → 5x⁴', '#f′(2) = 5 × 2⁴ = 80'],
+    pic: () => C.flowHTML('x⁵', [['bring 5 down', '5 · x⁵'], ['5 − 1 = 4', '5x⁴']]),
     gen(d, R) {
       const F = { type: 'frac' };
       if (d === 0 || (d === 1 && R.chance(.5))) {
@@ -1991,7 +2051,8 @@ C.defs([
     } },
 
   { id: 'k_poly', s: 'calc', g: 12, title: 'Derivatives of polynomials', pre: [], paper: true,
-    tip: 'Take each term on its own with the power rule; a number on its own disappears. f(x) = 3x² + 5x + 7 gives f′(x) = 6x + 5.',
+    trick: ['Take each term on its own', 'Use the power rule on each', 'A number on its own disappears', '#f(x) = 3x² + 5x + 7', '#f′(x) = 6x + 5'],
+    pic: () => C.table([['f(x)', '3x²', '+ 5x', '+ 7'], ['f′(x)', '6x', '+ 5', '+ 0']]),
     gen(d, R) {
       const F = { type: 'frac' };
       const solve = (cs, k, pre) => { const dc = dcoef(cs), ans = pv2(dc, k), c0 = cs[cs.length - 1];
@@ -2030,7 +2091,8 @@ C.defs([
     } },
 
   { id: 'k_tangent', s: 'calc', g: 12, title: 'Tangent lines', pre: ['x_linear'], paper: true,
-    tip: 'The tangent line at x = a has slope f′(a) and passes through (a, f(a)). Put both into y = mx + b to find b.',
+    trick: ['Slope: m = f′(a)', 'Point: (a, f(a))', 'Put both into y = mx + b', 'Solve for b', '#f(x) = x², a = 1: m = 2', '#1 = 2 · 1 + b → b = −1'],
+    pic: () => C.flowHTML('x² at x = 1', [['m = f′(1)', 'm = 2'], ['point (1, 1)', '1 = 2 + b'], ['solve', 'y = 2x − 1']]),
     gen(d, R) {
       const F = { type: 'frac' };
       if (d === 0) {
@@ -2056,7 +2118,8 @@ C.defs([
     } },
 
   { id: 'k_chain', s: 'calc', g: 12, title: 'The chain rule', pre: ['x_compose'], paper: true,
-    tip: 'Outside, then inside: d/dx (2x + 1)³ = 3(2x + 1)² × 2. Do the outside as if the inside were x, then multiply by the slope of the inside.',
+    trick: ['Do the outside first', 'Leave the inside alone', 'Then times the slope of the inside', '#(2x + 1)³', '#→ 3(2x + 1)² × 2'],
+    pic: () => C.flowHTML('(2x + 1)³', [['outside', '3(2x + 1)²'], ['× 2', '6(2x + 1)²']]),
     gen(d, R) {
       const F = { type: 'frac' }, pw1 = (b, e) => (e === 1 ? '(' + b + ')' : supP(b, e));
       if (d === 0 || (d === 1 && R.chance(.5))) {
@@ -2095,7 +2158,8 @@ C.defs([
     } },
 
   { id: 'k_product', s: 'calc', g: 12, title: 'Product and quotient rules', pre: [], paper: true,
-    tip: 'Product: (uv)′ = u′v + uv′. Quotient: (u/v)′ = (u′v − uv′) ÷ v². The derivative of a product is not the product of the derivatives.',
+    trick: ['Product rule:', '#(uv)′ = u′v + uv′', 'Quotient rule:', '#(u/v)′ = (u′v−uv′)/v²', 'Never just multiply the two derivatives'],
+    pic: () => C.flowHTML('x² · x³', [['u′v + uv′', '2x·x³ + x²·3x²'], ['add', '5x⁴']]),
     gen(d, R) {
       const F = { type: 'frac' };
       const prodLines = (uS, vS, duS, dvS, k, U, V, dU, dV, ans) => [why('u = ' + uS + ', v = ' + vS, 'split into the two factors'), "u′ = " + duS + ", v′ = " + dvS, why(fp(k) + " = u′v + uv′ = " + num(dU) + ' × ' + ng(V) + ' + ' + ng(U) + ' × ' + ng(dV), 'at x = ' + num(k)), '= ' + B(fq(ans))];
@@ -2127,7 +2191,8 @@ C.defs([
     } },
 
   { id: 'k_crit', s: 'calc', g: 12, title: 'Critical points: slope 0', pre: ['x_vertex'], paper: true,
-    tip: 'At a highest or lowest point the slope is 0. Find f′(x), set it to 0, solve. f(x) = x² − 6x + 1: f′(x) = 2x − 6 = 0, so x = 3.',
+    trick: ['At a top or bottom, slope is 0', 'Find f′(x)', 'Set f′(x) = 0', 'Solve for x', '#f(x) = x² − 6x + 1', '#2x − 6 = 0 → x = 3'],
+    pic: () => C.flowHTML('x² − 6x + 1', [['f′', '2x − 6'], ['= 0', 'x = 3']]),
     gen(d, R) {
       const F = { type: 'frac' };
       if (d < 2) {
@@ -2162,7 +2227,8 @@ C.defs([
     } },
 
   { id: 'k_anti', s: 'calc', g: 12, title: 'Antiderivatives', pre: [], paper: true,
-    tip: 'Power rule backwards: add 1 to the power, then divide by the new power. ∫ 6x² dx = 6x³/3 = 2x³ + C. Check by taking the derivative.',
+    trick: ['Power rule backwards', 'Add 1 to the power', 'Divide by the new power', '#∫ 6x² dx = 2x³ + C', 'Check: take the derivative'],
+    pic: () => C.flowHTML('6x²', [['power + 1', '6x³'], ['÷ 3', '2x³ + C']]),
     gen(d, R) {
       const F = { type: 'frac' };
       if (d === 0 || (d === 2 && R.chance(.35))) {
@@ -2193,7 +2259,8 @@ C.defs([
     } },
 
   { id: 'k_integral', s: 'calc', g: 12, title: 'Definite integrals', pre: [], paper: true,
-    tip: 'The area under f from a to b is F(b) − F(a), where F is an antiderivative. ∫₁³ 2x dx = 3² − 1² = 8.',
+    trick: ['Area under f from a to b', 'Find an antiderivative F', 'Work out F(b) − F(a)', '#∫₁³ 2x dx', '#= 3² − 1² = 8'],
+    pic: () => C.flowHTML('∫₁³ 2x dx', [['F = x²', '3² − 1²'], ['', '8']]),
     gen(d, R) {
       const F = { type: 'frac' };
       const body = (Fs, Fa, Fb, a, b, ans, pre) => (pre || []).concat([why('F(x) = ' + Fs, 'antiderivative'), why('F(' + num(b) + ')' + M + 'F(' + num(a) + ') = ' + fq(Fb) + M + (Fa.n < 0 ? '(' + fq(Fa) + ')' : fq(Fa)), 'top limit minus bottom limit'), '= ' + B(fq(ans))]);

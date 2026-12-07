@@ -149,7 +149,8 @@ for (let l = 1; l <= 24; l++) for (let w = l; w <= 24; w++) for (let h = 1; h <=
 const DEFS = [
 /* ======================= Grade 6 ======================= */
 { id: 'g_convrate', s: 'meas', g: 6, title: 'Convert units with a rate', pre: ['f_rate'], paper: true, cc: ['6.RP.A.3d'],
-  tip: 'Write the two units as a rate, then scale it. 1 foot = 12 inches, so 7 feet = 7 × 12 = 84 inches. 5 miles is about 8 km, so 30 miles is 6 × 8 = 48 km.',
+  trick: ['Write the two units as a rate', 'Then scale the rate', '#1 ft = 12 in', '#7 ft = 7 × 12 = 84 in', '5 miles is about 8 km', '#30 mi ≈ 6 × 8 = 48 km'],
+  pic: () => C.flowHTML('1 ft = 12 in', [['× 7', '7 ft = 84 in']]),
   gen(d, R) {
     if (d === 0) {
       const [one, many, r, s1, sm] = R.pick([['foot', 'feet', 12, 'inch', 'inches'], ['yard', 'yards', 3, 'foot', 'feet'], ['gallon', 'gallons', 4, 'quart', 'quarts'], ['hour', 'hours', 60, 'minute', 'minutes'],
@@ -193,7 +194,8 @@ const DEFS = [
   } },
 
 { id: 'n_opposite', s: 'count', g: 6, title: 'Opposites', pre: [], cc: ['6.NS.C.6a'],
-  tip: 'The opposite of a number is the same distance from 0 on the other side: the opposite of −9 is 9. Each minus sign flips to the other side, so −(−4) = 4.',
+  trick: ['Opposite: same distance from 0', 'Go to the other side of 0', 'The opposite of −9 is 9', 'Each minus sign flips sides', '#−(−4) = 4'],
+  pic: () => numLineSVG(-10, 10, 1, [{ v: -9, t: MINUS + '9' }, { v: 9, t: '9' }], 5),
   gen(d, R) {
     const side = v => (v < 0 ? 'left' : 'right');
     const nest = (a, k) => { let s = num(a); for (let i = 0; i < k; i++) s = MINUS + (i === 0 ? s : '(' + s + ')'); return s; };
@@ -251,7 +253,8 @@ const DEFS = [
   } },
 
 { id: 'n_absorder', s: 'count', g: 6, title: 'Debts and absolute value', pre: [], cc: ['6.NS.C.7d', '6.NS.C.7c'],
-  tip: 'Absolute value is the size, order is the place on the number line. A balance of −$50 is a bigger debt than −$30, but it is the lower balance.',
+  trick: ['Absolute value is the size', 'Order is the place on the line', '−$50 is a bigger debt than −$30', 'But −$50 is the lower balance', '#|−50| > |−30|', '#−50 < −30'],
+  pic: () => numLineSVG(-60, 0, 10, [{ v: -50, t: MINUS + '$50' }, { v: -30, t: MINUS + '$30' }], 10),
   gen(d, R) {
     const bal = v => (v < 0 ? MINUS + '$' + Math.abs(v) : '$' + v);
     if (d === 0) {
@@ -319,7 +322,8 @@ const DEFS = [
   } },
 
 { id: 'x_exprparts', s: 'alg', g: 6, title: 'Parts of an expression', pre: [], cc: ['6.EE.A.2b'],
-  tip: 'Terms are the parts joined by + or −. A coefficient is the number multiplying a letter, sign included. In 5x + 3y − 7: 3 terms, the coefficient of y is 3, the constant is −7.',
+  trick: ['Terms: parts joined by + or −', 'Coefficient: the number times a letter', 'Its sign comes too', 'Constant: a number on its own', '#5x + 3y − 7', 'Coefficient of y: 3. Constant: −7'],
+  pic: () => C.splitHTML('5x + 3y ' + MINUS + ' 7', ['5x', '3y', MINUS + '7'], { top: '3 terms' }),
   gen(d, R) {
     const V = R.pick([['x', 'y'], ['a', 'b'], ['m', 'n'], ['p', 'q']]);
     const tstr = t => ex([t]);
@@ -382,7 +386,8 @@ const DEFS = [
   } },
 
 { id: 'x_twovars', s: 'alg', g: 6, title: 'Two quantities that change together', pre: ['f_rate'], cc: ['6.EE.C.9'],
-  tip: 'When y depends on x, find the rule: times (y = kx) or plus (y = x + c). Check it on two rows. Hours and pay: 2 → 24, 5 → 60, so pay = 12 × hours.',
+  trick: ['y depends on x', 'Find the rule: times or plus', '#y = kx  or  y = x + c', 'Check the rule on two rows', '#2 → 24, 5 → 60', 'So pay = 12 × hours'],
+  pic: () => table([['hours', 1, 2, 5], ['pay', 12, 24, 60]]) + C.flowHTML('2 hours', [['× 12', '$24']]),
   gen(d, R) {
     if (d === 0) {
       const C0 = R.pick([['d', 't', 'miles', 'hours', 'A car drives at a steady speed. In t hours the car goes d miles. The rule is', 35, 75], ['c', 'n', 'dollars', 'tickets', 'Every ticket costs the same. The cost of n tickets is c dollars. The rule is', 3, 15],
@@ -416,7 +421,8 @@ const DEFS = [
   } },
 
 { id: 'g_fracbox', s: 'meas', g: 6, title: 'Volume with fraction edges', pre: ['f_mult'], paper: true, cc: ['6.G.A.2'],
-  tip: 'V = length × width × height works for fraction edges too. Write mixed numbers as fractions first: 1½ × 2 × ¾ = 3/2 × 2 × 3/4 = 18/8 = 2¼ cm³.',
+  trick: ['#V = l × w × h', 'Fraction edges work too', 'Change mixed numbers to fractions first', '#1½ = 3/2', '#3/2 × 2 × 3/4 = 18/8', '#18/8 = 2¼ cm³'],
+  pic: () => boxSVG('2 cm', '¾ cm', '1½ cm'),
   gen(d, R) {
     const U = R.pick(['cm', 'm', 'in', 'ft']), U3 = U + '³';
     if (d < 2) {
@@ -452,7 +458,8 @@ const DEFS = [
   } },
 
 { id: 'd_dotplot', s: 'data', g: 6, title: 'Read a dot plot', pre: ['n_numline'], cc: ['6.SP.B.5a'],
-  tip: 'Each dot is one observation. Count all the dots to find how many there are. The tallest column is the most common value: read the number under it, not its height.',
+  trick: ['Each dot is one observation', 'Count all dots to find how many', 'Tallest column: the most common value', 'Read the number under it', 'Not its height', 'Here: 10 dots, most common 3'],
+  pic: () => dotPlotSVG(1, 5, [1, 2, 4, 2, 1]),
   gen(d, R) {
     const C0 = R.pick([['the goals scored in each game', 'goals', 0, 'goals in all the games', 'number of goals', 'games had', 'goal', 'goals'], ['how many pets each student owns', 'pets', 0, 'pets owned by all the students', 'number of pets', 'students own', 'pet', 'pets'], ['how many minutes each student takes to walk to school', 'minutes', 3, 'minutes walked by all the students', 'number of minutes', 'students take', 'minute', 'minutes'],
       ['how many books each student read this month', 'books', 0, 'books read by all the students', 'number of books', 'students read', 'book', 'books'], ['how many siblings each student has', 'siblings', 0, null, 'number of siblings', 'students have', 'sibling', 'siblings'], ['the shoe size of each student in a class', 'shoe size', 3, null, 'shoe size', 'students have a shoe size of', '', '']]);
@@ -502,7 +509,8 @@ const DEFS = [
   } },
 
 { id: 'fa_factorsum', s: 'fact', g: 6, title: 'Pull out the common factor', pre: ['x_distribute'], cc: ['6.NS.B.4'],
-  tip: 'Two multiples of the same number: write that number outside brackets. 36 + 8 = 4 × 9 + 4 × 2 = 4(9 + 2). With the greatest common factor, the numbers left inside share no factor.',
+  trick: ['Both numbers are multiples of 4', 'Write the 4 outside brackets', '#36 + 8 = 4 × 9 + 4 × 2', '#= 4(9 + 2)', 'Use the greatest common factor', 'Then 9 and 2 share no factor'],
+  pic: () => C.flowHTML('36 + 8', [['split', '4×9 + 4×2'], ['pull out 4', '4(9 + 2)']]),
   gen(d, R) {
     const commons = (a, b) => { const out = []; for (let i = 1; i <= Math.min(a, b); i++) if (a % i === 0 && b % i === 0) out.push(i); return out; };
     if (d === 0) {
@@ -546,7 +554,8 @@ const DEFS = [
   } },
 
 { id: 'd_mad', s: 'data', g: 6, title: 'Mean absolute deviation', pre: ['n_abs'], paper: true, cc: ['6.SP.B.5c'],
-  tip: 'MAD is the average distance from the mean. Find the mean, write how far each number is from it (never negative), then find the mean of those distances. 2, 4, 6, 8: mean 5, distances 3, 1, 1, 3, MAD 2.',
+  trick: ['MAD: average distance from the mean', 'Find the mean', 'Find each distance from the mean', 'A distance is never negative', 'Find the mean of the distances', '#(3 + 1 + 1 + 3) ÷ 4 = 2'],
+  pic: () => table([['number', 2, 4, 6, 8], ['distance from 5', 3, 1, 1, 3]]),
   gen(d, R) {
     const n = d === 0 ? 4 : d === 1 ? 5 : R.pick([5, 6]), m = d === 2 ? R.i(20, 90) : R.i(8, 30), dev = [];
     for (let i = 0; i < n - 1; i++) dev.push(R.i(-7, 7));
@@ -565,7 +574,8 @@ const DEFS = [
 
 /* ======================= Grade 7 ======================= */
 { id: 'f_fracrate', s: 'frac', g: 7, title: 'Unit rates with fractions', pre: ['x_rate'], paper: true, cc: ['7.RP.A.1'],
-  tip: 'A unit rate is the amount for 1. Divide the amount by the time (or the part of a batch), even when both are fractions. 1/2 mile in 1/4 hour: 1/2 ÷ 1/4 = 1/2 × 4 = 2 miles per hour.',
+  trick: ['A unit rate is the amount for 1', 'Divide the amount by the time', 'Or by the part of a batch', 'Fractions work the same way', '#1/2 ÷ 1/4 = 1/2 × 4 = 2', '2 miles per hour'],
+  pic: () => C.flowHTML('½ mi in ¼ h', [['× 4 both', '2 mi in 1 h']]),
   gen(d, R) {
     let A, T;
     if (d === 0) { const a = R.i(2, 4), b = R.i(2, 8); if (a === b) return null; A = Q(1, a); T = Q(1, b); }
@@ -590,7 +600,8 @@ const DEFS = [
   } },
 
 { id: 'f_isprop', s: 'frac', g: 7, title: 'Proportional or not?', pre: ['x_twovars'], cc: ['7.RP.A.2a'],
-  tip: 'In a proportional table, y ÷ x is the same in every row. Divide each y by its x; a row that gives a different answer breaks the pattern. To fix it, use y = k × x.',
+  trick: ['Proportional: y ÷ x is the same', 'Divide each y by its x', 'A different answer breaks the pattern', '#16 ÷ 5 = 3.2, not 3', 'Fix it with y = kx', '#y = 3 × 5 = 15'],
+  pic: () => table([['x', 2, 3, 5], ['y', 6, 9, 16], ['y ÷ x', 3, 3, '3.2']]),
   gen(d, R) {
     const k = d === 0 ? Q(R.i(2, 9)) : d === 1 ? (R.chance(.7) ? Q(R.i(2, 12)) : Q(R.pick([1, 3, 5, 7]), 2)) : R.pick([Q(3, 2), Q(5, 2), Q(3, 4), Q(4, 3), Q(5, 4), Q(2, 3), Q(7, 2), Q(5, 3)]);
     const nr = d === 0 ? 4 : 5, xs = R.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).slice(0, nr).map(v => v * k.d);
@@ -611,7 +622,8 @@ const DEFS = [
   } },
 
 { id: 'f_constk', s: 'frac', g: 7, title: 'The constant of proportionality', pre: ['x_twovars'], cc: ['7.RP.A.2b'],
-  tip: 'In y = kx, k is y ÷ x: the y for one x. From a table divide any y by its x; from a graph read the y at x = 1; from a story find the amount for one.',
+  trick: ['#k = y ÷ x', 'k is the y for one x', 'Table: divide any y by its x', 'Graph: read y at x = 1', 'Story: find the amount for one', '#(1, 3) → k = 3'],
+  pic: () => graphSVG({ x0: 0, x1: 5, y0: 0, y1: 15, xs: 1, ys: 3, lines: [{ m: 3, b: 0 }], pts: [{ x: 1, y: 3, t: '(1, 3)' }] }),
   gen(d, R) {
     const tbl = (k) => { const xs = R.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 3).map(v => v * k.d).sort((a, b) => a - b); return { xs, ys: xs.map(x => x * k.n / k.d) }; };
     if (d === 0) {
@@ -663,7 +675,8 @@ const DEFS = [
   } },
 
 { id: 'n_ratmul', s: 'count', g: 7, title: 'Times and divide signed fractions', pre: ['f_divfrac'], paper: true, cc: ['7.NS.A.2c', '7.NS.A.2a', '7.NS.A.2b'],
-  tip: 'Sign first, size second. An odd number of negatives makes the answer negative; an even number makes it positive. Then multiply (or flip and multiply): (−3/4) × 2/5 = −6/20 = −3/10.',
+  trick: ['Sign first, size second', 'Odd number of negatives: negative', 'Even number: positive', 'Then multiply the sizes', 'Dividing? Flip and multiply', '#(−3/4) × 2/5 = −3/10'],
+  pic: () => C.flowHTML('(' + frac(-3, 4) + ') × ' + frac(2, 5), [['sign −', frac(-6, 20)], ['simplify', frac(-3, 10)]]),
   gen(d, R) {
     const signW = negs => W('sign: ' + ['no', 'one', 'two', 'three'][negs] + ' negative' + (negs === 1 ? '' : 's') + ', so the answer is ' + (negs % 2 ? 'negative' : 'positive'), negs === 2 ? 'two negatives make a positive' : '');
     if (d === 0) {
@@ -707,7 +720,8 @@ const DEFS = [
   } },
 
 { id: 'n_ratadd', s: 'count', g: 7, title: 'Add and take away signed fractions', pre: ['f_addunlike'], paper: true, cc: ['7.NS.A.1d'],
-  tip: 'Taking away a number is adding its opposite. Then use a common bottom. Same signs: add the sizes. Different signs: take the smaller size from the bigger and keep the bigger one\'s sign. −1/3 − 1/2 = −2/6 + (−3/6) = −5/6.',
+  trick: ['Taking away? Add the opposite', 'Use a common bottom', 'Same signs: add the sizes', 'Different signs: big size − small size', 'Keep the sign of the bigger size', '#−1/3 − 1/2 = −5/6'],
+  pic: () => C.flowHTML(frac(-1, 3) + ' ' + MINUS + ' ' + frac(1, 2), [['add opposite', frac(-1, 3) + ' + (' + frac(-1, 2) + ')'], ['sixths', frac(-2, 6) + ' + (' + frac(-3, 6) + ')'], ['same signs', frac(-5, 6)]]),
   gen(d, R) {
     const op = R.pick(['+', MINUS]);
     if (d === 0) {
@@ -744,7 +758,8 @@ const DEFS = [
   } },
 
 { id: 's_signed', s: 'story', g: 7, title: 'Stories with negative numbers', pre: ['n_intadd'], paper: true, cc: ['7.NS.A.3', '7.EE.B.3'],
-  tip: 'Below zero, a debt, or going down is negative. Write the story as a number sentence, like −8 + 15, then work it out: warmer or more is adding, colder or less is taking away.',
+  trick: ['Below zero is negative', 'A debt or going down: negative', 'Write the story as a number sentence', 'Warmer or more: add', 'Colder or less: take away', '#−8 + 15 = 7'],
+  pic: () => C.hopsSVG(-8, [8, 7], { fmt: v => (v < 0 ? MINUS + num(-v) : num(v)) + '°' }),
   gen(d, R) {
     const who = R.pick(NAMES);
     if (d === 0) {
@@ -807,7 +822,8 @@ const DEFS = [
   } },
 
 { id: 'f_interest', s: 'frac', g: 7, title: 'Simple interest', pre: [], paper: true, cc: ['7.RP.A.3'],
-  tip: 'Simple interest is the same amount every year: find one year\'s interest (the rate % of the amount), then times the years. $400 at 5% for 3 years: $20 a year, so $60. The total is $460.',
+  trick: ['Same interest every year', 'Find one year: rate % of the amount', 'Times the years', '#5% of $400 = $20', '#$20 × 3 = $60', 'Total: $400 + $60 = $460'],
+  pic: () => C.flowHTML('$400', [['5%', '$20 a year'], ['× 3 years', '$60'], ['+ $400', '$460']]),
   gen(d, R) {
     const who = R.pick(NAMES), P = R.i(2, d === 0 ? 10 : 30) * 100, r = d === 0 ? R.pick([5, 10, 2, 4]) : R.pick([2, 3, 4, 5, 6, 8]), t = d === 0 ? R.i(2, 3) : R.i(2, 8), y1 = P * r / 100, I = y1 * t;
     const intro = who + ' puts ' + B('$' + num(P)) + ' in a savings account that pays ' + B(r + '%') + ' simple interest a year.';
@@ -838,7 +854,8 @@ const DEFS = [
   } },
 
 { id: 'f_pcterror', s: 'frac', g: 7, title: 'Percent error', pre: [], paper: true, cc: ['7.RP.A.3'],
-  tip: 'Percent error = how far off ÷ the real value, as a percent. Guessed 45, really 50: off by 5, and 5 ÷ 50 = 0.1 = 10%. Always divide by the real value, not the guess.',
+  trick: ['Guess 45, real 50', 'Find how far off: 5', 'Divide by the real value', 'Not by the guess', 'Write it as a percent', '#5 ÷ 50 = 0.1 = 10%'],
+  pic: () => C.flowHTML('50 ' + MINUS + ' 45', [['off by', '5'], ['÷ real 50', '0.1'], ['as a %', '10%']]),
   gen(d, R) {
     let a, pct;
     if (d === 0) { a = R.pick([10, 20, 25, 50, 100]); pct = R.pick([10, 20, 4, 5, 2, 40]); }
@@ -857,7 +874,8 @@ const DEFS = [
   } },
 
 { id: 'x_ratexpr', s: 'alg', g: 7, title: 'Expand and factor with fractions', pre: ['f_mult'], cc: ['7.EE.A.1'],
-  tip: 'The number in front multiplies every term inside: ½(4x − 6) = 2x − 3. To factor, divide every term by the number you pull out: 0.4x + 1.2 = 0.4(x + 3).',
+  trick: ['The front number times every term', '#½(4x − 6) = 2x − 3', 'To factor, pull a number out', 'Divide every term by it', '#0.4x + 1.2 = 0.4(x + 3)'],
+  pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + C.flowHTML('½(4x ' + MINUS + ' 6)', [['½ × each', '2x ' + MINUS + ' 3']]) + C.flowHTML('0.4x + 1.2', [['÷ 0.4 each', '0.4(x + 3)']]) + '</div>',
   gen(d, R) {
     const v = R.pick(['x', 'y', 'n', 'a']), tm = (c, w) => (c === 1 ? '' : c === -1 ? MINUS : num(c)) + w, sg = s => (s > 0 ? ' + ' : ' ' + MINUS + ' ');
     const expand = (kS0, kv, a, b, s, askC) => {
@@ -905,7 +923,8 @@ const DEFS = [
   } },
 
 { id: 'x_bracket', s: 'alg', g: 7, title: 'Solve p(x + q) = r', pre: [], paper: true, cc: ['7.EE.B.4a'],
-  tip: 'Divide both sides by the number in front first: 3(x + 4) = 27 → x + 4 = 9 → x = 5. If it does not divide evenly, multiply out the brackets first: 4(x + 3) = 18 → 4x + 12 = 18.',
+  trick: ['Divide both sides by the front number', '#3(x + 4) = 27 → x + 4 = 9', '#x = 5', 'Does not divide evenly?', 'Multiply out the brackets first', '#4(x + 3) = 4x + 12'],
+  pic: () => C.flowHTML('3(x + 4) = 27', [['÷ 3', 'x + 4 = 9'], [MINUS + ' 4', 'x = 5']]),
   gen(d, R) {
     const undo = b => (b < 0 ? 'add ' + num(-b) + ' to both sides' : 'take ' + num(b) + ' from both sides');
     const divFirst = (p, q, x, story) => {
@@ -946,7 +965,8 @@ const DEFS = [
   } },
 
 { id: 'g_prism', s: 'meas', g: 7, title: 'Volume of any prism', pre: [], paper: true, cc: ['7.G.B.6'],
-  tip: 'Any prism: volume = area of the base × length (the distance between the two matching ends). A triangle base is ½ × base × height; a trapezoid is ½ × (top + bottom) × height.',
+  trick: ['Volume = base area × length', 'Length: between the matching ends', 'Triangle: ½ × base × height', 'Trapezoid: ½ × (top + bottom) × height', '#½ × 6 × 4 = 12', '#12 × 10 = 120 cm³'],
+  pic: () => prismSVG('tri', { b: '6 cm', h: '4 cm', L: '10 cm' }),
   gen(d, R) {
     const U = R.pick(['cm', 'm', 'in']), U2 = U + '²', U3 = U + '³', L = R.i(3, 15);
     if (d === 0) {
@@ -983,7 +1003,8 @@ const DEFS = [
   } },
 
 { id: 'd_sample', s: 'data', g: 7, title: 'Predict from a sample', pre: ['f_proportion'], cc: ['7.SP.A.2'],
-  tip: 'A random sample shows about what part of everyone does something. 12 of 50 sampled walk to school (24%), so about 24% of all 900 students walk: 216.',
+  trick: ['A random sample shows a part', 'About the same part of everyone', '12 of 50 sampled walk', '#12 ÷ 50 = 24%', '#24% of 900 = 216', 'About 216 students walk'],
+  pic: () => C.flowHTML('12 of 50', [['÷ 50', '24%'], ['of 900', '216']]),
   gen(d, R) {
     const [who, act, aux] = R.pick([['students', 'walk to school', 'do'], ['students', 'have a pet dog', 'do'], ['voters', 'want a new park', 'do'], ['shoppers', 'brought their own bag', 'did'], ['fans', 'want the game on Saturday', 'do']]);
     if (d < 2) {
@@ -1007,7 +1028,8 @@ const DEFS = [
   } },
 
 { id: 'd_overlap', s: 'data', g: 7, title: 'How far apart are two groups?', pre: [], paper: true, cc: ['7.SP.B.3'],
-  tip: 'Divide the difference of the means by the spread (the MAD). Means 12 cm apart with a MAD of 4 cm: 12 ÷ 4 = 3 MADs apart. More MADs apart means the groups overlap less.',
+  trick: ['Find how far apart the means are', 'Divide by the spread (the MAD)', '#12 ÷ 4 = 3', 'The means are 3 MADs apart', 'More MADs apart: less overlap'],
+  pic: () => C.hopsSVG(140, [4, 4, 4], { fmt: v => num(v) + ' cm' }),
   gen(d, R) {
     const [A, Bn, what, u, lo, hi] = R.pick([['Team A', 'Team B', 'height', 'cm', 125, 160], ['Class 1', 'Class 2', 'quiz score', 'points', 50, 75], ['The sunny garden bed', 'the shady garden bed', 'plant height', 'cm', 10, 50],
       ['The red team', 'the blue team', 'jump distance', 'cm', 100, 180], ['Bag A', 'bag B', 'apple weight', 'g', 120, 180]]);
@@ -1036,7 +1058,8 @@ const DEFS = [
   } },
 
 { id: 'd_expect7', s: 'data', g: 7, title: 'Predict how many times', pre: ['f_of'], cc: ['7.SP.C.6'],
-  tip: 'Expected count = probability × number of tries. A fair die lands on 3 about 1/6 of the time, so in 600 rolls expect about 600 ÷ 6 = 100 threes.',
+  trick: ['Expected = probability × tries', 'A fair die lands on 3', 'About 1/6 of the time', '#1/6 × 600 = 100', 'Expect about 100 threes'],
+  pic: () => C.flowHTML('600 rolls', [['× ' + frac(1, 6), '100 threes']]),
   gen(d, R) {
     if (d === 0) {
       const kind = R.pick(['die', 'coin', 'spin']);
@@ -1071,7 +1094,8 @@ const DEFS = [
   } },
 
 { id: 'd_experiment', s: 'data', g: 7, title: 'Probability from a tally', pre: ['f_simplify'], cc: ['7.SP.C.7b', '7.SP.C.6'],
-  tip: 'Experimental probability = times it happened ÷ total tries. 12 heads in 40 flips: 12/40 = 3/10. Use it to predict: in 200 flips, expect about 3/10 × 200 = 60 heads.',
+  trick: ['Probability = times it happened ÷ tries', '12 heads in 40 flips', '#12/40 = 3/10', 'Use it to predict', '#3/10 × 200 = 60', 'Expect about 60 heads in 200'],
+  pic: () => C.flowHTML('12 of 40', [['simplify', frac(3, 10)], ['× 200', '60 heads']]),
   gen(d, R) {
     if (d < 2) {
       const [thing, a, b] = R.pick([['A coin was flipped', 'heads', 'tails'], ['A paper cup was tossed', 'on its side', 'upright or upside down'], ['A thumbtack was dropped', 'point up', 'point down'], ['A bottle cap was flipped', 'top up', 'top down']]);
@@ -1102,7 +1126,8 @@ const DEFS = [
 
 /* ======================= Grade 8 ======================= */
 { id: 'x_rates2', s: 'alg', g: 8, title: 'Compare two rates', pre: ['f_constk'], cc: ['8.EE.B.5'],
-  tip: 'Find each unit rate however it is shown: from a table divide y by x, from y = kx read k, from a graph read y at x = 1. Then compare. 110 miles in 2 hours is 55 mph; d = 60t is 60 mph.',
+  trick: ['Find each unit rate', 'Table: divide y by x', 'Equation y = kx: read k', 'Graph: read y at x = 1', 'Then compare', '#110 ÷ 2 = 55 < 60'],
+  pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + C.flowHTML('110 mi in 2 h', [['÷ 2', '55 mph']]) + C.flowHTML('d = 60t', [['read k', '60 mph']]) + '</div>',
   gen(d, R) {
     const [nA, nB, xu, yu, yv, xv, rateU, lo, hi, verb] = R.pick([['Car A', 'Car B', 'hours', 'miles', 'd', 't', 'miles per hour', 30, 70, 'drives'], ['Pump A', 'Pump B', 'minutes', 'liters', 'v', 'm', 'liters per minute', 2, 12, 'pumps'],
       ['Printer A', 'Printer B', 'minutes', 'pages', 'p', 'm', 'pages per minute', 4, 30, 'prints'], ['Runner A', 'Runner B', 'minutes', 'meters', 'd', 'm', 'meters per minute', 100, 250, 'runs']]);
@@ -1127,7 +1152,8 @@ const DEFS = [
   } },
 
 { id: 'x_howmany', s: 'alg', g: 8, title: 'One, none or infinitely many', pre: [], paper: true, cc: ['8.EE.C.7a'],
-  tip: 'Simplify both sides. Different x-coefficients: exactly one solution. Same x-coefficient and same number: true for every x (infinitely many). Same x-coefficient, different numbers: no solution.',
+  trick: ['Simplify both sides', 'Different x-coefficients: one solution', 'Same x-coefficient, same number: every x', 'Same x-coefficient, different numbers: none', '#2x + 3 = 2x + 5'],
+  pic: () => table([['2x + 1 = 3x + 4', 'one'], ['2x + 3 = 2x + 3', 'every x'], ['2x + 3 = 2x + 5', 'none']]),
   gen(d, R) {
     const br = (p, q) => num(p) + '(x ' + signed(q) + ')';
     const ident = (comb) => {
@@ -1196,7 +1222,8 @@ const DEFS = [
   } },
 
 { id: 'x_cross', s: 'alg', g: 8, title: 'Where two lines cross', pre: [], cc: ['8.EE.C.8a'],
-  tip: 'The solution of two equations is the point on both lines: where they cross. Read its x and y from the grid and check it in both equations. y = 2x − 1 and y = −x + 5 cross at (2, 3).',
+  trick: ['The solution is on both lines', 'Find where the lines cross', 'Read x and y: (2, 3)', 'Check it in both equations', '#2 × 2 − 1 = 3', '#−2 + 5 = 3'],
+  pic: () => graphSVG({ x0: -1, x1: 5, y0: -2, y1: 6, xs: 1, ys: 1, lines: [{ m: 2, b: -1, lab: 'y = 2x ' + MINUS + ' 1' }, { m: -1, b: 5, lab: 'y = ' + MINUS + 'x + 5' }], pts: [{ x: 2, y: 3, t: '(2, 3)' }] }),
   gen(d, R) {
     const sl = [Q(-3), Q(-2), Q(-1), Q(-1, 2), Q(1, 2), Q(1), Q(2), Q(3), Q(0)];
     const mS = (m, svg) => (m.d === 2 ? (m.n < 0 ? MINUS : '') + (svg ? '½' : frac(1, 2)) : m.n === 1 ? '' : m.n === -1 ? MINUS : m.n === 0 ? '' : num(m.n));
@@ -1229,7 +1256,8 @@ const DEFS = [
   } },
 
 { id: 'x_compfn', s: 'alg', g: 8, title: 'Compare two functions', pre: [], cc: ['8.F.A.2'],
-  tip: 'Rate of change: how much y changes when x goes up 1. Start value: y when x = 0. From a table, find the change for each 1; from y = mx + b, read m and b. Then compare.',
+  trick: ['Rate: how much y changes per 1', 'Start: the y when x = 0', 'Table: find the change for each 1', '#y = mx + b', 'Equation: read m and b', 'Then compare'],
+  pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + table([['x', 0, 1, 2], ['y', 4, 7, 10]]) + table([['', 'rate', 'start'], ['table', 3, 4], ['2x + 5', 2, 5]]) + '</div>',
   gen(d, R) {
     let mA, bA, mB, bB; do { mA = d === 2 ? nz(R, -6, 9) : R.i(1, 9); bA = R.i(-5, 20); mB = d === 2 ? nz(R, -6, 9) : R.i(1, 9); bB = R.i(-5, 20); } while (mA === mB || bA === bB || !bA || !bB);
     const step = d === 2 ? 2 : 1, x0 = d === 0 ? 0 : R.i(1, 3), xs = [0, 1, 2, 3].map(i => x0 + i * step), ys = xs.map(x => mA * x + bA);
@@ -1253,7 +1281,8 @@ const DEFS = [
   } },
 
 { id: 'd_trend', s: 'data', g: 8, title: 'Use a trend line', pre: ['x_linear'], cc: ['8.SP.A.3'],
-  tip: 'A trend line y = mx + b makes predictions: put in x. The slope m is the change for each 1 (growth per day); b is the value at the start (x = 0). For when it reaches a value, solve mx + b = value.',
+  trick: ['Predict: put x in mx + b', '#2 × 5 + 10 = 20', 'm: the change for each 1', 'b: the value at the start', 'When does it reach a value?', 'Solve mx + b = that value'],
+  pic: () => graphSVG({ x0: 0, x1: 10, y0: 0, y1: 30, xs: 1, ys: 5, xlab: 2, lines: [{ m: 2, b: 10 }], pts: [{ x: 5, y: 20 }] }),
   gen(d, R) {
     const C0 = R.pick([['A plant\'s height h (cm) after d days', 'h', 'd', 'height', 'day', 'days', 'cm', [0.5, 1.5, 2, 2.5], [2, 12]], ['The amount saved s (dollars) after w weeks', 's', 'w', 'savings', 'week', 'weeks', 'dollars', [5, 7.5, 10, 12], [10, 50]],
       ['A puppy\'s weight p (kg) after m months', 'p', 'm', 'weight', 'month', 'months', 'kg', [0.5, 1.5, 2, 2.5], [2, 6]], ['The number of members n after w weeks', 'n', 'w', 'number of members', 'week', 'weeks', 'members', [3, 4, 6, 8], [10, 40]]]);
@@ -1284,7 +1313,8 @@ const DEFS = [
   } },
 
 { id: 'd_twoway', s: 'data', g: 8, title: 'Two-way tables', pre: ['f_simplify'], cc: ['8.SP.A.4'],
-  tip: 'A two-way table sorts people two ways at once; rows and columns add to totals. For "what fraction of 7th graders …", divide by the 7th-grade total, not by everyone.',
+  trick: ['It sorts people two ways at once', 'Rows and columns add to totals', 'What fraction of 7th graders?', 'Divide by the 7th-grade total', 'Not by everyone', '#12/30 = 2/5'],
+  pic: () => table([['', 'soccer', 'not', 'total'], ['7th', 12, 18, 30], ['8th', 20, 10, 30], ['total', 32, 28, 60]]),
   gen(d, R) {
     const [rows, cols, noun] = R.pick([[[['7th grade', '7th graders'], ['8th grade', '8th graders']], [['Brings lunch', 'bring lunch'], ['Buys lunch', 'buy lunch']], 'students'],
       [[['Has a pet', 'students with a pet'], ['No pet', 'students with no pet']], [['Plays a sport', 'play a sport'], ['No sport', 'do not play a sport']], 'students'],
@@ -1321,7 +1351,8 @@ const DEFS = [
   } },
 
 { id: 'w_timesbig', s: 'pow', g: 8, title: 'How many times bigger?', pre: [], cc: ['8.EE.A.3'],
-  tip: 'Divide the front numbers, then take away the powers of 10. 6 × 10⁹ is how many times 3 × 10⁷? 6 ÷ 3 = 2 and 10⁹ ÷ 10⁷ = 10², so 2 × 100 = 200 times.',
+  trick: ['Divide the front numbers', 'Take away the powers of 10', '#6 ÷ 3 = 2', '#10⁹ ÷ 10⁷ = 10²', '#2 × 10² = 200', 'So 200 times bigger'],
+  pic: () => C.flowHTML('6 × ' + pw(10, 9), [['÷ 3 × ' + pw(10, 7), '2 × ' + pw(10, 2)], ['=', '200']]),
   gen(d, R) {
     const P = k => Math.pow(10, k);
     if (d === 0) {
@@ -1343,7 +1374,8 @@ const DEFS = [
   } },
 
 { id: 'g_dilate', s: 'meas', g: 8, title: 'Stretch from the origin', pre: ['x_coord4'], cc: ['8.G.A.3'],
-  tip: 'A dilation from the origin by a scale factor k multiplies both coordinates by k. A(4, −6) by ½ goes to (2, −3); by 3 it goes to (12, −18). k more than 1 stretches; between 0 and 1 shrinks.',
+  trick: ['Scale factor k from the origin', 'Times both coordinates by k', '#(4, −6) × ½ → (2, −3)', '#(4, −6) × 3 → (12, −18)', 'k more than 1 stretches', 'k between 0 and 1 shrinks'],
+  pic: () => graphSVG({ x0: -1, x1: 7, y0: -7, y1: 1, xs: 1, ys: 1, lines: [{ m: -1.5, b: 0 }], pts: [{ x: 0, y: 0, t: 'O' }, { x: 2, y: -3, t: '(2, ' + MINUS + '3)' }, { x: 4, y: -6, t: '(4, ' + MINUS + '6)' }] }),
   gen(d, R) {
     const pt = (x, y) => '(' + num(x) + ', ' + num(y) + ')', askX = R.chance(.5), w = askX ? 'x' : 'y';
     if (d < 2) {
@@ -1380,7 +1412,8 @@ const DEFS = [
   } },
 
 { id: 'g_transversal', s: 'meas', g: 8, title: 'Parallel lines and a transversal', pre: [], cc: ['8.G.A.5'],
-  tip: 'A line crossing two parallel lines makes only two sizes of angle, and they add to 180°. Corresponding, alternate interior and vertical angles are equal; same-side interior angles add to 180°.',
+  trick: ['A line crosses two parallel lines', 'Only two sizes of angle', 'The two sizes add to 180°', 'Corresponding, alternate interior, vertical: equal', 'Same-side interior: add to 180°', '#65° + 115° = 180°'],
+  pic: () => transversalSVG(65, { P_tr: '65°', P_tl: '115°', P_bl: '65°', P_br: '115°', Q_tr: '65°', Q_tl: '115°', Q_bl: '65°', Q_br: '115°' }),
   gen(d, R) {
     const th = R.pick([40, 45, 50, 55, 60, 65, 70, 75, 80, 100, 105, 110, 115, 120, 125, 130, 135, 140]), val = pos => (pos === 'tr' || pos === 'bl' ? th : 180 - th);
     const PAIRS0 = [['corresponding', 'P_tr', 'Q_tr'], ['corresponding', 'P_tl', 'Q_tl'], ['corresponding', 'P_bl', 'Q_bl'], ['corresponding', 'P_br', 'Q_br'], ['vertical', 'P_tr', 'P_bl'], ['vertical', 'Q_tl', 'Q_br'], ['vertical', 'P_tl', 'P_br'], ['linear pair', 'P_tr', 'P_tl'], ['linear pair', 'Q_bl', 'Q_br']];
@@ -1410,7 +1443,8 @@ const DEFS = [
   } },
 
 { id: 'g_extangle', s: 'meas', g: 8, title: 'Outside angle of a triangle', pre: [], cc: ['8.G.A.5'],
-  tip: 'Stretch one side of a triangle: the outside angle equals the two inside angles that are not next to it. Inside angles 50° and 60° make an outside angle of 110°.',
+  trick: ['Stretch one side of the triangle', 'Find the outside angle', 'Add the two inside angles', 'Skip the one next to it', '#50° + 60° = 110°'],
+  pic: () => triExtSVG(50, 70, { a: '50°', c: '60°', ext: '110°' }),
   gen(d, R) {
     const A = R.i(6, 16) * 5, Bv = R.i(7, 17) * 5, Cv = 180 - A - Bv, E = A + Cv;
     if (Cv < 25 || Bv > 85) return null;
@@ -1437,7 +1471,8 @@ const DEFS = [
   } },
 
 { id: 'r_3d', s: 'trig', g: 8, title: 'Pythagoras in a box', pre: ['g_volume'], paper: true, cc: ['8.G.B.7'],
-  tip: 'The long diagonal of a box is the long side of a right triangle whose short sides are the floor diagonal and the height. 3 by 4 by 12: floor diagonal 5 (3² + 4² = 25), then 5² + 12² = 169, so 13.',
+  trick: ['Find the floor diagonal first', '#3² + 4² = 25 → 5', 'Floor diagonal and height: a right triangle', 'Its long side is the long diagonal', '#5² + 12² = 169 → 13'],
+  pic: () => boxSVG('4', '3', '12', { diag: true }),
   gen(d, R) {
     const U = R.pick(['cm', 'm', 'in']), sq = v => pw(v, 2);
     if (d === 0) {
@@ -1466,7 +1501,8 @@ const DEFS = [
   } },
 
 { id: 'g_ballvol', s: 'meas', g: 8, title: 'Volume of a sphere', pre: ['w_exp'], paper: true, cc: ['8.G.C.9'],
-  tip: 'V = 4/3 × π × r³. Cube the radius first, then times 4/3. Radius 3: 3³ = 27, and 4/3 × 27 = 36, so V = 36π.',
+  trick: ['#V = 4/3 × π × r³', 'Cube the radius first', 'Then times 4/3', '#3³ = 27', '#4/3 × 27 = 36', '#V = 36π'],
+  pic: () => C.flowHTML('r = 3', [['cube', '27'], ['× 4/3', '36'], ['× π', '36π']]),
   gen(d, R) {
     const U = R.pick(['cm', 'm', 'in']), U3 = U + '³', c3 = r => r * r * r;
     const fwd = (r, half, diam) => {

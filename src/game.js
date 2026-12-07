@@ -31,6 +31,31 @@ const starSvg=on=>`<svg viewBox="0 0 24 24" class="st${on?' on':''}" aria-hidden
 const stars3=n=>`<span class="stars3">${[0,1,2].map(i=>starSvg(i<n)).join('')}</span>`;
 const curName=k=>WORLDS[k].cur;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* a lesson's trick, as pictures and short lines (Yan, 12/6/2026: "use more diagrams then long sentences. break down
+   long sentences into easy to follow phrases"). The concept's picture (pic) comes first, then one short phrase to a
+   line, and a line of math ('#' in trick) on its own, big. A concept with no trick lines yet has its tip cut into
+   sentences. o.nopic leaves the picture out (a lesson step that already shows a problem). */
+const trickLines=c=>c.trick?c.trick.map(String):String(c.tip||'').split(/(?<=[.!?])\s+(?=[A-Z0-9(−])/);
+const isMathLine=t=>{const b=String(t).replace(/<[^>]+>/g,'').trim();return b.length>0&&b.length<=48&&/\d/.test(b)&&!/[A-Za-z]{3,}/.test(b)&&!/\b(?:is|of|in|to|so|it|by|on|or|an|as|at)\b/.test(b)};
+function trickHTML(c,o){o=o||{};let pic='';if(!o.nopic&&c.pic){try{pic=typeof c.pic==='function'?c.pic():c.pic}catch(e){pic=''}}
+  return `<div class="tk">${pic?`<div class="tk-pic">${pic}</div>`:''}<ul class="tk-lines">${trickLines(c).map(l=>{const m=/^#/.test(l),t=l.replace(/^#\s*/,'');return `<li${m?` class="m"${mathFit(t)}`:''}>${esc(t)}</li>`}).join('')}</ul></div>`}
+/* a long line of math is set smaller so it stays on one line on a phone (21 characters fit at full size) */
+const mathFit=t=>t.length>20?` style="font-size:${Math.max(.85,26/t.length).toFixed(2)}rem"`:'';
+/* anything in a lesson still wider than its box (a table, a long sum in a worked step) is scaled down to fit, so
+   nothing runs off a phone and nothing needs a sideways scroll. Run when the lesson, a step or a video frame shows. */
+function fitWide(root){if(!root)return;root.querySelectorAll('.tk-pic>*,.tk-lines li.m,.hv-line.tk-l.m,.sl-m,#lsExVis>*').forEach(e=>{
+  if(!e.offsetParent)return;e.style.zoom='';const box=e.parentElement,cs=getComputedStyle(box),avail=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2,w=e.scrollWidth;
+  if(w>avail+1&&avail>40)e.style.zoom=Math.max(.5,avail/w).toFixed(3)})}
+addEventListener('resize',()=>{if(typeof screen==='string'&&(screen==='lesson'||screen==='help'))fitWide($('#'+screen))});
+/* a worked step cut into short lines: one sentence to a line, and "Add the hops: 2 + 30 + 6 = 38." becomes the
+   phrase, then the sum on a line of its own */
+function stepHTML(h){const out=[],
+    /* a long sum goes down the page, one = to a line, the way it is written on paper */
+    mline=t=>{t=t.replace(/\.$/,'');const parts=[];if(t.replace(/<[^>]+>/g,'').length>24){let d=0,a=0;for(let i=0;i<t.length;i++){const ch=t[i];if(ch==='(')d++;else if(ch===')')d--;else if(!d&&t.startsWith(' = ',i)){parts.push(t.slice(a,i));a=i+3;i+=2}}parts.push(t.slice(a))}else parts.push(t);parts.forEach((x,i)=>out.push(`<span class="sl-m">${i?'= ':''}${x}</span>`))};String(h).split(/(?<=[.!?](?:<\/b>)?)\s+(?=[A-Z0-9(−]|<b>)/).forEach(sen=>{
+    const m=sen.match(/^(.{6,}?[a-z)]):\s+(.+)$/);const bal=s=>(s.match(/\(/g)||[]).length===(s.match(/\)/g)||[]).length,sum=s=>isMathLine(s)&&/[=+−×÷→<>≤≥]/.test(s);if(m&&bal(m[1])&&sum(m[2])){out.push(`<span class="sl">${m[1]}:</span>`);mline(m[2]);return}
+    if(sum(sen)){mline(sen);return}
+    sen.split(/,\s+(?=then\b)/).forEach((x,i,a)=>out.push(`<span class="sl">${x}${i<a.length-1?',':''}</span>`))});
+  return out.join('')}
 
 /* ---------- sound and voice ---------- */
 const Snd={ctx:null,on:true,
@@ -372,15 +397,16 @@ let LS=null,LS_EXVIS='';
 function hashStr(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
 function openLesson(id){const p=P(),c=S[id],open=CO.isOpen(p,id),dn=CO.isMastered(p,id),k=lookOf(player);LS=id;show('lesson');applyWorld(k,sceneLevel(p));
   $('#lessonStrand').textContent=strandName(id);$('#lsKicker').textContent=`${ord(c.g)} grade · ${strandName(id)}`;$('#lsTitle').textContent=c.title;$('#lsStars').innerHTML=stars3(CO.levelsDone(p,id));
-  $('#lsHero').innerHTML=charSVG(charOf(p,k),'happy');$('#lsTip').textContent=c.tip;
+  $('#lsHero').innerHTML=charSVG(charOf(p,k),'happy');$('#lsTip').innerHTML=trickHTML(c);
   {const cm=conceptMode(id);setMode($('#lsMode'),cm==='paper',cm==='paper'?'Copy the example onto your paper as you go':cm==='mixed'?'Pencil and paper when it gets harder. Each problem says which.':'A shortcut you do in your head',false,cm==='mixed'?'In your head when easy':'')}
   $('#printBtn').onclick=()=>{Snd.click();printSheet(id)};$('#videoBtn').onclick=()=>{Snd.init();Snd.click();openHelp(id,false)};
   const ls=$('#lsStd'),sd=stdLine(id);ls.className='ls-std'+(isExtra(id)?' extra':'');ls.textContent=sd.short;ls.title=sd.long;
   const ex=MW.gen(id,0,MW.makeR(hashStr(id)));$('#lsExQ').innerHTML=ex.text;$('#lsExVis').innerHTML=ex.vis||'';
-  const ol=$('#lsExSteps');ol.innerHTML=ex.how.map((h,i)=>`<li class="${i?'hide':''}">${h}</li>`).join('')+`<li class="hide">Answer: <b>${MW.ansText(ex)}</b></li>`;
+  const ol=$('#lsExSteps');ol.innerHTML=ex.how.map((h,i)=>`<li class="${i?'hide':''}">${stepHTML(h)}</li>`).join('')+`<li class="hide">Answer: <b>${MW.ansText(ex)}</b></li>`;
   LS_EXVIS=ex.howVis||'';
   const sb=$('#lsStepBtn');sb.hidden=false;sb.textContent='Next step';
-  sb.onclick=()=>{Snd.click();const h=ol.querySelector('li.hide');if(h)h.classList.remove('hide');if(!ol.querySelector('li.hide')&&!sb.hidden){sb.hidden=true;if(LS_EXVIS)$('#lsExVis').insertAdjacentHTML('beforeend',LS_EXVIS)}};
+  sb.onclick=()=>{Snd.click();const h=ol.querySelector('li.hide');if(h)h.classList.remove('hide');if(!ol.querySelector('li.hide')&&!sb.hidden){sb.hidden=true;if(LS_EXVIS)$('#lsExVis').insertAdjacentHTML('beforeend',LS_EXVIS)}fitWide($('#lesson'))};
+  requestAnimationFrame(()=>fitWide($('#lesson')));
   const s=p.cs[id];
   $('#lsStatus').innerHTML=dn?'Mastered! Practice it any time.':CO.isLapsed(p,id)?`A memory check showed this one slipped. Master it again before anything new. Level ${s.lv+1} of 3 ${pips(s.lv)}`:open?(CO.started(p,id)?`Level ${s.lv+1} of 3 ${pips(s.lv)}`:'New concept'):'';
   $('#lsLocked').hidden=open;$('#lsLocked').textContent=open?'':CO.whyLocked(p,id)+' Or test out: get 5 hard ones right in a row.';
@@ -397,7 +423,7 @@ h1{font:700 1.6rem var(--display),sans-serif;margin:0 0 4px}.ws-tip{margin:0 0 4
 .ws-q{break-inside:avoid;border-bottom:1px dashed #bbb;padding:10px 0 ${pp?120:56}px;font-size:1.15rem}.ws-q .fig,.ws-q svg{max-width:300px}
 .ws-a{margin-top:8px;color:#555}.ws-key{break-before:page}.ws-key ol{margin:4px 0 12px}.noprint{margin:16px 0}
 @media print{.noprint{display:none}body{padding:0}}</style></head><body>
-<h1>${esc(c.title)}</h1><p class="ws-tip">${esc(c.tip)}</p><p class="ws-name">Name: ${esc(kid(player).name)} · ${ord(c.g)} grade · ${esc(stdLine(id).short)} · ${pp?'Show your work.':'Do it in your head, or jot notes.'}</p>
+<h1>${esc(c.title)}</h1><div class="ws-tip">${trickHTML(c)}</div><p class="ws-name">Name: ${esc(kid(player).name)} · ${ord(c.g)} grade · ${esc(stdLine(id).short)} · ${pp?'Show your work.':'Do it in your head, or jot notes.'}</p>
 <button class="noprint btn" onclick="print()">Print</button>
 ${probs.map((q,i)=>`<div class="ws-q"><b>${i+1}.</b> ${q.text}${q.vis?`<div>${q.vis}</div>`:''}<div class="ws-a">Answer: ______________</div></div>`).join('')}
 <div class="ws-key"><h1>Answer key</h1>${probs.map((q,i)=>`<div><b>${i+1}. ${MW.ansText(q)}</b><ol>${q.how.map(h=>`<li>${h}</li>`).join('')}</ol></div>`).join('')}</div></body></html>`);
@@ -1079,7 +1105,7 @@ const LD_LV=['','Lots of help','Some help','A little help','On your own'],LD_N=4
 const ldRi=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),ldNum=n=>Number(n).toLocaleString('en-US');
 const ldQDigits=(N,v)=>ldPlan(N,v).steps.filter(s=>s.op==='D').map(s=>s.ans);
 const LD_ST=[
-  {t:'Two-digit numbers',d:'84 ÷ 4: each step comes out even.',lv0:1,g(){const v=ldRi(2,4),a=ldRi(1,Math.floor(9/v)),b=ldRi(1,Math.floor(9/v));return [(a*10+b)*v,v]}},
+  {t:'Two-digit numbers',d:'84 ÷ 4: each step comes out even.',lv0:1,g(){const L=[];for(let v=2;v<=4;v++)for(let a=1;a*v<=9;a++)for(let b=1;b*v<=9;b++)L.push([(a*10+b)*v,v]);return L[ldRi(0,L.length-1)]}},
   {t:'Carry the leftover down',d:'72 ÷ 3: something is left after the first step, and it goes with the next digit.',lv0:2,g(){const v=ldRi(2,8),N=ldRi(10,99);return Math.floor(N/10)>=v&&N%v===0&&Math.floor(N/10)%v!==0?[N,v]:null}},
   {t:'A remainder at the end',d:'75 ÷ 4 = 18 r 3: what is left at the end is the remainder.',lv0:2,g(){const v=ldRi(2,9),N=ldRi(10,99);return Math.floor(N/10)>=v&&N%v!==0?[N,v]:null}},
   {t:'Start with two digits',d:'157 ÷ 4: 4 doesn’t fit in 1, so start with 15.',lv0:2,g(){const v=ldRi(3,9),N=ldRi(100,999);return Math.floor(N/100)<v&&!ldQDigits(N,v).includes(0)?[N,v]:null}},
@@ -1088,7 +1114,10 @@ const LD_ST=[
   {t:'Four-digit numbers',d:'5,382 ÷ 7: the same steps, more times round.',lv0:2,g(){return [ldRi(1000,9999),ldRi(3,9)]}},
   {t:'Two-digit divisors: first steps',d:'364 ÷ 14: hop by 14s to see how many fit.',lv0:1,g(){const v=ldRi(11,25),N=ldRi(100,999);return N>=10*v&&!ldQDigits(N,v).includes(0)?[N,v]:null}},
   {t:'Two-digit divisors',d:'2,915 ÷ 37: round 37 to 40 to guess, then check.',lv0:2,g(){const v=ldRi(12,99),N=ldRi(200,9999);return N>=10*v?[N,v]:null}}];
-function ldMake(st,prev){for(let i=0;i<4000;i++){const x=LD_ST[st].g();if(x&&x[0]!==prev)return {N:x[0],v:x[1]}}return {N:84,v:4}}
+/* the last 8 problems (this session and the one before) are not given again (Yan, 12/6/2026: the same few problems
+   came round in kind 1) */
+let LD_SEEN=[];
+function ldMake(st,prev,seen){seen=seen||new Set();for(let i=0;i<4000;i++){const x=LD_ST[st].g();if(x&&x[0]!==prev&&(i>3000||!seen.has(x[0]+':'+x[1])))return {N:x[0],v:x[1]}}return {N:84,v:4}}
 /* the paper layout: row 1 is the answer on top, row 2 the divisor and the number, then one row per written line.
    Columns are the number's digits (0 is the first); -1 is the place in front of them, for a minus sign. */
 function ldPlan(N,v){const D=String(N).split('').map(Number),n=D.length;let k=1,cur=D[0];while(cur<v&&k<n){cur=cur*10+D[k];k++}
@@ -1167,7 +1196,7 @@ function ldPick(){if(LD)clearTimeout(LD.autoT);LD=null;KP=null;document.querySel
     b.className='chip'+(dn?' done':now?' prog':' locked')+(i===st?' now':'');b.disabled=i>d.un;b.innerHTML=`<span class="ci">${dn?'✓':i+1}</span><span class="chip-t">${esc(s.t)}</span>`;
     b.title=dn?'Done: practice it again':now?'You are here':'Comes later';b.onclick=()=>{Snd.click();LD_PICK.st=i;ldPick()};box.append(b)})}
 function ldStart(){Snd.init();Snd.click();const d=ldData(P());LD={st:LD_PICK.st,i:0,done:0,clean:0,miss:{D:0,M:0,S:0,B:0,A:0},t0:Date.now(),lv0:d.lv,phase:'ask',P:null};ldPane('ldPlayPane');ldNew()}
-function ldNew(){if(!LD||screen!=='ld')return;clearTimeout(LD.autoT);if(LD.i>=LD_N){ldFinish();return}const m=ldMake(LD.st,LD.P&&LD.P.N);
+function ldNew(){if(!LD||screen!=='ld')return;clearTimeout(LD.autoT);if(LD.i>=LD_N){ldFinish();return}const m=ldMake(LD.st,LD.P&&LD.P.N,new Set(LD_SEEN));LD_SEEN.push(m.N+':'+m.v);LD_SEEN=LD_SEEN.slice(-8);
   LD.P=ldPlan(m.N,m.v);LD.si=0;LD.consec=0;LD.pmiss=false;LD.phase='ask';LD.fb=null;LD.doneHTML='';LD.last=2;$('#ldWork').scrollTop=0;ldStep()}
 function ldLv(){return ldData(P()).lv}
 function ldSetLv(v){const d=ldData(P());v=clamp(v,1,4);if(d.lv!==v){d.lv=v;d.t=Date.now();persist()}}
@@ -1184,13 +1213,13 @@ function ldWords(s,lv){const P=LD.P,v=P.v;
   switch(s.op){
     case 'D':{const lead=s.first&&s.k>1?`${v} doesn’t fit in ${String(P.N).slice(0,s.k-1)}, so start with ${s.cur}. `:'';
       return {q:(lv===1?lead:'')+`How many <b>${v}</b>s fit in <b>${s.cur}</b>?`+(lv===2&&v>=10&&v%10?` Round ${v} to ${Math.round(v/10)*10} to guess, then check.`:''),
-        h:s.cur<v?`Even one hop of ${v} goes past ${s.cur}. None fit, so write 0.`:`Count the green hops of ${v}. The red hop goes past ${s.cur}.`,dia:ldFitDia(s.cur,v,null)}}
+        h:s.cur<v?[`${v} is bigger than ${s.cur}`,`No ${v}s fit`,'Write 0 on top']:[`Hop by ${v}s from 0`,`Green hops stop at ${s.cur} or before`,'Count the green hops'],dia:ldFitDia(s.cur,v,null)}}
     /* the hints are short (two lines on a phone) so the work, the hint and its picture stay in view together; they
        never point at a line of the work that may have scrolled under the pinned rows */
-    case 'M':return {q:`<b>${s.qd} × ${v} = ?</b>`,h:!s.qd?`0 groups of ${v} is 0. Write 0 in the box.`:v<10?`Follow the arrows: ${s.qd} × ${v} is ${s.qd} ${s.qd===1?'group':'groups'} of ${v}. Write it in the box.`:v%10?`Follow the arrows. Split ${v} into ${Math.floor(v/10)*10} and ${v%10}, multiply each by ${s.qd}, then add.`:`Follow the arrows. ${s.qd} × ${v/10} tens is how many tens?`,dia:ldMulDia(s.qd,v)};
-    case 'S':return {q:`<b>${s.cur} − ${s.prod} = ?</b>`,h:!s.prod?`Take away nothing: ${s.cur} stays ${s.cur}.`:s.cur===s.prod?`${s.cur} take away ${s.prod} leaves nothing: write 0.`:s.cur-s.prod<=10?`Count the hops from ${s.prod} up to ${s.cur}. It is always less than ${v}.`:`Count up from ${s.prod} to ${s.cur}, then add the hops. It is always less than ${v}.`,dia:ldSubDia(s.prod,s.cur)};
-    case 'B':return {q:'Bring down the next digit. Which digit is it?',h:`Follow the arrow: the next digit of ${ldNum(P.N)} comes down beside the ${s.diff}.`,dia:''};
-    default:return {q:`Nothing left to bring down. What is <b>${ldNum(P.N)} ÷ ${v}</b>?`,h:s.r?'Follow the labels. Type the answer on top, then r, then what is left over.':'Follow the labels. The answer is on top, and nothing is left over.',dia:''}}}
+    case 'M':return {q:`<b>${s.qd} × ${v} = ?</b>`,h:!s.qd?[`0 groups of ${v} is 0`,'Write 0 in the box']:v<10?[`The ${s.qd} on top means ${s.qd} ${s.qd===1?'group':'groups'} of ${v}`,`Skip count by ${v}s`,'Write the last one in the box']:v%10?[`Split ${v} into ${Math.floor(v/10)*10} and ${v%10}`,`Times each part by ${s.qd}`,'Add the two answers']:[`${v} is ${v/10} tens`,`${s.qd} × ${v/10} tens is how many tens?`],dia:ldMulDia(s.qd,v)};
+    case 'S':return {q:`<b>${s.cur} − ${s.prod} = ?</b>`,h:!s.prod?['Take away 0',`${s.cur} stays ${s.cur}`]:s.cur===s.prod?[`${s.cur} take away ${s.prod}`,'Nothing is left','Write 0']:[`Take ${s.prod} away from ${s.cur}`,s.cur-s.prod<=10?`Count the hops from ${s.prod} up to ${s.cur}`:`Count up from ${s.prod} to ${s.cur}, add the hops`,`What is left is less than ${v}`],dia:ldSubDia(s.prod,s.cur)};
+    case 'B':return {q:'Bring down the next digit. Which digit is it?',h:[`Follow the arrow down from ${ldNum(P.N)}`,`The next digit comes down`,`Write it beside the ${s.diff}`],dia:''};
+    default:return {q:`Nothing left to bring down. What is <b>${ldNum(P.N)} ÷ ${v}</b>?`,h:s.r?['The answer is on top','What is left over is at the bottom','Type the top, then r, then the leftover']:['The answer is on top','Nothing is left over'],dia:''}}}
 /* the paper: every line written so far, the lit place for the next number, and the labels */
 function ldDraw(){const P=LD.P,lv=ldLv(),done=LD.phase==='done',s=ldCur(),uses=new Set(done?[]:ldUses(s,lv)),C=[],gc=c=>c+3;
   const put=(row,col,ch,cls)=>C.push(`<span class="ld-c${row<3?' r'+row:''}${cls?' '+cls:''}${uses.has(row+':'+col)?' hl':''}" data-rc="${row}:${col}" style="grid-row:${row};grid-column:${gc(col)}">${ch}</span>`);
@@ -1251,7 +1280,7 @@ function ldShow(){const P=LD.P,s=ldCur(),lv=ldLv(),done=LD.phase==='done',W=ldWo
   else{if(s.op==='A')h+=`<p class="ld-q">${W.q}</p><div class="ld-eq">${ldNum(P.N)} ÷ ${P.v} = <span id="ldIn" class="ld-in ld-ansbox${lv>=4?' quiet':''}" data-op="A"></span></div>`+(lv>1?'<p class="ld-fine">If something is left over, tap r and then type it: 3 r 2</p>':'');
     else if(lv<=2)h+=`<p class="ld-q">${W.q}</p>`;
     if(LD.fb)h+=`<div class="feedback ${LD.fb.cls}"><div>${LD.fb.html}</div>${LD.fb.dia||''}</div>`;
-    if(lv===1)h+=`<div class="ld-hint"><div>${W.h}</div>${LD.fb&&LD.fb.dia?'':W.dia||''}</div>`}
+    if(lv===1)h+=`<div class="ld-hint"><ul class="ld-lines">${[].concat(W.h).map(x=>`<li>${x}</li>`).join('')}</ul>${LD.fb&&LD.fb.dia?'':W.dia||''}</div>`}
   note.innerHTML=h;note.hidden=!h;
   $('#ldProg').textContent=`Problem ${done?LD.i:LD.i+1} of ${LD_N}`;$('#ldHelp').innerHTML=ldDots(lv)+`<span>${LD_LV[lv]}</span>`;$('#ldHelp').title='Help level: '+LD_LV[lv];
   $('#ldHelpBtn').hidden=done;$('#ldCheck').hidden=done;$('#ldNext').hidden=!done;$('#ldNext').textContent=LD.i>=LD_N?'See how you did':'Next problem'}
@@ -1265,7 +1294,7 @@ function ldRight(s){LD.consec=0;LD.fb=null;Snd.right(Math.min(8,1+LD.si%6));mark
   if(s.op==='A'){ldDone(s);return}
   LD.phase='wait';LD.autoT=setTimeout(()=>{if(!LD||screen!=='ld'||LD.phase!=='wait')return;LD.si++;LD.phase='ask';ldStep()},window.__mwFast?15:LD.tries?700:350)}
 function ldWrong(s,raw){const P=LD.P,v=P.v,x=parseInt(raw,10);LD.tries++;LD.consec++;LD.pmiss=true;LD.miss[s.op]++;Snd.wrong();let html,dia='';
-  if(LD.consec>=2){ldSetLv(1);html='Let’s do this one together. '+ldWorked(s)}
+  if(LD.consec>=2){ldSetLv(1);html='Let’s do this one together.'+ldWorked(s)}
   else{ldSetLv(ldLv()-1);
     if(s.op==='D'){const hops=`${x} ${x===1?'hop':'hops'} of ${v} ${x===1?'reaches':'reach'} ${x*v}`;html=x*v>s.cur?`${hops}, past ${s.cur}. Try a smaller number.`:`${hops}. There is room for another ${v} before ${s.cur}: try a bigger number.`;if(x<=12)dia=ldFitDia(s.cur,v,x)}
     else if(s.op==='M'){html=`Not quite. ${s.qd} ${s.qd===1?'group':'groups'} of ${v}: ${v<10?'skip count to the last one.':'add the two parts.'}`;dia=ldMulDia(s.qd,v)}
@@ -1274,20 +1303,24 @@ function ldWrong(s,raw){const P=LD.P,v=P.v,x=parseInt(raw,10);LD.tries++;LD.cons
     else html=s.r&&raw===String(s.q)?'The top is right. Now tap r and type what is left over at the bottom.':'Look at the labels: the answer is on top, and what is left over is at the bottom.'}
   LD.fb={cls:'bad',html,dia};KP.raw='';ldRender();markAnswer(false);persist()}
 function ldWorked(s){const P=LD.P,v=P.v;switch(s.op){
-  case 'D':return s.ans===0?`${v} doesn’t fit in ${s.cur}, so write <b>0</b> on top.`:`${s.ans} × ${v} = ${s.ans*v} is not more than ${s.cur}, and ${s.ans+1} × ${v} = ${(s.ans+1)*v} is too big. So <b>${s.ans}</b> ${v}s fit. Type ${s.ans}.`;
-  case 'M':return `${s.qd} × ${v} = <b>${s.ans}</b>. Type ${s.ans}.`;
-  case 'S':return `${s.cur} − ${s.prod} = <b>${s.ans}</b>. Type ${s.ans}.`;
-  case 'B':return `The next digit of ${ldNum(P.N)} is <b>${s.ans}</b>. Bring it down: type ${s.ans}.`;
-  default:return `The top says ${s.q}${s.r?` and ${s.r} is left over, so it is <b>${s.q} r ${s.r}</b>: type ${s.q}, the r key, then ${s.r}.`:`, and nothing is left over: type <b>${s.q}</b>.`}`}}
+  case 'D':return s.ans===0?ldL([`${v} is bigger than ${s.cur}`,`No ${v}s fit`,'Type <b>0</b>']):ldL([`${s.ans} × ${v} = ${s.ans*v}: fits in ${s.cur}`,`${s.ans+1} × ${v} = ${(s.ans+1)*v}: too big`,`So <b>${s.ans}</b> ${v}s fit. Type ${s.ans}`]);
+  case 'M':return ldL([`${s.qd} × ${v} = <b>${s.ans}</b>`,`Type ${s.ans}`]);
+  case 'S':return ldL([`${s.cur} − ${s.prod} = <b>${s.ans}</b>`,`Type ${s.ans}`]);
+  case 'B':return ldL([`The next digit of ${ldNum(P.N)} is <b>${s.ans}</b>`,`Bring it down: type ${s.ans}`]);
+  default:return s.r?ldL([`The top says ${s.q}`,`${s.r} is left over`,`So it is <b>${s.q} r ${s.r}</b>`,`Type ${s.q}, the r key, then ${s.r}`]):ldL([`The top says ${s.q}`,'Nothing is left over',`Type <b>${s.q}</b>`])}}
+const ldL=a=>`<ul class="ld-lines">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 /* Help: one level more help now (at level 1, the step worked out); the problem no longer counts as no mistakes */
 function ldHelp(){if(!LD||LD.phase!=='ask')return;Snd.click();const lv=ldLv();LD.pmiss=true;$('#ldHelpBtn').classList.remove('nudge');
   if(lv>1){ldSetLv(lv-1);LD.fb=null}else LD.fb={cls:'try',html:ldWorked(ldCur())};ldRender()}
 /* a problem finished: no mistakes means less help next time; on her own twice in a row means the next kind */
 function ldDone(s){const p=P(),d=ldData(p),P0=LD.P,clean=!LD.pmiss,lv=d.lv;LD.phase='done';LD.i++;LD.done++;if(clean)LD.clean++;let note='';
-  if(clean){if(lv<4){d.lv=lv+1;note=`No mistakes! Next problem: ${LD_LV[d.lv].toLowerCase()}.`}
-    else if(LD.st===d.un){d.cs++;if(d.cs>=2&&d.un<LD_ST.length-1){d.un++;d.cs=0;d.lv=LD_ST[d.un].lv0;LD.st=d.un;LD_PICK.st=d.un;note=`Two in a row on your own! Next: <b>${esc(LD_ST[d.un].t)}</b>, with ${LD_LV[d.lv].toLowerCase()} to start.`;setTimeout(()=>fxConfetti(120),200)}
-      else note=d.cs>=2?'On your own, no mistakes. You have done every kind!':'On your own, no mistakes! One more like that and you move on.'}
-    else note='On your own, no mistakes!'}
+  /* two in a row with no mistakes at "a little help" or "on your own" move her on (12/6/2026: on her own twice in a row
+     was too far; one slip sent her back to lots of help and kind 1 never ended) */
+  if(clean){const up=lv<4?lv+1:4,more=up>lv?` Next problem: ${LD_LV[up].toLowerCase()}.`:'';
+    if(lv>=3&&LD.st===d.un){d.cs++;
+      if(d.cs>=2&&d.un<LD_ST.length-1){d.un++;d.cs=0;d.lv=LD_ST[d.un].lv0;LD.st=d.un;LD_PICK.st=d.un;note=`Two in a row with no mistakes! Next: <b>${esc(LD_ST[d.un].t)}</b>, with ${LD_LV[d.lv].toLowerCase()} to start.`;setTimeout(()=>fxConfetti(120),200)}
+      else{d.lv=up;note=d.cs>=2?'No mistakes. You have done every kind!'+more:'No mistakes! One more like that and you move on.'+more}}
+    else{d.lv=up;note='No mistakes!'+more}}
   else{d.cs=0;note=`Some steps were tricky, so there is ${LD_LV[d.lv].toLowerCase()} for now.`}
   d.t=Date.now();persist();fxStars($('#ldIn')||$('#ldAns'),24);Snd.win();
   LD.doneHTML=`<div class="feedback good ld-done"><div class="ld-eq">${ldNum(P0.N)} ÷ ${P0.v} = <b>${s.q}${s.r?` r ${s.r}`:''}</b></div><div class="ld-chk">Check by multiplying: ${s.q} × ${P0.v}${s.r?` + ${s.r}`:''} = ${ldNum(P0.N)} ✓</div><div>${note}</div></div>`;
@@ -1372,16 +1405,19 @@ function openHelp(id,fromRound,saved,o){o=o||{};const p=P(),c=S[id];Narr.stop();
   hlSave();playVideo(0)}
 /* the video: frames built from the concept's trick and a worked example */
 function buildVideo(){const c=S[HL.id],ex=HL.ex,F=[];
-  F.push({cap:'The trick',say:'Here is the trick. '+c.tip,html:`<div class="hv-card hv-trick"><div class="hv-k">The trick</div><p>${esc(c.tip)}</p></div>`});
+  /* the trick comes in one short line at a time, its picture first */
+  {let pic='';if(c.pic){try{pic=typeof c.pic==='function'?c.pic():c.pic}catch(e){}}
+   const L=trickLines(c);F.push({cap:'The trick',say:'Here is the trick.',html:`<div class="hv-card hv-trick"><div class="hv-k">The trick</div>${pic?`<div class="tk-pic">${pic}</div>`:''}</div>`});
+   L.forEach(l=>{const m=/^#/.test(l),t=l.replace(/^#\s*/,'');F.push({cap:'The trick',say:t,html:`<div class="hv-line tk-l${m?' m':''}"${m?mathFit(t):''}><span>${esc(t)}</span></div>`})})}
   F.push({cap:'Watch one',say:"Let's try one. "+(ex.say||strip2(ex.text)),html:`<div class="hv-card"><div class="hv-k">Watch one</div><div class="hv-q">${ex.html||ex.text}</div>${ex.vis?`<div class="hv-vis">${ex.vis}</div>`:''}</div>`});
-  ex.how.forEach((h,i)=>F.push({cap:'Step '+(i+1),say:strip2(h),html:`<div class="hv-line"><span class="hv-n">${i+1}</span><span>${h}</span></div>`,step:true}));
+  ex.how.forEach((h,i)=>F.push({cap:'Step '+(i+1),say:strip2(h),html:`<div class="hv-line"><span class="hv-n">${i+1}</span><span>${stepHTML(h)}</span></div>`,step:true}));
   if(ex.howVis)F.push({cap:'The picture',say:'Here is a picture of it.',html:`<div class="hv-vis">${ex.howVis}</div>`});
   F.push({cap:'The answer',say:'So the answer is '+strip2(MW.ansText(ex))+'.',html:`<div class="hv-ans">Answer: <b>${MW.ansText(ex)}</b></div>`});
   HL.frames=F;$('#hvStage').innerHTML='';$('#hvBar').innerHTML=F.map(()=>'<i></i>').join('');
   ['#hlVideo','#hlFeel','#hlLesson','#hlDone'].forEach(s=>$(s).hidden=s!=='#hlVideo');$('#hvAfter').hidden=true}
 function showFrame(i){const F=HL.frames,st=$('#hvStage');HL.frame=i;
   while(st.children.length>i)st.lastChild.remove();
-  for(let k=st.children.length;k<=i;k++){const d=document.createElement('div');d.className='hv-f';d.innerHTML=F[k].html;st.append(d);requestAnimationFrame(()=>d.classList.add('in'))}
+  for(let k=st.children.length;k<=i;k++){const d=document.createElement('div');d.className='hv-f';d.innerHTML=F[k].html;st.append(d);fitWide(d);requestAnimationFrame(()=>d.classList.add('in'))}
   [...st.children].forEach((d,k)=>d.classList.toggle('now',k===i));
   const last=st.children[i];if(last&&last.scrollIntoView)last.scrollIntoView({block:'nearest',behavior:'smooth'});
   $('#hvCap').textContent=F[i].say;$('#hvBar').querySelectorAll('i').forEach((b,k)=>b.className=k<i?'done':k===i?'now':'')}
@@ -1405,9 +1441,9 @@ function lessonTask(kind,p,intro,extra){return Object.assign({kind,p,intro},extr
 function startCheck(){HL.stage='check';HL.adone=null;HL.tasks=[lessonTask('check',mk(HL.id,0),'Quick check: try this one.')];HL.ti=-1;HL.afterTasks=startLesson;$('#hlFeel').hidden=true;$('#hlLesson').hidden=false;$('#hlLessonTitle').textContent='Quick check';nextTask()}
 /* a finished step as a line of work: its little sum with the answer filled in, or its question and the answer */
 const stepLine=s=>{const t=String(s.text),a=MW.ansText(s),m=t.match(/= \?((?:<\/b>)?)\s*$/);return m?t.slice(0,m.index)+'= '+a+m[1]:t+' <b>'+a+'</b>'};
-function readIntro(p,rs){return rs?`${HL&&HL.clue?'Here is one like yours':'Now a new one'}, broken into small steps. Copy it onto your paper.<div class="hv-q">${p.html||p.text}</div>${p.vis?`<div class="hv-vis">${p.vis}</div>`:''}`:`Now a new one. Read how it works, one line at a time.<div class="hv-q">${p.html||p.text}</div>${p.vis?`<div class="hv-vis">${p.vis}</div>`:''}<ol class="steps">${p.how.map(h=>`<li>${h}</li>`).join('')}</ol>`}
+function readIntro(p,rs){return rs?`${HL&&HL.clue?'Here is one like yours':'Now a new one'}, broken into small steps. Copy it onto your paper.<div class="hv-q">${p.html||p.text}</div>${p.vis?`<div class="hv-vis">${p.vis}</div>`:''}`:`Now a new one. Read how it works, one line at a time.<div class="hv-q">${p.html||p.text}</div>${p.vis?`<div class="hv-vis">${p.vis}</div>`:''}<ol class="steps">${p.how.map(h=>`<li>${stepHTML(h)}</li>`).join('')}</ol>`}
 function startLesson(){const id=HL.id,clue=!!HL.clue,parts=clue?[]:CO.prereqs(id).filter(x=>S[x]).slice(0,2),T=[],lvl=clue?HL.cd|0:Math.min(1,CO.levelsDone(P(),id));
-  parts.forEach(x=>{T.push(lessonTask('part',mk(x,0),`This idea is built from a simpler one: <b>${esc(S[x].title)}</b>. ${esc(S[x].tip)}`,{cid:x}))});
+  parts.forEach(x=>{T.push(lessonTask('part',mk(x,0),`This idea is built from a simpler one: <b>${esc(S[x].title)}</b>.${trickHTML(S[x],{nopic:1})}`,{cid:x}))});
   let p=mk(id,lvl);for(let i=0;i<4&&clue&&!(p.steps&&p.steps.length);i++)p=mk(id,lvl);for(let i=0;i<6&&!(p.steps&&p.steps.length);i++)p=mk(id,i%2);
   if(p.steps&&p.steps.length){T.push(lessonTask('read',p,readIntro(p,1),{rs:1}));
     p.steps.forEach((s,i)=>{s.ref=Object.assign({},p.ref,{step:i})});
@@ -1434,7 +1470,7 @@ function taskAnswer(){if(!HL||!HL.ask||!KP)return;const v=MW.parse(KP.p,KP.raw);
     const say=t.kind==='step'&&t.how?strip2(t.how):p.how[p.how.length-1]?strip2(p.how[p.how.length-1]):'';
     hlFb('good',`<div class="fb-top"><div class="fb-h"><span class="fb-ck">${CHECK_SVG}</span><span>${pickOne(['Yes!','Right!','Nice!'])}</span></div></div>${t.kind==='step'&&t.how?`<div>${t.how}</div>`:t.kind==='part'||t.kind==='check'||t.kind==='try'?`<div>${p.how[p.how.length-1]}</div>`:t.kind==='whole'?`<div>${p.how[p.how.length-1]}</div>${p.howVis?`<div class="hv-vis">${p.howVis}</div>`:''}`:''}`);Narr.speak(pickOne(['Yes!','Right!','Nice!'])+' '+say);toNext()}
   else if(HL.tries===1){Snd.wrong();const d=CO.diagnose(p,v);hlFb('try',`<div class="fb-h">Not quite. Try again!</div><div>${d.why||'Hint: '+(p.hint||p.how[0])}</div>`);Narr.speak('Not quite. '+strip2(d.why||p.hint||p.how[0]));KP.raw='';kpRender();markAnswer(false)}
-  else{HL.ask=false;if(t.kind==='check')HL.rec.check=false;Snd.wrong();hlFb('bad',`<div class="fb-h">The answer is ${MW.ansText(p)}</div><ol class="steps">${p.how.map(h=>`<li>${h}</li>`).join('')}</ol>`);Narr.speak('The answer is '+strip2(MW.ansText(p))+'. '+p.how.map(strip2).join(' '));toNext()}}
+  else{HL.ask=false;if(t.kind==='check')HL.rec.check=false;Snd.wrong();hlFb('bad',`<div class="fb-h">The answer is ${MW.ansText(p)}</div><ol class="steps">${p.how.map(h=>`<li>${stepHTML(h)}</li>`).join('')}</ol>`);Narr.speak('The answer is '+strip2(MW.ansText(p))+'. '+p.how.map(strip2).join(' '));toNext()}}
 function hlFb(cls,html){const f=$('#hlFb');f.hidden=false;f.className='feedback '+cls;f.innerHTML=html}
 function toNext(){HL.adone=HL.ti;hlSave();$('#hlCheck').hidden=true;$('#hlNext').hidden=false;$('#hlNext').textContent=HL.ti>=HL.tasks.length-1?'Finish':'Next'}
 function logAnsHelp(ok){const p=P(),k=CO.dayKey(Date.now()),e=p.log[k]||(p.log[k]={n:0,ok:0,ms:0});e.hq=(e.hq|0)+1;if(ok)e.hok=(e.hok|0)+1}

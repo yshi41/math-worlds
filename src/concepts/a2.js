@@ -171,7 +171,8 @@ function countUpHops(price, paid) {
 C.defs([
 /* ======================= Times & Dividing, grades 2 to 4 ======================= */
 { id: 'm_groups', s: 'mul', g: 2, title: 'Equal groups and arrays', pre: ['p_skip'],
-  tip: '3 × 4 means 3 groups of 4. Count by 4s three times: 4, 8, 12. Rows of dots work the same way: 3 rows of 4 dots is 12 dots.',
+  trick: ['3 × 4: 3 groups of 4', 'Count by 4s three times', '#4, 8, 12', 'Rows of dots work the same', '3 rows of 4 dots is 12'],
+  pic: () => C.groupsSVG(3, 4) + C.dotsSVG(3, 4),
   gen(d, R) {
     if (d === 0) {
       const r = R.i(2, 5), c = R.i(2, 5), p = r * c;
@@ -211,7 +212,8 @@ C.defs([
   } },
 
 { id: 'm_x2510', s: 'mul', g: 3, title: '×2, ×5 and ×10',
-  tip: '×2 is a double. ×10 puts a zero on the end. ×5 is half of ×10: 5 × 8 → 10 × 8 = 80, half of 80 is 40.',
+  trick: ['×2 is a double', '×10 puts a zero on the end', '×5 is half of ×10', '#10 × 8 = 80', 'Half of 80 is 40', '#5 × 8 = 40'],
+  pic: () => C.flowHTML('5 × 8', [['10 × 8', '80'], ['half', '40']]),
   gen(d, R) {
     const k = d === 0 ? R.pick([2, 10]) : d === 1 ? 5 : R.pick([2, 5, 10]), o = d === 0 ? R.i(2, 10) : d === 1 ? R.i(2, 10) : R.i(11, 19);
     const [a, b] = order(R, k, o), p = k * o, text = B(X(a, b) + ' = ?');
@@ -232,7 +234,8 @@ C.defs([
   } },
 
 { id: 'm_turn', s: 'mul', g: 3, title: 'Turnaround facts, ×0 and ×1',
-  tip: '7 × 3 = 3 × 7, so use the fact that is easier. Times 1 keeps the number the same. Times 0 is always 0.',
+  trick: ['#3 × 4 = 4 × 3', 'Turn it round if that is easier', 'Times 1 keeps the number the same', '#1 × 9 = 9', 'Times 0 is always 0', '#0 × 9 = 0'],
+  pic: () => C.dotsSVG(3, 4) + C.dotsSVG(4, 3),
   gen(d, R) {
     const zeroOne = big => {
       const z = R.chance(.5) ? 0 : 1, o = big ? R.i(13, 99) : R.i(2, 12), [a, b] = order(R, z, o);
@@ -278,7 +281,8 @@ C.defs([
   } },
 
 { id: 'm_x4x8', s: 'mul', g: 3, title: '×4 and ×8: keep doubling',
-  tip: '×4 is double, then double again: 4 × 6 → 12 → 24. ×8 is one more double: 8 × 6 → 12 → 24 → 48.',
+  trick: ['×4 means double two times', '#4 × 6: 12 → 24', '×8 means double three times', '#8 × 6: 12 → 24 → 48'],
+  pic: () => C.flowHTML('6', [['double', '12'], ['double', '24'], ['double', '48']]),
   gen(d, R) {
     const k = d === 0 ? 4 : d === 1 ? 8 : R.pick([4, 8]), o = d < 2 ? R.i(2, 10) : k === 4 ? R.i(11, 25) : R.i(11, 15);
     const [a, b] = order(R, k, o), p = k * o;
@@ -290,7 +294,8 @@ C.defs([
   } },
 
 { id: 'm_x9', s: 'mul', g: 3, title: '×9: ×10, then take one away',
-  tip: '9 is one less than 10. 9 × 7 → 10 × 7 = 70, take away one 7 → 63. Check: the digits of 9s answers add to 9 (6 + 3).',
+  trick: ['9 is 1 less than 10', 'Do ×10 first', 'Then take away one 7', '#9 × 7 = 70 − 7 = 63', 'Check: the digits add to 9', '#6 + 3 = 9'],
+  pic: () => C.flowHTML('9 × 7', [['10 × 7', '70'], ['− 7', '63']]),
   gen(d, R) {
     const o = d === 0 ? R.i(1, 6) : d === 1 ? R.i(6, 10) : R.i(11, 19), [a, b] = order(R, 9, o), p = 9 * o, t = 10 * o;
     const how = ['9 is one less than 10. Do 10 × ' + o + ' first: ' + n(t) + '.'];
@@ -305,7 +310,8 @@ C.defs([
   } },
 
 { id: 'm_x3x6', s: 'mul', g: 3, title: '×3 and ×6',
-  tip: '×3 is a double plus one more group: 3 × 7 → 14 + 7 = 21. ×6 is ×5 plus one more group: 6 × 7 → 35 + 7 = 42.',
+  trick: ['×3: a double plus one group', '#3 × 7 = 14 + 7 = 21', '×6: ×5 plus one group', '#6 × 7 = 35 + 7 = 42'],
+  pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + C.flowHTML('3 × 7', [['2 × 7', '14'], ['+ 7', '21']]) + C.flowHTML('6 × 7', [['5 × 7', '35'], ['+ 7', '42']]) + '</div>',
   gen(d, R) {
     const k = d === 0 ? 3 : d === 1 ? 6 : R.pick([3, 6]), o = d < 2 ? R.i(2, 10) : R.i(6, 12), [a, b] = order(R, k, o), p = k * o;
     const how = k === 3 ? ['Times 3 is a double plus one more group.', 'Double ' + o + ' is ' + (2 * o) + '. ' + (2 * o) + ' + ' + o + ' = ' + B(p) + '.']
@@ -317,7 +323,8 @@ C.defs([
   } },
 
 { id: 'm_x7', s: 'mul', g: 3, title: '×7 is ×5 plus ×2',
-  tip: 'Split 7 into 5 and 2. 7 × 6: 5 × 6 = 30 and 2 × 6 = 12, so 30 + 12 = 42. And 5, 6, 7, 8: 56 = 7 × 8.',
+  trick: ['Split 7 into 5 and 2', 'Times each part by 6', 'Add the two answers', '#7 × 6 = 30 + 12 = 42', 'Remember 5, 6, 7, 8', '#56 = 7 × 8'],
+  pic: () => C.splitHTML('7 × 6', ['5 × 6 = 30', '2 × 6 = 12'], { op: '+' }),
   gen(d, R) {
     const o = d === 0 ? R.i(2, 6) : d === 1 ? R.i(6, 10) : R.i(6, 12), p = 7 * o, story = d === 2 && R.chance(.5), [a, b] = order(R, 7, o);
     const how = ['Split 7 into 5 and 2.', '5 × ' + o + ' = ' + (5 * o) + ' and 2 × ' + o + ' = ' + (2 * o) + '.', (5 * o) + ' + ' + (2 * o) + ' = ' + B(p) + '.'];
@@ -331,7 +338,8 @@ C.defs([
   } },
 
 { id: 'm_squares', s: 'mul', g: 3, title: 'Square facts: 6 × 6, 7 × 7, 8 × 8',
-  tip: 'A number times itself makes a square of dots. Learn them: 6 × 6 = 36, 7 × 7 = 49, 8 × 8 = 64, 9 × 9 = 81.',
+  trick: ['A number times itself makes a square', 'Learn the squares by heart', '#6 × 6 = 36', '#7 × 7 = 49', '#8 × 8 = 64', '#9 × 9 = 81'],
+  pic: () => C.rectSVG(6, 6, { grid: true }),
   gen(d, R) {
     if (d === 0) {
       const q = R.i(2, 6), p = q * q, story = R.chance(.5);
@@ -369,7 +377,8 @@ C.defs([
   } },
 
 { id: 'm_share', s: 'mul', g: 3, title: 'Dividing is sharing equally',
-  tip: 'Dividing shares things into equal groups. 12 shared by 3 is 4 each, because 3 × 4 = 12. Every division has a times fact hiding in it.',
+  trick: ['Dividing shares into equal groups', '12 shared by 3 is 4 each', '#12 ÷ 3 = 4', 'Check with a times fact', '#3 × 4 = 12', 'Every ÷ has a × fact inside'],
+  pic: () => C.groupsSVG(3, 4),
   gen(d, R) {
     if (d === 0) {
       const g = R.i(2, 5), e = R.i(2, 5), tot = g * e, w = R.pick(['cookies', 'stickers', 'marbles', 'grapes', 'cards']);
@@ -399,7 +408,8 @@ C.defs([
   } },
 
 { id: 'm_divfam', s: 'mul', g: 3, title: 'Divide by thinking times',
-  tip: 'To divide, find the times fact. 56 ÷ 7: 7 × what = 56? 7 × 8 = 56, so 56 ÷ 7 = 8. Three numbers, four facts.',
+  trick: ['To divide, find the times fact', 'Ask: 7 × what = 56?', '#7 × 8 = 56', '#56 ÷ 7 = 8', 'Three numbers make four facts'],
+  pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + C.splitHTML('56', ['7', '8'], { op: '×' }) + C.flowHTML('56 ÷ 7', [['think 7 × ?', '8']]) + '</div>',
   gen(d, R) {
     const dv = d === 0 ? R.pick([2, 5, 10]) : d === 1 ? R.pick([3, 4, 6, 7, 8, 9]) : R.i(3, 12), q = d === 2 ? R.i(3, 12) : R.i(2, 10), tot = dv * q;
     const near = q > 6 ? 'Start from a fact you know: ' + X(dv, 5) + ' = ' + (5 * dv) + '. Count on by ' + dv + 's: ' + list(dv, q - 5, 5 * dv) + '. That is ' + q + ' groups.' : null;
@@ -424,7 +434,8 @@ C.defs([
   } },
 
 { id: 'm_xtens', s: 'mul', g: 3, title: 'Times tens and hundreds',
-  tip: 'Do the small fact, then put the zeros back. 4 × 30: 4 × 3 = 12, one zero → 120. 6 × 700: 6 × 7 = 42, two zeros → 4,200.',
+  trick: ['Do the small fact first', '#4 × 3 = 12', 'Then put the zeros back', '#4 × 30 = 120', '#6 × 700 = 4,200'],
+  pic: () => C.flowHTML('6 × 700', [['6 × 7', '42'], ['put 00 back', '4,200']]),
   gen(d, R) {
     let a = R.i(2, 9), b = R.i(2, 9);
     if (d === 2 && R.chance(.3)) {
@@ -450,7 +461,8 @@ C.defs([
   } },
 
 { id: 'm_remain', s: 'mul', g: 4, title: 'Remainders: the leftovers',
-  tip: 'Find the biggest times fact that fits, then see what is left. 17 ÷ 5: 5 × 3 = 15 fits, 17 ' + MINUS + ' 15 = 2 left, so 3 r 2. The leftover is always less than what you divide by.',
+  trick: ['Find the biggest times fact that fits', '#5 × 3 = 15', 'Then see what is left', '#17 − 15 = 2', '#17 ÷ 5 = 3 r 2', 'The leftover must be less than 5'],
+  pic: () => C.groupsSVG(3, 5, 2),
   gen(d, R) {
     if (d < 2 || R.chance(.35)) {
       const dv = d === 0 ? R.i(2, 5) : R.i(3, 9), q = d === 0 ? R.i(2, 5) : d === 1 ? R.i(2, 9) : R.i(6, 12), r = R.i(1, dv - 1), v = dv * q + r, base = dv * q;
@@ -482,7 +494,8 @@ C.defs([
   } },
 
 { id: 'm_breakapart', s: 'mul', g: 4, title: 'Break apart: 14 × 6 = 10 × 6 + 4 × 6', paper: true,
-  tip: 'Break the big number into tens and ones, times each part, then add. 14 × 6: 10 × 6 = 60 and 4 × 6 = 24, so 84.',
+  trick: ['Split the big number: tens and ones', 'Times each part', 'Then add the answers', '#10 × 6 = 60', '#4 × 6 = 24', '#14 × 6 = 60 + 24 = 84'],
+  pic: () => C.splitHTML('14 × 6', ['10 × 6 = 60', '4 × 6 = 24'], { op: '+' }),
   gen(d, R) {
     let a, b;
     if (d === 0) { a = R.i(11, 19); b = R.i(2, 5); } else if (d === 1) { a = R.i(21, 49); b = R.i(3, 9); }
@@ -502,7 +515,8 @@ C.defs([
   } },
 
 { id: 'm_x11', s: 'mul', g: 4, title: '×11 and ×12',
-  tip: '43 × 11: split the digits, 4 _ 3, and put 4 + 3 = 7 in the middle: 473. ×12 is ×10 plus ×2: 12 × 7 = 70 + 14 = 84.',
+  trick: ['×11: split the two digits', '#4 _ 3', 'Put 4 + 3 in the middle', '#43 × 11 = 473', '×12 is ×10 plus ×2', '#12 × 7 = 70 + 14 = 84'],
+  pic: () => C.flowHTML('43 × 11', [['split', '4 _ 3'], ['4 + 3 = 7', '473']]),
   gen(d, R) {
     const twelve = (o) => {
       const p = 12 * o, [a, b] = order(R, 12, o);
@@ -529,7 +543,8 @@ C.defs([
   } },
 
 { id: 'm_x5half', s: 'mul', g: 4, title: '×5 is ×10, then half',
-  tip: '×5 is half of ×10. 48 × 5: 48 × 10 = 480, half of 480 is 240. Or half first: half of 48 is 24, then × 10 is 240.',
+  trick: ['×5 is half of ×10', 'Times 10 first', 'Then take half', '#48 × 10 = 480 → 240', 'Or halve first', '#24 × 10 = 240'],
+  pic: () => C.flowHTML('48 × 5', [['× 10', '480'], ['half', '240']]),
   gen(d, R) {
     let x;
     if (d === 0) { do { x = R.i(6, 24) * 2; } while (x % 10 === 0); }
@@ -546,7 +561,8 @@ C.defs([
   } },
 
 { id: 'm_dblhalf', s: 'mul', g: 4, title: 'Double and half',
-  tip: 'Halve one number and double the other: the answer stays the same. 16 × 5 → 8 × 10 = 80. 25 × 12 → 50 × 6 → 100 × 3 = 300.',
+  trick: ['Halve one number', 'Double the other', 'The answer stays the same', '#16 × 5 = 8 × 10 = 80', 'Do it again if it helps', '#25 × 12 = 100 × 3'],
+  pic: () => C.flowHTML('16 × 5', [['÷2 ×2', '8 × 10'], ['=', '80']]),
   gen(d, R) {
     let a, b;
     if (d === 0) { a = R.i(6, 14) * 2; b = 5; if (a % 10 === 0) return null; }
@@ -567,7 +583,8 @@ C.defs([
   } },
 
 { id: 'm_tensxtens', s: 'mul', g: 4, title: 'Tens times tens',
-  tip: 'Multiply the front digits, then add all the zeros. 30 × 40: 3 × 4 = 12, two zeros → 1,200. 200 × 30: 2 × 3 = 6, three zeros → 6,000.',
+  trick: ['Times the front digits', 'Then add all the zeros', '#3 × 4 = 12', '#30 × 40 = 1,200', '200 × 30: 6 and three zeros', '#200 × 30 = 6,000'],
+  pic: () => C.flowHTML('30 × 40', [['3 × 4', '12'], ['add 00', '1,200']]),
   gen(d, R) {
     let a = R.i(2, 9), b = R.i(2, 9), za = 1, zb = 1;
     if (d === 0 && (a * b) % 10 === 0) return null;
@@ -595,7 +612,8 @@ C.defs([
   } },
 
 { id: 'm_divbig', s: 'mul', g: 4, title: 'Divide big numbers by splitting', paper: true,
-  tip: 'Split the big number into parts that divide easily, then add the answers. 84 ÷ 4: 80 ÷ 4 = 20 and 4 ÷ 4 = 1, so 21.',
+  trick: ['Split the big number into easy parts', 'Divide each part', 'Add the answers', '#80 ÷ 4 = 20', '#4 ÷ 4 = 1', '#84 ÷ 4 = 20 + 1 = 21'],
+  pic: () => C.splitHTML('84 ÷ 4', ['80 ÷ 4 = 20', '4 ÷ 4 = 1'], { op: '+' }),
   gen(d, R) {
     let dv, q;
     if (d === 0) { dv = R.i(2, 4); do { q = R.i(11, 33); } while (Math.floor(q / 10) * 10 * dv >= 100 || (q % 10) * dv >= 10 || q % 10 === 0); }
@@ -615,7 +633,8 @@ C.defs([
   } },
 
 { id: 'm_x25', s: 'mul', g: 4, title: '×25: ×100, then ÷4',
-  tip: '25 is a quarter of 100. ×25 is ×100, then ÷4 (half, then half again). 16 × 25: 1,600 → 800 → 400. Like 16 quarters = $4.',
+  trick: ['25 is a quarter of 100', 'Times 100 first', 'Then halve it', 'Then halve it again', '#16 × 25 = 400', 'Like 16 quarters make $4'],
+  pic: () => C.flowHTML('16 × 25', [['× 100', '1,600'], ['half', '800'], ['half', '400']]),
   gen(d, R) {
     let x;
     if (d === 0) x = R.pick([2, 3, 4, 5, 6, 8, 12, 16, 20]);
@@ -633,7 +652,8 @@ C.defs([
   } },
 /* ======================= Time ======================= */
 { id: 't_hour', s: 'time', g: 2, title: 'O’clock and half past',
-  tip: 'The short hand shows the hour. The long hand shows the minutes. Long hand on the 12: o’clock. Long hand on the 6: half past, 30 minutes.',
+  trick: ['The short hand shows the hour', 'The long hand shows the minutes', 'Long hand on 12: o’clock', 'Long hand on 6: half past', 'Half past is 30 minutes', '#3:00 · 3:30'],
+  pic: () => C.clockSVG(3, 0, { cls: 'sm' }) + C.clockSVG(3, 30, { cls: 'sm' }),
   gen(d, R) {
     const h = R.i(1, 12), nx = NX(h);
     if (d < 2 || R.chance(.4)) {
@@ -664,7 +684,8 @@ C.defs([
   } },
 
 { id: 't_quarter', s: 'time', g: 2, title: 'Quarter past and quarter to',
-  tip: 'Long hand on the 3: quarter past, 15 minutes. Long hand on the 9: quarter to the next hour, 45 minutes. At quarter to, the hour has not changed yet.',
+  trick: ['Long hand on 3: quarter past', 'Quarter past is 15 minutes', 'Long hand on 9: quarter to', 'Quarter to is 45 minutes', '2:45 is quarter to 3', 'The hour is still 2'],
+  pic: () => C.clockSVG(2, 15, { cls: 'sm' }) + C.clockSVG(2, 45, { cls: 'sm' }),
   gen(d, R) {
     const h = R.i(1, 12), nx = NX(h), pv = PV(h);
     if (d < 2 || R.chance(.4)) {
@@ -691,7 +712,8 @@ C.defs([
   } },
 
 { id: 't_five', s: 'time', g: 2, title: 'Time to 5 minutes', pre: ['p_skip'],
-  tip: 'Each number on the clock is 5 more minutes for the long hand: the 1 is 5, the 2 is 10, the 7 is 35, the 11 is 55. Count by 5s from the 12.',
+  trick: ['Count by 5s from the 12', 'Each number adds 5 minutes', '#1 → 5, 2 → 10, 11 → 55', 'Long hand on 7: 35 minutes', '#4:35'],
+  pic: () => C.clockSVG(4, 35, { fives: true }),
   gen(d, R) {
     const h = R.i(1, 12), nx = NX(h); let m;
     do { m = R.i(1, 11) * 5; } while ([15, 30, 45].includes(m) && R.chance(.75));
@@ -712,7 +734,8 @@ C.defs([
   } },
 
 { id: 't_minute', s: 'time', g: 3, title: 'Time to the minute',
-  tip: 'Count by 5s to the last number the long hand passed, then count on by 1s for each little mark. The hour is the number the short hand passed.',
+  trick: ['Long hand: count by 5s', 'Stop at the last number passed', 'Count on 1 for each little mark', '#35, 36, 37', 'Short hand: the hour just passed', '#4:37'],
+  pic: () => C.clockSVG(4, 37, { fives: true }),
   gen(d, R) {
     const h = R.i(1, 12), nx = NX(h); let m;
     if (d === 0) m = R.i(1, 5) * 5 + R.i(1, 4); else if (d === 1) { do { m = R.i(6, 58); } while (m % 5 === 0); } else { do { m = R.i(41, 59); } while (m % 5 === 0); }
@@ -733,7 +756,8 @@ C.defs([
   } },
 
 { id: 't_facts', s: 'time', g: 3, title: 'Minutes and hours',
-  tip: '1 hour = 60 minutes, so half an hour = 30 and a quarter hour = 15. 90 minutes = 60 + 30 = 1 hour 30 minutes. 1 minute = 60 seconds. 1 day = 24 hours.',
+  trick: ['1 hour is 60 minutes', 'Half an hour is 30 minutes', 'A quarter hour is 15 minutes', '#90 min = 1 h 30 min', '1 minute is 60 seconds', '1 day is 24 hours'],
+  pic: () => C.hopsSVG(0, [60, 30], { fmt: v => v + ' min', lab: C.T.dur }),
   gen(d, R) {
     const hund = 'An hour is 60 minutes, not 100.';
     const Q = (text, ans, how, traps, steps) => ({ text, ans, how, traps, steps, unit: /How many seconds/.test(text) ? 'seconds' : /hours are/.test(text) ? 'hours' : 'minutes' });
@@ -764,7 +788,8 @@ C.defs([
   } },
 
 { id: 't_elapsed', s: 'time', g: 3, title: 'How long? Count up', pre: ['a_countup'],
-  tip: 'To find how long, hop forward: first to the next o’clock, then whole hours, then the minutes left. Add the hops. 3:40 to 5:15 → 20 min + 1 h + 15 min = 1 h 35 min.',
+  trick: ['Hop to the next o’clock', 'Then hop whole hours', 'Then hop the minutes left', 'Add up the hops', '#20 min + 1 h + 15 min', '#= 1 h 35 min'],
+  pic: () => C.minHops(C.T.min(3, 40), [20, 60, 15]),
   gen(d, R) {
     const h1 = R.i(1, 9), pair = (a, b, c, e) => '<div class="clock-pair"><div>' + clockSVG(a, b, { cls: 'sm' }) + '<span>Start</span></div><div>' + clockSVG(c, e, { cls: 'sm' }) + '<span>End</span></div></div>';
     if (d === 0) {
@@ -804,7 +829,8 @@ C.defs([
   } },
 
 { id: 't_later', s: 'time', g: 3, title: 'What time will it be?',
-  tip: 'Hop forward to the next o’clock first, then add the minutes left. 3:40 and 35 minutes: 3:40 → 4:00 is 20 minutes, 15 more makes 4:15. After 12 comes 1.',
+  trick: ['35 minutes after 3:40?', 'Hop to the next o’clock first', '#3:40 → 4:00 is 20 min', 'Then add the minutes left', '#4:00 + 15 min = 4:15', 'After 12 comes 1'],
+  pic: () => C.minHops(C.T.min(3, 40), [20, 15]),
   gen(d, R) {
     let h = R.i(1, 12), m, k;
     if (d === 0) { m = R.pick([0, 30]); k = R.pick([15, 30, 60, 120, 180]); if (m === 30 && k === 15) k = 30; }
@@ -826,7 +852,8 @@ C.defs([
   } },
 
 { id: 't_earlier', s: 'time', g: 3, title: 'What time was it?',
-  tip: 'To go back in time, hop back to the o’clock first, then keep going back. It is 4:10. 25 minutes ago? 4:10 → 4:00 is 10 minutes, 15 more back is 3:45. Before 1 comes 12.',
+  trick: ['25 minutes before 4:10?', 'Hop back to the o’clock first', '#4:10 → 4:00 is 10 min', 'Then keep hopping back', '#4:00 − 15 min = 3:45', 'Before 1 comes 12'],
+  pic: () => C.minHops(C.T.min(4, 10) + 720, [-10, -15]),
   gen(d, R) {
     let h = R.i(1, 12), m, k;
     if (d === 0) { if (R.chance(.5)) { m = R.i(0, 11) * 5; k = R.i(1, 3) * 60; } else { m = R.pick([30, 45]); k = R.pick([15, 30].filter(x => x <= m)); } }
@@ -850,7 +877,8 @@ C.defs([
       how: lines, howVis: minHops(T.min(h, m) + 720, hops), steps: steps.length > 1 ? steps : [], traps };
   } },
 { id: 't_ampm', s: 'time', g: 4, title: 'Across noon and midnight: AM and PM', paper: true,
-  tip: 'AM runs from midnight to noon; PM from noon to midnight. To count across 12, go up to 12 first, then on. 9 AM to 2 PM: 3 hours to noon + 2 more = 5 hours.',
+  trick: ['AM: midnight to noon', 'PM: noon to midnight', 'Crossing 12? Go up to 12 first', 'Then count on', '#9 AM to 2 PM', '#3 h + 2 h = 5 h'],
+  pic: () => C.hopsSVG(9, [3, 2], { fmt: v => v < 12 ? v + ' AM' : v === 12 ? 'noon' : (v - 12) + ' PM', lab: v => v + ' h' }),
   gen(d, R) {
     const night = R.chance(.4), p1 = night ? 'PM' : 'AM', p2 = night ? 'AM' : 'PM', mid = night ? 'midnight' : 'noon';
     if (d === 0) {
@@ -884,7 +912,8 @@ C.defs([
   } },
 
 { id: 't_convert', s: 'time', g: 4, title: 'Seconds, minutes, hours, days, weeks', pre: ['m_x2510'],
-  tip: '60 seconds = 1 minute, 60 minutes = 1 hour, 24 hours = 1 day, 7 days = 1 week. ×60 is ×6 then a zero: 4 minutes = 4 × 6 = 24, so 240 seconds.',
+  trick: ['1 minute is 60 seconds', '1 hour is 60 minutes', '1 day is 24 hours', '1 week is 7 days', '×60: do ×6, add a zero', '#4 × 60 = 240 sec'],
+  pic: () => C.flowHTML('4 min', [['× 6', '24'], ['add 0', '240 sec']]),
   gen(d, R) {
     const Q = (text, ans, unit, how, traps, steps) => ({ text, ans, unit, how, traps, steps });
     const x60 = (k, big, small) => Q('How many ' + small + ' are in ' + B(k + ' ' + big) + '?', 60 * k, small,
@@ -909,7 +938,8 @@ C.defs([
   } },
 
 { id: 't_24h', s: 'time', g: 5, title: '24-hour time: 15:40 is 3:40 PM',
-  tip: '24-hour time keeps counting after 12 noon: 13:00 is 1 PM, 15:40 is 3:40 PM. Take away 12 to get the PM time; add 12 to go back. 00:15 is 12:15 AM.',
+  trick: ['After 12 noon, keep counting', '13:00 is 1 PM', 'Take away 12 for PM time', '#15:40 − 12 → 3:40 PM', 'Add 12 to go back', '00:15 is 12:15 AM'],
+  pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + C.flowHTML('13:00', [['− 12', '1 PM']]) + C.flowHTML('15:40', [['− 12', '3:40 PM']]) + '</div>',
   gen(d, R) {
     if (d < 2) {
       let hh = R.i(13, 23), m = d === 0 ? R.pick([0, 30]) : R.i(0, 11) * 5;
@@ -945,7 +975,8 @@ C.defs([
   } },
 
 { id: 't_weekday', s: 'time', g: 5, title: 'Calendar patterns: every 7 days', pre: ['m_remain'],
-  tip: 'The same weekday comes back every 7 days. If the 3rd is a Monday, so are the 10th, 17th, 24th and 31st. In 30 days: 30 = 4 weeks and 2 days, so 2 days after Monday.',
+  trick: ['A weekday comes back every 7 days', 'The 3rd is a Monday?', 'So are the 10th, 17th, 24th, 31st', '30 days later?', '#30 = 4 × 7 + 2', 'Go 2 days past Monday'],
+  pic: () => C.hopsSVG(3, [7, 7, 7, 7], { fmt: C.ord }),
   gen(d, R) {
     const w = R.i(0, 6), day = DAYS[w];
     if (d === 0) {
@@ -991,7 +1022,8 @@ C.defs([
   } },
 /* ======================= Money ======================= */
 { id: 'c_coins', s: 'money', g: 2, title: 'Coin values',
-  tip: 'Penny 1¢, nickel 5¢, dime 10¢, quarter 25¢. The dime is the smallest coin but is worth more than a nickel. 5 nickels make a quarter.',
+  trick: ['Penny 1¢, nickel 5¢', 'Dime 10¢, quarter 25¢', 'The dime is the smallest coin', 'But worth more than a nickel', '5 nickels make a quarter'],
+  pic: () => C.coinsRow(['p', 'n', 'd', 'q']),
   gen(d, R) {
     const cnt = (small, big, k) => {
       const s = COIN[small], b = big === '$' ? { v: 100, name: 'dollar' } : COIN[big], tot = b.v * k, ans = tot / s.v;
@@ -1020,7 +1052,8 @@ C.defs([
   } },
 
 { id: 'c_count', s: 'money', g: 2, title: 'Count coins, biggest first', pre: ['p_skip'],
-  tip: 'Sort the coins, biggest first. Count quarters by 25s, then count on dimes by 10s, nickels by 5s and pennies by 1s. 2 quarters, 1 dime, 3 pennies: 25, 50, 60, 61, 62, 63.',
+  trick: ['Sort the coins, biggest first', 'Quarters: count by 25s', 'Dimes: count on by 10s', 'Nickels by 5s, pennies by 1s', '#25, 50, 60, 61, 62, 63'],
+  pic: () => C.coinsRow(['q', 'q', 'd', 'p', 'p', 'p']),
   gen(d, R) {
     const lst = randomCoins(R, d), v = coinsOf(lst), cnt = {}; lst.forEach(id => cnt[id] = (cnt[id] || 0) + 1);
     const steps = []; let tot = 0;
@@ -1035,7 +1068,8 @@ C.defs([
   } },
 
 { id: 'c_fewest', s: 'money', g: 3, title: 'Fewest coins: biggest first',
-  tip: 'For the fewest coins, take the biggest coin you can, as many times as it fits, then the next biggest. 40¢ = quarter + dime + nickel: 3 coins.',
+  trick: ['Fewest coins? Start with the biggest', 'Use it as often as it fits', 'Then the next biggest coin', '#40¢ = 25¢ + 10¢ + 5¢', 'Quarter, dime, nickel: 3 coins'],
+  pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + C.flowHTML('40¢', [['− 25¢', '15¢'], ['− 10¢', '5¢'], ['− 5¢', '0¢']]) + C.coinsRow(['q', 'd', 'n']) + '</div>',
   gen(d, R) {
     if (d === 2 && R.chance(.4)) {
       const t = R.i(30, 99), g = greedy(t, ['q', 'd', 'n', 'p']), cnt = {}; g.forEach(id => cnt[id] = (cnt[id] || 0) + 1);
@@ -1066,7 +1100,8 @@ C.defs([
   } },
 
 { id: 'c_dollars', s: 'money', g: 3, title: 'Dollars and cents',
-  tip: '100¢ is one dollar. The dot separates dollars from cents: $2.35 is 2 dollars and 35 cents. 135¢ = $1.35, and $3.05 is 305¢ (the 0 means no dimes).',
+  trick: ['100¢ is one dollar', 'The dot splits dollars from cents', '$2.35 is 2 dollars, 35 cents', '#135¢ = $1.35', '#$3.05 = 305¢', 'The 0 means no dimes'],
+  pic: () => C.splitHTML('$2.35', ['2 dollars', '35 cents'], { op: '+' }),
   gen(d, R) {
     const toC = c => { const dl = Math.floor(c / 100), ct = c % 100, traps = [{ v: ct, c: 'c_dollars', why: 'Count the dollars too: each dollar is 100¢.' }, { v: dl + ct, c: 'c_dollars', why: 'Each dollar is 100¢, not 1¢.' }];
       if (ct < 10) traps.unshift({ v: dl * 100 + ct * 10, c: 'c_dollars', why: 'Watch the 0 after the dot: it means no dimes, so ' + fmtD(c) + ' has just ' + ct + ' ' + plural(ct, 'cent') + '.' });
@@ -1102,7 +1137,8 @@ C.defs([
   } },
 
 { id: 'c_add', s: 'money', g: 3, title: 'Add prices: round to a dollar, then fix', pre: ['a_compensate'],
-  tip: 'Prices like $2.99 are almost $3. Add $3, then take the 1¢ back. $2.99 + $1.40 → $3.00 + $1.40 = $4.40, take 1¢ back → $4.39.',
+  trick: ['$2.99 is almost $3', 'Add $3 instead', 'Then take the 1¢ back', '#$3.00 + $1.40 = $4.40', '#$4.40 − 1¢ = $4.39'],
+  pic: () => C.flowHTML('$2.99 + $1.40', [['use $3', '$4.40'], ['− 1¢', '$4.39']]),
   gen(d, R) {
     const it = R.shuffle(SHOP);
     if (d === 2 && R.chance(.35)) {
@@ -1128,7 +1164,8 @@ C.defs([
   } },
 
 { id: 'c_change', s: 'money', g: 3, title: 'Make change from $1: count up', pre: ['a_countup'],
-  tip: 'Count up from the price to the money you paid, the way a cashier does. Paid $1 for 65¢: 65¢ → 70¢ is 5¢, 70¢ → $1.00 is 30¢. Change: 35¢.',
+  trick: ['Paid $1 for 65¢?', 'Count up from the price', 'Stop at the money paid', '#65¢ → 70¢ is 5¢', '#70¢ → $1.00 is 30¢', '#5¢ + 30¢ = 35¢'],
+  pic: () => C.hopsSVG(65, [5, 30], { fmt: C.fmtM, lab: C.fmtM }),
   gen(d, R) {
     let price, paid;
     if (d === 0) { paid = 100; price = R.i(10, 19) * 5; }
@@ -1148,7 +1185,8 @@ C.defs([
   } },
 
 { id: 'c_change5', s: 'money', g: 4, title: 'Change from $5, $10 and $20', paper: true,
-  tip: 'Count up to the next whole dollar first, then count the dollars. Paid $5 for $3.40: $3.40 → $4.00 is 60¢, $4.00 → $5.00 is $1. Change: $1.60.',
+  trick: ['Paid $5 for $3.40?', 'Count up to the next dollar', 'Then count the dollars', '#$3.40 → $4.00 is 60¢', '#$4.00 → $5.00 is $1', '#$1 + 60¢ = $1.60'],
+  pic: () => C.hopsSVG(340, [60, 100], { fmt: C.fmtD, lab: C.fmtM }),
   gen(d, R) {
     let price, paid;
     if (d === 0) { paid = R.pick([500, 1000]); price = R.i(1, paid / 100 - 1) * 100; }
@@ -1172,7 +1210,8 @@ C.defs([
   } },
 
 { id: 'c_budget', s: 'money', g: 4, title: 'How many can you buy? What is left?', paper: true, pre: ['m_remain'],
-  tip: 'Times finds the cost of several. To see how many you can buy, find the biggest times fact that fits your money; the remainder is what is left. 60¢ each with $5: 60 × 8 = 480, so 8, with 20¢ left.',
+  trick: ['Times finds the cost of several', '60¢ each, $5 to spend?', 'Find the biggest times fact that fits', '#8 × 60¢ = $4.80', 'Buy 8 with 20¢ left', '#$5.00 − $4.80 = 20¢'],
+  pic: () => C.hopsSVG(0, [480, 20], { fmt: C.fmtD, lab: C.fmtM }),
   gen(d, R) {
     const it = R.pick(SHOP), nm = it[1], nms = nm + 's';
     if (d === 0) {
@@ -1219,7 +1258,8 @@ C.defs([
   } },
 
 { id: 'c_unit', s: 'money', g: 5, title: 'Better buy: the price for one', paper: true, pre: ['m_divfam'],
-  tip: 'To compare packs, find the price for one: divide the price by how many. 3 for $1.20 is 40¢ each; 5 for $1.50 is 30¢ each, so the 5-pack is the better buy.',
+  trick: ['Find the price for one', 'Divide the price by how many', '#$1.20 ÷ 3 = 40¢', '#$1.50 ÷ 5 = 30¢', 'Less for one is the better buy', 'The 5-pack wins'],
+  pic: () => C.table([['Pack', '3 for $1.20', '5 for $1.50'], ['For one', '40¢', '30¢']]),
   gen(d, R) {
     const it = R.pick(SHOP), nms = it[1] + 's';
     const each = (tot, k) => (tot >= 100 ? fmtD(tot) + ' = ' + n(tot) + '¢. ' : '') + n(tot) + '¢ ÷ ' + k + ' = ' + (tot / k) + '¢ each';

@@ -33,7 +33,8 @@ function digitGap(a, b) { const A = String(a), Bs = String(b).padStart(A.length,
 /* ======================= Times & Dividing ======================= */
 C.defs(ex([
   { id: 'm_gaps10', s: 'mul', g: 4, title: 'Facts 6 to 9: use the gaps to 10', pre: ['a_bonds10'],
-    tip: '7 × 8: 7 is 3 below 10 and 8 is 2 below. Take one gap off the other number: 7 − 2 = 5 tens. Multiply the gaps: 3 × 2 = 6. So 56.',
+    trick: ['Find each gap to 10', '7 is 3 below, 8 is 2 below', 'Take one gap off the other number', '#7 − 2 = 5 → 50', 'Multiply the gaps', '#3 × 2 = 6 → 56'],
+    pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + C.table([['Number', 7, 8], ['Gap to 10', 3, 2]]) + C.flowHTML('7 × 8', [['7 − 2', '50'], ['+ 3 × 2', '56']]) + '</div>',
     gen(d, R) {
       let T = 10, a, b;
       if (d === 0) { a = R.i(6, 9); b = R.i(6, 9); if ((10 - a) * (10 - b) >= 10) return null; }
@@ -53,7 +54,8 @@ C.defs(ex([
     } },
 
   { id: 'm_halve8', s: 'mul', g: 4, title: 'Divide by 4 or 8: keep halving', pre: ['f_half'],
-    tip: '÷4 is half, then half again. ÷8 is half three times, because 8 = 2 × 2 × 2. 368 ÷ 8: 184, 92, 46.',
+    trick: ['÷ 4: halve, halve again', '÷ 8: halve three times', '#8 = 2 × 2 × 2', '#368 ÷ 8 = 46'],
+    pic: () => C.flowHTML('368', [['half', '184'], ['half', '92'], ['half', '46']]),
     gen(d, R) {
       let k, q;
       if (d === 0) { k = 4; q = R.i(11, 60); }
@@ -74,7 +76,8 @@ C.defs(ex([
     } },
 
   { id: 'm_x101', s: 'mul', g: 5, title: 'Times 101: write it twice', pre: ['n_place'],
-    tip: '101 is 100 + 1. So 47 × 101 = 4,700 + 47 = 4,747: the 47 shows up twice. And 365 × 1,001 = 365,000 + 365 = 365,365.',
+    trick: ['101 is 100 + 1', '47 × 100 = 4,700', 'Add one more 47', '#47 × 101 = 4,747', 'The 47 shows up twice', '#365 × 1,001 = 365,365'],
+    pic: () => C.flowHTML('47 × 101', [['× 100', '4,700'], ['+ 47', '4,747']]),
     gen(d, R) {
       let a, big;
       if (d === 0) { a = R.i(11, 99); big = 101; }
@@ -94,7 +97,8 @@ C.defs(ex([
     } },
 
   { id: 'm_x37', s: 'mul', g: 5, title: '37 × 3 = 111', pre: ['fa_multiples'],
-    tip: '37 × 3 = 111. So 37 × 6 = 222, 37 × 12 = 444 and 37 × 27 = 999: count the 3s in the other number, then take that many 111s.',
+    trick: ['#37 × 3 = 111', 'Count the 3s in the other number', '12 is four 3s', 'Take that many 111s', '#37 × 12 = 444'],
+    pic: () => C.table([['37 ×', 3, 6, 12, 27], ['=', 111, 222, 444, 999]]),
     gen(d, R) {
       let k, f = 37, rev = false;
       if (d === 0) k = R.i(2, 9);
@@ -122,7 +126,8 @@ C.defs(ex([
     } },
 
   { id: 'm_x50', s: 'mul', g: 5, title: 'Times 50 and 500: half, then zeros', pre: ['f_decx10'],
-    tip: '50 is half of 100. 46 × 50: half of 46 is 23, then × 100 is 2,300. Odd? 37 × 50 = 18.5 × 100 = 1,850. For × 500: half, then × 1,000.',
+    trick: ['50 is half of 100', 'Halve the number, times 100', '#46 × 50 = 23 × 100 = 2,300', 'Odd number? Half gives a .5', '#37 × 50 = 18.5 × 100 = 1,850', '× 500? Halve and times 1,000'],
+    pic: () => C.flowHTML('46 × 50', [['half', '23'], ['× 100', '2,300']]),
     gen(d, R) {
       let a, big;
       if (d === 0) { a = 2 * R.i(6, 49); big = 100; }
@@ -140,7 +145,8 @@ C.defs(ex([
     } },
 
   { id: 'm_div9', s: 'mul', g: 5, title: 'Divide by 9 with digit sums', pre: ['fa_div39'],
-    tip: '23 ÷ 9: the answer is the tens digit, 2, and the leftover is the digit sum, 2 + 3 = 5. So 2 r 5. If the sum is 9 or more, take 9 off and add 1 to the answer.',
+    trick: ['Answer: the tens digit', 'Leftover: the digit sum', '#23 ÷ 9 = 2 r 5', 'Sum 9 or more?', 'Take 9 off the leftover', 'Add 1 to the answer'],
+    pic: () => C.flowHTML('23 ÷ 9', [['tens digit', '2'], ['r 2 + 3', '2 r 5']]),
     gen(d, R) {
       const rem = (q, r) => ({ q, r });
       if (d < 2) {
@@ -170,7 +176,8 @@ C.defs(ex([
     } },
 
   { id: 'm_x125', s: 'mul', g: 6, title: 'Times 125: ×1,000, then ÷8', pre: ['f_bench'],
-    tip: '125 is 1,000 ÷ 8 (eight 125s make 1,000). So 24 × 125 = 24 ÷ 8 × 1,000 = 3,000. If 8 doesn’t go in: 36,000 → 18,000 → 9,000 → 4,500.',
+    trick: ['Eight 125s make 1,000', 'Divide by 8', 'Then times 1,000', '#24 × 125 = 3 × 1,000 = 3,000', '8 does not go in?', 'Times 1,000 and halve 3 times'],
+    pic: () => C.flowHTML('24 × 125', [['÷ 8', '3'], ['× 1,000', '3,000']]),
     gen(d, R) {
       let a;
       if (d === 0) a = 8 * R.i(2, 12);
@@ -192,7 +199,8 @@ C.defs(ex([
     } },
 
   { id: 'm_x75', s: 'mul', g: 6, title: 'Times 75: three quarters of ×100', pre: ['f_of'],
-    tip: '75 is 3/4 of 100. 36 × 75: 36 × 100 = 3,600, a quarter is 900, three quarters is 2,700.',
+    trick: ['75 is 3/4 of 100', 'Times 100 first', 'Take a quarter: ÷ 4', 'Three quarters: × 3', '#36 × 75 = 2,700'],
+    pic: () => C.flowHTML('36 × 75', [['× 100', '3,600'], ['÷ 4', '900'], ['× 3', '2,700']]),
     gen(d, R) {
       let a, k = 75;
       if (d === 0) a = 4 * R.i(3, 24);
@@ -210,7 +218,8 @@ C.defs(ex([
     } },
 
   { id: 'm_end10', s: 'mul', g: 6, title: 'Same tens, ones make 10: 43 × 47', pre: ['a_bonds10'],
-    tip: '43 × 47: same tens (4) and the ones make 10 (3 + 7). Tens × next number up: 4 × 5 = 20. Ones × ones: 3 × 7 = 21. Side by side: 2,021.',
+    trick: ['Same tens, ones add to 10', 'Tens × the next number up', '#4 × 5 = 20', 'Ones × ones', '#3 × 7 = 21', 'Side by side: 2,021'],
+    pic: () => C.splitHTML('2,021', ['4 × 5 = 20', '3 × 7 = 21'], { top: '43 × 47' }),
     gen(d, R) {
       let f, o;
       if (d === 0) { f = R.i(1, 5); o = R.i(1, 9); if (o === 5) return null; }
@@ -229,7 +238,8 @@ C.defs(ex([
     } },
 
   { id: 'm_end1', s: 'mul', g: 6, title: 'Two numbers ending in 1: 21 × 31', pre: ['a_regroup'],
-    tip: '21 × 31: fronts multiplied, 2 × 3 = 6 (hundreds). Fronts added, 2 + 3 = 5 (tens). Then 1 × 1 = 1. So 651. If the middle is 10 or more, carry.',
+    trick: ['Hundreds: multiply the fronts', 'Tens: add the fronts', 'Ones: 1 × 1 = 1', '#21 × 31 = 651', 'Middle 10 or more? Carry 1'],
+    pic: () => C.table([['Hundreds', '2 × 3', 6], ['Tens', '2 + 3', 5], ['Ones', '1 × 1', 1]]),
     gen(d, R) {
       let x, y;
       if (d === 0) { x = R.i(1, 8); y = R.i(1, 8); if (x + y > 9) return null; }
@@ -248,7 +258,19 @@ C.defs(ex([
     } },
 
   { id: 'm_cross', s: 'mul', g: 6, title: 'Criss-cross multiplying', pre: ['a_regroup'],
-    tip: '23 × 41. Right: 3 × 1 = 3. Middle: cross and add, 2 × 1 + 3 × 4 = 14, write 4 and carry 1. Left: 2 × 4 = 8, plus 1 is 9. So 943.',
+    trick: ['Right: 3 × 1 = 3', 'Middle: cross and add', '#2 × 1 + 3 × 4 = 14', 'Write 4, carry 1', 'Left: 2 × 4 = 8, plus 1', '#23 × 41 = 943'],
+    pic: () => {
+      let s = '<svg class="fig" viewBox="0 0 300 150" style="max-width:320px" aria-hidden="true">';
+      const step = [['right', [[1, 1]], '3'], ['cross', [[0, 1], [1, 0]], '2 + 12 = 14'], ['left', [[0, 0]], '8 + 1 = 9']];
+      step.forEach((p, k) => {
+        const x0 = 10 + k * 100, X = i => x0 + 28 + i * 40;
+        s += '<text x="' + (x0 + 48) + '" y="16" class="fig-small">' + (k + 1) + '. ' + p[0] + '</text>';
+        p[1].forEach(([a, b]) => { s += '<line x1="' + X(a) + '" y1="46" x2="' + X(b) + '" y2="84" class="fig-shape" style="stroke:var(--accent);stroke-width:4"/>'; });
+        ['2', '3'].forEach((t, i) => { s += '<text x="' + X(i) + '" y="42" class="fig-lab">' + t + '</text>'; });
+        ['4', '1'].forEach((t, i) => { s += '<text x="' + X(i) + '" y="104" class="fig-lab">' + t + '</text>'; });
+        s += '<text x="' + (x0 + 48) + '" y="136" class="fig-small">' + p[2] + '</text>';
+      });
+      return s + '</svg>'; },
     gen(d, R) {
       let p, q, r, s;
       if (d === 0) { p = R.i(1, 4); q = R.i(1, 4); r = R.i(1, 4); s = R.i(1, 4); }
@@ -271,7 +293,8 @@ C.defs(ex([
     } },
 
   { id: 'm_sq50', s: 'mul', g: 7, title: 'Squares from 41 to 59', pre: ['w_exp'],
-    tip: '50² = 2,500 is 25 hundreds. 56 is 6 above 50: 25 + 6 = 31 hundreds, and 6² = 36 goes on the end: 3,136. 44² is 6 below: 25 − 6 = 19, then 36: 1,936.',
+    trick: ['50² = 2,500: 25 hundreds', '56 is 6 above 50', 'Hundreds: 25 + 6 = 31', 'End: 6² = 36', '#56² = 3,136', 'Below 50? Take away: 44² = 1,936'],
+    pic: () => C.splitHTML('3,136', ['25 + 6 = 31', '6² = 36'], { top: '56²' }),
     gen(d, R) {
       const kind = d < 2 ? 'h' : R.pick(['th', 'dec']);
       const k = d === 0 ? R.pick([-4, -3, -2, -1, 1, 2, 3, 4]) : R.pick([-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
@@ -305,7 +328,8 @@ C.defs(ex([
 const total = a => a.reduce((x, y) => x + y, 0);
 C.defs(ex([
   { id: 'a_cluster', s: 'add', g: 4, title: 'Add numbers that are close together', pre: ['m_xtens'],
-    tip: '48 + 52 + 49 + 53 are all near 50: 4 × 50 = 200. Over 50: 2 + 3 = 5. Under 50: 2 + 1 = 3. So 200 + 5 − 3 = 202.',
+    trick: ['All four are near 50', '#4 × 50 = 200', 'Over 50: 2 + 3 = 5', 'Under 50: 2 + 1 = 3', '#200 + 5 − 3 = 202'],
+    pic: () => C.table([['Number', 48, 52, 49, 53], ['From 50', '−2', '+2', '−1', '+3']]),
     gen(d, R) {
       let T, k, w;
       if (d === 0) { T = 10 * R.i(2, 9); k = 3; w = 3; }
@@ -333,7 +357,8 @@ C.defs(ex([
     } },
 
   { id: 'a_friend1000', s: 'add', g: 4, title: 'Take away by adding the friend', pre: [],
-    tip: '83 − 47: the friend of 47 to 100 is 53. 83 + 53 = 136. That has an extra 100, so drop it: 36. For 3 digits use the friend to 1,000: all to 9, the last to 10.',
+    trick: ['Find the friend of 47 to 100', '#47 + 53 = 100', '#83 + 53 = 136', 'Drop the extra 100: 36', '3 digits? Use the friend to 1,000', 'Each digit to 9, the last to 10'],
+    pic: () => C.flowHTML('83 − 47', [['+ 53', '136'], ['drop 100', '36']]),
     gen(d, R) {
       const nd = d + 2, base = Math.pow(10, nd), lo = base / 10, a = R.i(lo * 2, base - 1), b = R.i(lo, a - 1);
       if (b % 10 === 0 || a - b < lo / 2) return null;
@@ -351,7 +376,8 @@ C.defs(ex([
     } },
 
   { id: 'n_frontend', s: 'count', g: 4, title: 'Front-end estimate, then adjust', pre: ['a_3digit'],
-    tip: 'Add the front digits first, then adjust with the next place. 347 + 285 + 432: 300 + 200 + 400 = 900; tens 40 + 80 + 30 = 150. About 1,050.',
+    trick: ['Add the front digits first', '#300 + 200 + 400 = 900', 'Adjust with the next place', '#40 + 80 + 30 = 150', 'About 900 + 150 = 1,050'],
+    pic: () => C.table([['Number', 347, 285, 432], ['Front', 300, 200, 400], ['Tens', 40, 80, 30]]),
     gen(d, R) {
       const k = d === 0 ? 2 : 3, big = d === 2, P = big ? 1000 : 100, u = P / 10, nums = [];
       for (let i = 0; i < k; i++) nums.push(R.i(P + u, 10 * P - 1));
@@ -368,7 +394,8 @@ C.defs(ex([
     } },
 
   { id: 'c_x99', s: 'money', g: 4, title: 'Several things at $2.99 each', pre: ['a_compensate'],
-    tip: '4 × $2.99: think 4 × $3 = $12, then take back 4 pennies (1¢ for each one): $11.96.',
+    trick: ['$2.99 is 1¢ less than $3', '#4 × $3 = $12', 'Take back 1¢ for each one', '#$12 − 4¢ = $11.96'],
+    pic: () => C.flowHTML('4 × $2.99', [['think $3', '$12'], ['− 4¢', '$11.96']]),
     gen(d, R) {
       let W, g, qn;
       if (d === 0) { W = R.i(1, 5); g = 1; qn = R.i(2, 5); }
@@ -392,7 +419,8 @@ const rootLine = v => { const parts = []; let x = v; while (x >= 10) { const s =
 const step7 = v => Math.floor(v / 10) - 2 * (v % 10);
 C.defs(ex([
   { id: 'fa_root', s: 'fact', g: 5, title: 'Check answers with digit roots', pre: ['a_3digit'],
-    tip: 'Add the digits again and again until one digit is left: 4,817 → 20 → 2. The digit roots of two numbers add (or multiply) to the digit root of the answer. If not, there is a mistake.',
+    trick: ['Add the digits again and again', 'Stop at one digit', '#4,817 → 20 → 2', 'Digit roots add like the numbers', 'Times works the same way', 'No match? There is a mistake'],
+    pic: () => C.flowHTML('4,817', [['4 + 8 + 1 + 7', '20'], ['2 + 0', '2']]),
     gen(d, R) {
       if (d === 0) {
         const N = R.i(120, 98765), s1 = dsum(N), r = droot(N);
@@ -424,7 +452,8 @@ C.defs(ex([
     } },
 
   { id: 'fa_div8', s: 'fact', g: 6, title: 'Divisible by 8: the last three digits', pre: ['m_divbig'],
-    tip: '1,000 = 8 × 125, so the thousands always divide by 8. Only the last three digits matter. 53,416: 416 = 8 × 52, so 53,416 divides by 8. Leftovers work the same way.',
+    trick: ['1,000 = 8 × 125', 'So thousands always divide by 8', 'Only the last three digits matter', '#416 = 8 × 52', '53,416 divides by 8', 'Leftovers work the same way'],
+    pic: () => C.splitHTML('53,416', ['53,000', '416'], { op: '+' }),
     gen(d, R) {
       const front = d === 0 ? R.i(1, 9) : d === 1 ? R.i(10, 99) : R.i(100, 999), L = R.i(100, 999), N = front * 1000 + L, q = Math.floor(L / 8), r = L % 8;
       const addQ = d === 2 && R.chance(.5); if (addQ && r === 0) return null;
@@ -439,7 +468,8 @@ C.defs(ex([
     } },
 
   { id: 'fa_div7', s: 'fact', g: 6, title: 'Divisible by 7: double and take away', pre: ['m_x7'],
-    tip: 'Chop off the last digit, double it, and take it away from what is left. 371: 37 − 2 = 35, which is 5 × 7, so 371 divides by 7. If the end number is not in the 7s, neither is the start.',
+    trick: ['Chop off the last digit', 'Double the chopped digit', 'Take the double from the rest', '#37 − 2 = 35 = 5 × 7', 'So 371 divides by 7', 'End not in the 7s? Start is not'],
+    pic: () => C.flowHTML('371', [['chop the 1', '37'], ['− double 1', '35 = 5 × 7']]),
     gen(d, R) {
       const pick = (mult, lo, hi) => { for (let t = 0; t < 60; t++) { const v = mult ? 7 * R.i(Math.ceil(lo / 7), Math.floor(hi / 7)) : R.i(lo, hi); if (!mult && v % 7 === 0) continue; if (step7(v) < 0 || v % 10 === 0) continue; return v; } return null; };
       const in7 = s => (s % 7 === 0 ? 'is in the 7s (' + s + ' = 7 × ' + s / 7 + ')' : 'is not in the 7s');
@@ -482,7 +512,8 @@ const ITEMS2 = ['jacket', 'bike', 'lamp', 'backpack', 'game', 'tent', 'scooter',
 const usd = v => '$' + num(v);
 C.defs(ex([
   { id: 'f_deccomp', s: 'frac', g: 5, title: 'Round and adjust with decimals', pre: ['a_compensate'],
-    tip: '6.7 + 1.98: 1.98 is 0.02 less than 2. 6.7 + 2 = 8.7, then take the 0.02 back: 8.68. 9.4 − 2.95: take away 3, then give 0.05 back: 6.45.',
+    trick: ['1.98 is 0.02 less than 2', 'Add 2 first', 'Take the 0.02 back', '#6.7 + 1.98 = 8.68', 'Taking away 2.95? Take away 3', 'Then give 0.05 back'],
+    pic: () => C.flowHTML('6.7 + 1.98', [['+ 2', '8.7'], ['− 0.02', '8.68']]),
     gen(d, R) {
       let a, W, g, add;
       if (d === 0) { a = 10 * R.i(12, 199); W = R.i(2, 9); g = 10; add = true; }
@@ -501,7 +532,8 @@ C.defs(ex([
     } },
 
   { id: 'f_twopct', s: 'frac', g: 7, title: 'Two percent changes in a row', pre: [],
-    tip: '10% off and then 10% off again is not 20% off: you pay 0.9 × 0.9 = 0.81 of the price, so it is 19% off. Up 25% then down 20%: 1.25 × 0.8 = 1, back to the start.',
+    trick: ['10% off twice is not 20% off', '#0.9 × 0.9 = 0.81', 'You pay 81%: 19% off', 'Up 25% then down 20%?', '#1.25 × 0.8 = 1', 'Back to the start'],
+    pic: () => C.flowHTML('$100', [['10% off', '$90'], ['10% off', '$81']]),
     gen(d, R) {
       const dec = p => num(p / 100), L = [10, 20, 30, 40, 50, 25];
       if (d === 0) {
@@ -536,7 +568,8 @@ C.defs(ex([
     } },
 
   { id: 'f_undopct', s: 'frac', g: 7, title: 'Undo a percent change', pre: ['x_onestep'],
-    tip: 'After 20% off a shirt costs $48. So $48 is 80% of the old price, and 80% is 4 of 5 equal parts: $48 ÷ 4 = $12, and 5 × $12 = $60. Don’t take 20% of $48.',
+    trick: ['After 20% off: $48', '$48 is 80% of the old price', '80% is 4 of 5 equal parts', '#$48 ÷ 4 = $12', '#5 × $12 = $60', 'Don’t take 20% of $48'],
+    pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + C.fracBarSVG(4, 5) + C.flowHTML('$48', [['÷ 4', '$12'], ['× 5', '$60']]) + '</div>',
     gen(d, R) {
       const P = 20 * R.i(2, 15);
       let p, up;
@@ -558,7 +591,12 @@ C.defs(ex([
     } },
 
   { id: 'f_sevenths', s: 'frac', g: 8, title: 'Sevenths: one circle of digits', pre: ['p_cycle'],
-    tip: '1/7 = 0.142857 142857… Every seventh uses the same six digits in the same order, starting somewhere else. 3/7: 30 ÷ 7 is 4 and a bit, so start at 4: 3/7 = 0.428571…',
+    trick: ['#1/7 = 0.142857…', 'Every seventh uses the same six digits', 'Same order, new starting digit', 'For 3/7: 30 ÷ 7 ≈ 4', 'Start the circle at 4', '#3/7 = 0.428571…'],
+    pic: () => {
+      let s = '<svg class="fig" viewBox="0 0 200 200" style="max-width:220px" aria-hidden="true"><circle cx="100" cy="100" r="70" class="fig-thin"/>';
+      '142857'.split('').forEach((t, k) => { const a = (k * 60 - 90) * Math.PI / 180, x = 100 + 70 * Math.cos(a), y = 100 + 70 * Math.sin(a);
+        s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="17" class="' + (t === '4' ? 'fig-on' : 'fig-cell') + '"/><text x="' + x.toFixed(1) + '" y="' + (y + 6).toFixed(1) + '" class="fig-lab">' + t + '</text>'; });
+      return s + '<text x="100" y="94" class="fig-small">3/7 starts</text><text x="100" y="114" class="fig-small">at 4 ↻</text></svg>'; },
     gen(d, R) {
       const hint = frac(1, 7) + ' = ' + B('0.142857 142857…') + '. ';
       const startLine = k => 'Find the start: ' + 10 * k + ' ÷ 7 = ' + start7(k) + ' r ' + (10 * k - 7 * start7(k)) + ', so ' + frac(k, 7) + ' = 0.' + start7(k) + '…';
@@ -599,7 +637,8 @@ const sqEnd = { 1: [1, 9], 4: [2, 8], 9: [3, 7], 6: [4, 6] };                   
 const oneDigit = x => { const e = String(x).length - 1, p = Math.pow(10, e), L = Math.round(x / p); return L === 10 ? { L: 1, z: e + 1 } : { L, z: e }; };
 C.defs(ex([
   { id: 'w_pow2', s: 'pow', g: 6, title: 'Powers of 2 up to 1,024', pre: ['m_x4x8'],
-    tip: '2, 4, 8, 16, 32, 64, 128, 256, 512, 1,024: each one doubles. 2¹⁰ = 1,024 is about 1,000, so 2²⁰ is about a million and 2²³ is about 8 million.',
+    trick: ['Each power of 2 doubles the last', '#2¹⁰ = 1,024', '1,024 is about 1,000', '2²⁰ is about a million', '2²³ is about 8 million'],
+    pic: () => C.seqHTML([2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]),
     gen(d, R) {
       const P = e => Math.pow(2, e);
       if (d === 0) {
@@ -636,7 +675,8 @@ C.defs(ex([
     } },
 
   { id: 'w_sqrt4', s: 'pow', g: 7, title: 'Square roots of 4-digit squares', pre: ['m_sq5'],
-    tip: '√5,329: it ends in 9, so the root ends in 3 or 7. 53 is between 7² = 49 and 8² = 64, so the root is in the 70s. 75² = 5,625 is too big, so it is 73.',
+    trick: ['The number ends in 9', 'Root ends in 3 or 7', '53 is between 7² and 8²', 'Root is in the 70s', '75² = 5,625 is too big', '#√5,329 = 73'],
+    pic: () => C.flowHTML('√5,329', [['ends in 9', '3 or 7'], ['49 < 53 < 64', '70s'], ['75² too big', '73']]),
     gen(d, R) {
       const n = d === 2 ? R.i(101, 199) : R.i(32, 99); if (n % 10 === 0 || n % 10 === 5) return null;
       const N = n * n, Ld = N % 10, [c1, c2] = sqEnd[Ld], front = Math.floor(N / 100), t = Math.floor(n / 10), mid = 10 * t + 5, M2 = mid * mid, other = n % 10 === c1 ? 10 * t + c2 : 10 * t + c1;
@@ -650,7 +690,8 @@ C.defs(ex([
     } },
 
   { id: 'w_cbrt', s: 'pow', g: 8, title: 'Cube roots of big cubes', pre: ['fa_units'],
-    tip: 'Cube endings: 2 and 8 swap, 3 and 7 swap, the rest stay. ∛148,877 ends in 7, so the root ends in 3. Drop the last three digits: 148 is between 5³ = 125 and 6³ = 216, so it is 53.',
+    trick: ['Endings: 2↔8 and 3↔7 swap', 'Other endings stay the same', 'Ends in 7? Root ends in 3', 'Drop the last three digits: 148', '#125 < 148 < 216', '#∛148,877 = 53'],
+    pic: () => C.flowHTML('∛148,877', [['ends in 7', 'root ends in 3'], ['5³ < 148 < 6³', '53']]),
     gen(d, R) {
       const n = d === 0 ? R.i(11, 29) : d === 1 ? R.i(21, 59) : R.i(41, 99); if (n % 10 === 0) return null;
       const N = n * n * n, Ld = N % 10, o = cubeEnd[Ld], front = Math.floor(N / 1000), t = Math.floor(n / 10), c = v => v * v * v;
@@ -665,7 +706,8 @@ C.defs(ex([
     } },
 
   { id: 'w_fermi', s: 'pow', g: 8, title: 'Big estimates: about 10 to what?', pre: ['m_est'],
-    tip: 'Round each number to one digit, multiply the front digits, and count the zeros. Seconds in a year: 60 × 60 × 24 × 365 ≈ 60 × 60 × 20 × 400 = 28,800,000 ≈ 3 × 10⁷. The power is 7.',
+    trick: ['Round each number to one digit', '#60 × 60 × 20 × 400', 'Multiply the front digits', '#6 × 6 × 2 × 4 = 288', 'Count the zeros: 5', '#28,800,000 ≈ 3 × 10⁷'],
+    pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + C.table([['Exact', 60, 60, 24, 365], ['Round', 60, 60, 20, 400]]) + C.flowHTML('288', [['+ 5 zeros', '28,800,000'], ['about', '3 × 10⁷']]) + '</div>',
     gen(d, R) {
       let f, parts;
       if (d === 0) { f = [R.i(12, 95), R.i(110, 990)]; parts = R.chance(.5) ? ['A stadium has ', ' rows with ', ' seats in each row. Estimate the number of seats.'] : ['Estimate ', ' × ', '.']; }
@@ -691,7 +733,8 @@ C.defs(ex([
 /* ======================= Patterns ======================= */
 C.defs(ex([
   { id: 'p_reverse', s: 'pat', g: 5, title: 'Reverse and take away: the 99s', pre: ['m_x99'],
-    tip: 'A 3-digit number take away its reverse is always 99 × (first digit − last digit). 852 − 258: 8 − 2 = 6, so 99 × 6 = 594. With 2 digits it is 9 × the gap: 72 − 27 = 45.',
+    trick: ['A 3-digit number take away its reverse', 'Always 99 × (first − last digit)', '#852 − 258 = 99 × 6 = 594', '2 digits? 9 × the gap', '#72 − 27 = 9 × 5 = 45'],
+    pic: () => C.flowHTML('852 − 258', [['8 − 2', '6'], ['99 × 6', '594']]),
     gen(d, R) {
       if (d === 0) {
         const a = R.i(2, 9), b = R.i(1, a - 1), N = 10 * a + b, Rv = 10 * b + a, k = a - b, ans = 9 * k;
@@ -717,7 +760,11 @@ C.defs(ex([
     } },
 
   { id: 'p_evensum', s: 'pat', g: 6, title: 'Even numbers add to n × (n + 1)', pre: ['m_breakapart'],
-    tip: '2 + 4 + 6 + … + 2n = n × (n + 1). 2 + 4 + … + 20: there are 10 even numbers, so 10 × 11 = 110. It is double 1 + 2 + … + 10.',
+    trick: ['#2 + 4 + … + 2n = n × (n + 1)', 'n is how many even numbers', '#2 + 4 + 6 + 8 = 4 × 5 = 20', 'Twice the sum from 1 to 4', 'Up to 20? 10 × 11 = 110'],
+    pic: () => {
+      let s = '<svg class="fig" viewBox="0 0 210 148" style="max-width:240px" aria-hidden="true">';
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) s += '<circle cx="' + (49 + c * 28) + '" cy="' + (18 + r * 28) + '" r="10" class="' + (c <= r ? 'fig-dot' : 'fig-cell') + '"/>';
+      return s + '<text x="105" y="140" class="fig-small">1 + 2 + 3 + 4 twice = 4 × 5</text></svg>'; },
     gen(d, R) {
       const S = n => n * (n + 1);
       if (d < 2) {
@@ -747,7 +794,8 @@ C.defs(ex([
 /* ======================= Measuring ======================= */
 C.defs(ex([
   { id: 'g_temp', s: 'meas', g: 6, title: 'Celsius to Fahrenheit, fast and exact', pre: ['f_of'],
-    tip: 'Quick rule: double the °C and add 30. 20 °C → 40 + 30 = 70 °F (exact is 68). Exact rule: × 9/5, then + 32. Going back, undo in reverse: take away, then halve (or × 5/9).',
+    trick: ['Quick rule: double and add 30', '#20 °C → 40 + 30 = 70 °F', 'Exact rule: × 9/5 and add 32', '#20 °C → 36 + 32 = 68 °F', 'Going back? Undo in reverse order', 'Take away, halve (or × 5/9)'],
+    pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + '<b style="font-size:1.15rem">20 °C → °F</b>' + C.table([['Quick', '<span style="white-space:nowrap">× 2 + 30</span>', '70'], ['Exact', '<span style="white-space:nowrap">× 9/5 + 32</span>', '68']]) + '</div>',
     gen(d, R) {
       if (d === 0) {
         const c = R.i(1, 40), ans = 2 * c + 30;

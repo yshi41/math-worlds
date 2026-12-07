@@ -3,10 +3,11 @@
    node test/concepts.test.js --file a1.js       only the concepts defined in src/concepts/a1.js (other files still load if present)
    node test/concepts.test.js --n 50             fewer problems
    node test/concepts.test.js --show a_plus9     print sample problems (text, answer, how, steps, traps) for one concept
-   node test/concepts.test.js --strict           also fail on links to concept ids that do not exist (run once all files exist) */
+   node test/concepts.test.js --strict           also fail on links to concept ids that do not exist (run once all files exist)
+   node test/concepts.test.js --trick            also fail on a concept whose lesson has no trick lines or picture (on with --strict) */
 const fs = require('fs'), path = require('path');
 const args = process.argv.slice(2), opt = k => { const i = args.indexOf(k); return i < 0 ? null : (args[i + 1] || true); };
-const N = +(opt('--n') || 200), ONLY = opt('--file'), SHOW = opt('--show'), STRICT = args.includes('--strict');
+const N = +(opt('--n') || 200), ONLY = opt('--file'), SHOW = opt('--show'), STRICT = args.includes('--strict'), TRICK = args.includes('--trick') || STRICT;
 const C = require('../src/core.js');
 const dir = path.join(__dirname, '..', 'src', 'concepts');
 const files = fs.readdirSync(dir).filter(f => /\.js$/.test(f)).sort();
@@ -121,6 +122,20 @@ for (const id of ids) {
   if (!Number.isInteger(c.g) || c.g < 2 || c.g > 12) fail(id, 'grade must be 2..12, got ' + c.g);
   if (!c.title || !c.tip) fail(id, 'needs a title and a tip');
   if (c.tip && c.tip.length > 260) warn(id, 'tip is long (' + c.tip.length + ' chars)');
+  /* the lesson's trick: a picture and short lines (12/6/2026). A phrase is at most 8 words and one idea (no ';',
+     no second clause after a comma); a '#' line is one line of math; 3 to 7 lines; the picture draws cleanly */
+  if (!c.trick) (TRICK ? fail : warn)(id, 'no trick lines (lesson shows the old tip)');
+  else {
+    if (!Array.isArray(c.trick) || c.trick.length < 2 || c.trick.length > 7) fail(id, 'trick needs 2 to 7 lines');
+    for (const l of c.trick) {
+      const t = String(l);
+      if (/^#/.test(t)) { if (t.replace(/^#\s*/, '').length > 30) fail(id, 'trick math line over 30 characters: ' + t); if (/[A-Za-z]{4,}/.test(t)) fail(id, 'trick math line has words (make it a phrase): ' + t); }
+      else { const w = t.split(/\s+/).filter(Boolean).length; if (w > 8) fail(id, 'trick phrase over 8 words (' + w + '): ' + t); if (/;|, (?:and|but|so|then|which)\b/.test(t)) fail(id, 'trick phrase joins two ideas: ' + t); if (/<[a-z]/i.test(t)) fail(id, 'trick lines are plain text: ' + t); }
+    }
+    if (!c.pic) (TRICK ? fail : warn)(id, 'no picture for the trick');
+    else { let h = ''; try { h = typeof c.pic === 'function' ? c.pic() : c.pic; } catch (e) { fail(id, 'pic throws: ' + e.message); }
+      if (h && (BAD.test(h) || !/<(?:svg|div|table|span)\b/.test(h))) fail(id, 'pic is not a clean picture: ' + String(h).slice(0, 80)); }
+  }
   if (typeof c.gen !== 'function') { fail(id, 'no gen'); continue; }
   for (const r of c.pre) if (!C.S[r]) (STRICT ? fail : warn)(id, 'pre "' + r + '" is not a concept (yet)');
   /* a problem rebuilt from its seed must be identical (rounds in progress are saved online as seeds) */

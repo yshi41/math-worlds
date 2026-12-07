@@ -56,12 +56,62 @@ function ex(list) {
 }
 const an = (w, cap) => (/^[aeiou]/.test(w) ? (cap ? 'An ' : 'an ') : (cap ? 'A ' : 'a ')) + w;
 const xp = e => e === 0 ? '' : e === 1 ? 'x' : pw('x', e);
+/* a small graph-paper picture for a concept's trick (12/6/2026). o.x, o.y: [lo, hi]; o.ys stretches y (1 = same scale as x);
+   o.grid: the grid step (0 hides it), o.gy: the y step; o.axes: false hides the axes; o.w: width.
+   o.fn: [[f, lo, hi, kind]] curves y = f(x); o.par: [[fx, fy, t0, t1, kind]] curves drawn by a parameter;
+   o.poly: [[[[x, y], ...], kind, closed]]; o.circ: [[x, y, r, kind]]; o.arrow: [[x1, y1, x2, y2, kind]];
+   o.arc: [[x, y, px, deg0, deg1, label]]; o.dot: [[x, y, label, dx, dy, anchor]]; o.text: [[x, y, text, anchor, big]].
+   kind: 'main' dark line, 'acc' accent line, 'thin', 'dash', 'fill' light shape, 'on' accent shape */
+function graphSVG(o) {
+  const [x0, x1] = o.x, [y0, y1] = o.y, W = o.w || 280, u = (W - 24) / (x1 - x0), uy = u * (o.ys || 1), H = Math.round((y1 - y0) * uy + 24);
+  const X = v => +(12 + (v - x0) * u).toFixed(1), Y = v => +(12 + (y1 - v) * uy).toFixed(1);
+  const K = { main: 'class="fig-shape" style="fill:none"', acc: 'class="fig-shape" style="fill:none;stroke:var(--accent)"', thin: 'class="fig-thin"',
+    dash: 'class="fig-thin" style="stroke-dasharray:6 5"', fill: 'class="fig-shape" style="stroke-width:2"', on: 'class="fig-on" style="fill-opacity:.55"' };
+  const HEAD = { main: 'var(--ink)', acc: 'var(--accent)', thin: 'var(--ink-soft)', dash: 'var(--ink-soft)' };
+  const ln = (a, b, c, d, at) => '<line x1="' + a + '" y1="' + b + '" x2="' + c + '" y2="' + d + '" ' + at + '/>';
+  const path = (pts, kind, closed) => {
+    let d = '', pen = false;
+    pts.forEach(p => { const ok = isFinite(p[1]) && p[1] >= y0 - 1e-9 && p[1] <= y1 + 1e-9; if (ok) { d += (pen ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1]) + ' '; pen = true; } else pen = false; });
+    return '<path d="' + d.trim() + (closed ? ' Z' : '') + '" ' + K[kind || 'main'] + '/>';
+  };
+  let s = '<svg class="fig" viewBox="0 0 ' + W + ' ' + H + '" style="max-width:' + W + 'px" aria-hidden="true">';
+  const g = o.grid == null ? 1 : o.grid, gy = o.gy || g;
+  if (g) {
+    for (let v = Math.ceil(x0 / g - 1e-9) * g; v <= x1 + 1e-9; v += g) s += ln(X(v), Y(y0), X(v), Y(y1), 'class="fig-grid"');
+    for (let v = Math.ceil(y0 / gy - 1e-9) * gy; v <= y1 + 1e-9; v += gy) s += ln(X(x0), Y(v), X(x1), Y(v), 'class="fig-grid"');
+  }
+  if (o.axes !== false) { if (x0 <= 0 && x1 >= 0) s += ln(X(0), Y(y0), X(0), Y(y1), K.thin); if (y0 <= 0 && y1 >= 0) s += ln(X(x0), Y(0), X(x1), Y(0), K.thin); }
+  (o.poly || []).forEach(p => { s += path(p[0], p[1], p[2]); });
+  (o.circ || []).forEach(c => { s += '<circle cx="' + X(c[0]) + '" cy="' + Y(c[1]) + '" r="' + (c[2] * u).toFixed(1) + '" ' + K[c[3] || 'main'] + '/>'; });
+  (o.fn || []).forEach(f => { const pts = []; for (let i = 0; i <= 160; i++) { const x = f[1] + (f[2] - f[1]) * i / 160; pts.push([x, f[0](x)]); } s += path(pts, f[3]); });
+  (o.par || []).forEach(f => { const pts = []; for (let i = 0; i <= 160; i++) { const t = f[2] + (f[3] - f[2]) * i / 160; pts.push([f[0](t), f[1](t)]); } s += path(pts, f[4]); });
+  (o.arc || []).forEach(a => {
+    const cx = X(a[0]), cy = Y(a[1]), r = a[2], R = d => d * Math.PI / 180, p = d => (cx + r * Math.cos(R(d))).toFixed(1) + ' ' + (cy - r * Math.sin(R(d))).toFixed(1), m = R((a[3] + a[4]) / 2);
+    s += '<path d="M' + p(a[3]) + ' A' + r + ' ' + r + ' 0 ' + (a[4] - a[3] > 180 ? 1 : 0) + ' 0 ' + p(a[4]) + '" class="fig-thin"/>';
+    if (a[5]) s += '<text x="' + (cx + (r + 16) * Math.cos(m)).toFixed(1) + '" y="' + (cy - (r + 16) * Math.sin(m) + 5).toFixed(1) + '" class="fig-small" text-anchor="middle">' + a[5] + '</text>';
+  });
+  (o.arrow || []).forEach(a => {
+    const k = a[4] || 'main', ax = X(a[0]), ay = Y(a[1]), bx = X(a[2]), by = Y(a[3]), t = Math.atan2(by - ay, bx - ax), c = Math.cos(t), sn = Math.sin(t);
+    s += ln(ax, ay, (bx - 9 * c).toFixed(1), (by - 9 * sn).toFixed(1), K[k]);
+    s += '<path d="M' + bx + ' ' + by + ' L' + (bx - 13 * c + 6 * sn).toFixed(1) + ' ' + (by - 13 * sn - 6 * c).toFixed(1) + ' L' + (bx - 13 * c - 6 * sn).toFixed(1) + ' ' + (by - 13 * sn + 6 * c).toFixed(1) + ' Z" style="fill:' + HEAD[k] + ';stroke:none"/>';
+  });
+  (o.dot || []).forEach(d => {
+    s += '<circle cx="' + X(d[0]) + '" cy="' + Y(d[1]) + '" r="5" class="fig-dot"/>';
+    if (d[2]) s += '<text x="' + (X(d[0]) + (d[3] == null ? 8 : d[3])) + '" y="' + (Y(d[1]) + (d[4] == null ? -8 : d[4])) + '" class="fig-small" text-anchor="' + (d[5] || 'start') + '">' + d[2] + '</text>';
+  });
+  (o.text || []).forEach(t => { s += '<text x="' + X(t[0]) + '" y="' + (Y(t[1]) + 5) + '" class="' + (t[4] ? 'fig-lab' : 'fig-small') + '" text-anchor="' + (t[3] || 'middle') + '">' + t[2] + '</text>'; });
+  return s + '</svg>';
+}
+/* several pictures one above the other; matrices side by side in one box */
+const picCol = (...h) => '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px;justify-items:center;width:100%">' + h.join('') + '</div>';
+const picRow = (...h) => '<span style="display:inline-flex;gap:8px;align-items:center">' + h.join('') + '</span>';
 
 C.defs([
 
 /* ---------- N-Q.A.1: units guide a multi-step conversion ---------- */
 { id: 'g_unitrate', s: 'meas', g: 9, title: 'Convert rates with unit chains', paper: true, cc: ['N-Q.A.1'], pre: ['f_rate', 'f_mult'],
-  tip: 'Multiply by fractions worth 1 so the units you don\'t want cancel. 30 mi/h × (5,280 ft ÷ 1 mi) × (1 h ÷ 3,600 s) = 44 ft/s.',
+  trick: ['Multiply by fractions worth 1', '5,280 ft over 1 mi is worth 1', 'Miles on top? Put miles below', 'Same units top and bottom cancel', '#30 mi/h → 44 ft/s'],
+  pic: () => C.flowHTML('30 mi/h', [['× ' + fl('5,280 ft', '1 mi'), '158,400 ft/h'], ['× ' + fl('1 h', '3,600 s'), '44 ft/s']]),
   gen(d, R) {
     let T, fwd = R.chance(.5), t;
     if (d === 0) {
@@ -102,7 +152,8 @@ C.defs([
 
 /* ---------- N-CN.C.7: quadratics with complex solutions ---------- */
 { id: 'x_complexroots', s: 'alg', g: 11, title: 'Quadratics with complex roots', paper: true, cc: ['N-CN.C.7'], pre: ['w_radical'],
-  tip: 'A negative under the square root gives i: √(−16) = 4i. x² − 6x + 13 = 0 → (x − 3)² = −4 → x − 3 = ±2i → x = 3 ± 2i.',
+  trick: ['A negative under √ gives i', '#√(−16) = 4i', 'Complete the square', 'Take the root of both sides', '#x − 3 = ±2i', '#x = 3 ± 2i'],
+  pic: () => C.flowHTML('x² − 6x + 13 = 0', [['complete', '(x − 3)² = −4'], ['√', 'x − 3 = ±2i'], ['+ 3', 'x = 3 ± 2i']]),
   gen(d, R) {
     const I = v => (v === 1 ? '' : num(v)) + 'i', X2 = pw('x', 2);
     if (d === 0) {
@@ -147,7 +198,8 @@ C.defs([
 
 /* ---------- A-SSE.A.1a: terms, factors, coefficients ---------- */
 { id: 'x_parts', s: 'alg', g: 9, title: 'Terms, factors and coefficients', cc: ['A-SSE.A.1a'], pre: ['w_exp'],
-  tip: 'Terms are the pieces joined by + and −. A coefficient is the number in front of a letter, sign included. In 5x³ − 2x² + 7 the x² coefficient is −2 and 7 is the constant.',
+  trick: ['Terms: the pieces between + and −', 'Coefficient: the number before the letter', 'Keep its sign', '#5x³ − 2x² + 7', 'The x² coefficient is −2', '7 has no letter: the constant'],
+  pic: () => picCol(C.splitHTML('5x³ − 2x² + 7', ['5x³', '−2x²', '7'], { top: '3 terms' }), C.table([['coefficients', '5', '−2'], ['constant', '7']])),
   gen(d, R) {
     if (d === 0) {
       const cs = [nz(R, -9, 9), nz(R, -9, 9), R.chance(.4) ? 0 : nz(R, -9, 9), nz(R, -12, 12)];
@@ -195,7 +247,8 @@ C.defs([
 
 /* ---------- A-SSE.A.1b: see a bracket as one number ---------- */
 { id: 'x_chunk', s: 'alg', g: 9, title: 'See a bracket as one number', cc: ['A-SSE.A.1b'], pre: ['w_exp'],
-  tip: 'Treat a bracket as one block. If 3(x − 2)² + 4 = 52, then 3 × block = 48, so the block (x − 2)² is 16. No need to find x first.',
+  trick: ['Call (x − 2)² one block, B', '#3B + 4 = 52', 'Take away 4: 3B = 48', 'Divide by 3: B = 16', 'So (x − 2)² = 16', 'No need to find x first'],
+  pic: () => picCol(C.flowHTML('(x − 2)²', [['call it', 'B']]), C.flowHTML('3B + 4 = 52', [['− 4', '3B = 48'], ['÷ 3', 'B = 16']])),
   gen(d, R) {
     if (d === 0) {
       const h = nz(R, -9, 9), v = R.i(1, 12), a = R.i(2, 6), b = nz(R, -20, 20), c = a * v + b;
@@ -245,7 +298,8 @@ C.defs([
 
 /* ---------- A-APR.B.3: zeros from the factors ---------- */
 { id: 'x_zeros', s: 'alg', g: 11, title: 'Zeros from the factors', cc: ['A-APR.B.3'], pre: ['f_addunlike'],
-  tip: 'A product is 0 when one factor is 0. (x − 3)(2x + 5) = 0 at x = 3 and x = −5/2. A squared factor gives the same zero twice: the graph touches there.',
+  trick: ['Product is 0? A factor is 0', 'Set each factor to 0', '#(x − 3)(2x + 5) = 0', '#x = 3 or x = −5/2', 'Squared factor: the graph only touches'],
+  pic: () => C.splitHTML('(x − 3)(2x + 5) = 0', ['x = 3', 'x = −5/2'], { top: 'set each factor to 0' }),
   gen(d, R) {
     if (d === 0) {
       const zs = R.shuffle([...new Set([R.i(-9, 9), R.i(-9, 9), R.i(-9, 9)])]); if (zs.length < 3) return null;
@@ -292,7 +346,8 @@ C.defs([
 
 /* ---------- A-CED.A.3: constraints, which solutions make sense ---------- */
 { id: 's_constraint', s: 'story', g: 9, title: 'Constraints: what is possible?', paper: true, cc: ['A-CED.A.3'], pre: ['c_budget', 'x_ineq'],
-  tip: 'Write the limit as an inequality, solve it, then ask what makes sense: you can\'t buy 5.4 tickets. "At most" rounds down; "at least" rounds up.',
+  trick: ['Write the limit as an inequality', '$5 tickets, $27 to spend', '#5t ≤ 27 → t ≤ 5.4', "You can't buy 5.4 tickets", '"At most": round down to 5', '"At least": round up'],
+  pic: () => C.flowHTML('5t ≤ 27', [['÷ 5', 't ≤ 5.4'], ['round down', '5 tickets']]),
   gen(d, R) {
     const SH = [['adult ticket', 'adult tickets', 'child ticket', 'child tickets'], ['hat', 'hats', 'scarf', 'scarves'], ['large pizza', 'large pizzas', 'small pizza', 'small pizzas'],
       ['notebook', 'notebooks', 'pen', 'pens'], ['plant', 'plants', 'seed packet', 'seed packets'], ['book', 'books', 'magazine', 'magazines']];
@@ -325,7 +380,8 @@ C.defs([
 
 /* ---------- A-CED.A.4: rearrange a formula ---------- */
 { id: 'x_literal', s: 'alg', g: 9, title: 'Rearrange a formula', paper: true, cc: ['A-CED.A.4'], pre: ['f_simplify'],
-  tip: 'Solve for a letter the same way you solve for x: undo each step on both sides. 3x + 4y = 12 → 4y = −3x + 12 → y = −3/4 x + 3.',
+  trick: ['Treat the other letters like numbers', 'Undo each step on both sides', '#3x + 4y = 12', '#4y = −3x + 12', '#y = −3/4 x + 3'],
+  pic: () => C.flowHTML('3x + 4y = 12', [['− 3x', '4y = −3x + 12'], ['÷ 4', 'y = −¾x + 3']]),
   gen(d, R) {
     if (d === 0) {
       const a = nz(R, -6, 6), b = R.i(2, 6) * (R.chance(.3) ? -1 : 1), c = nz(R, -24, 24), askM = R.chance(.5), ans = askM ? F(-a, b) : F(c, b);
@@ -376,7 +432,8 @@ C.defs([
 
 /* ---------- A-REI.A.2: radical equations and fake (extraneous) roots ---------- */
 { id: 'x_radeq', s: 'alg', g: 11, title: 'Radical equations: check for fakes', paper: true, cc: ['A-REI.A.2'], pre: ['w_roots'],
-  tip: 'Get the root alone, square both sides, solve, then check every answer in the first equation. √(x + 7) = x − 5 gives x = 9 or 2, but x = 2 makes the right side −3: a fake.',
+  trick: ['Get the root alone', 'Square both sides and solve', 'Check each answer in the first equation', '#√(x + 7) = x − 5', '#x = 9 ✓,  x = 2 ✗', 'x = 2 gives √9 = −3: fake'],
+  pic: () => picCol(C.flowHTML('√(x + 7) = x − 5', [['square, solve', 'x = 9 or 2']]), C.table([['x', 9, 2], ['√(x + 7)', 4, 3], ['x − 5', 4, '−3'], ['same?', '✓', '✗ fake']])),
   gen(d, R) {
     if (d === 0) {
       const x0 = R.i(-5, 15), k = R.i(2, 9), p = R.pick([1, 1, 2, 3]), q = k * k - p * x0, c = R.chance(.4) ? nz(R, -9, 9) : 0, inner = poly([p, q]);
@@ -411,7 +468,8 @@ C.defs([
 
 /* ---------- A-REI.A.2: rational equations ---------- */
 { id: 'x_rateq', s: 'alg', g: 11, title: 'Rational equations', paper: true, cc: ['A-REI.A.2'], pre: ['f_proportion', 'f_addunlike'],
-  tip: 'Multiply both sides by the bottoms to clear them, solve, then check: an answer that makes a bottom 0 is not allowed. 3/(x − 2) = 6/x → 3x = 6(x − 2) → x = 4.',
+  trick: ['Multiply both sides by the bottoms', 'The fractions clear away', 'Solve', 'Check: no bottom may be 0', '#3/(x − 2) = 6/x', '#3x = 6(x − 2) → x = 4'],
+  pic: () => C.flowHTML(fl('3', 'x − 2') + ' = ' + fl('6', 'x'), [['× x(x − 2)', '3x = 6(x − 2)'], ['solve', 'x = 4'], ['check', fl('3', '2') + ' = ' + fl('6', '4') + ' ✓']]),
   gen(d, R) {
     if (d === 0) {
       const x0 = R.i(1, 12), p = R.i(-6, x0 - 1); if (p === 0) return null;
@@ -445,7 +503,8 @@ C.defs([
 
 /* ---------- A-REI.C.7: a line and a parabola ---------- */
 { id: 'x_linquad', s: 'alg', g: 9, title: 'Where a line meets a parabola', paper: true, cc: ['A-REI.C.7'], pre: ['s_system'],
-  tip: 'Both equations give y, so set them equal. x² − 3 = 2x → x² − 2x − 3 = 0 → (x − 3)(x + 1) = 0: they meet at x = 3 and x = −1.',
+  trick: ['Both equations give y', 'Set them equal', '#x² − 3 = 2x', 'Move all to one side', '#(x − 3)(x + 1) = 0', 'Meet at x = 3 and −1'],
+  pic: () => graphSVG({ x: [-3, 5], y: [-4, 8], ys: .6, fn: [[x => x * x - 3, -3, 5, 'main'], [x => 2 * x, -3, 5, 'acc']], dot: [[3, 6, '(3, 6)', 8, 16], [-1, -2, '(−1, −2)', -8, 18, 'end']], text: [[-2.1, 6.4, 'y = x² − 3', 'middle'], [.2, 3.6, 'y = 2x', 'start']] }),
   gen(d, R) {
     const r1 = R.i(-6, 6), r2 = R.i(-6, 6); if (r1 === r2) return null;
     const a = d < 2 ? 1 : R.pick([1, -1, 2]); let m, k, b, c;
@@ -465,7 +524,8 @@ C.defs([
 
 /* ---------- F-IF.A.2: function notation ---------- */
 { id: 'x_fnotation', s: 'alg', g: 9, title: 'Function notation: f(3)', cc: ['F-IF.A.2'], pre: ['n_intmul', 'w_exp'],
-  tip: 'f(3) means put 3 in for every x. f(x) = 2x² − 3x + 1: f(−2) = 2 × 4 − 3 × (−2) + 1 = 15. f(a) = 21 asks the other way: which input gives 21?',
+  trick: ['f(3) means: put 3 in for x', 'Every x gets the number', 'Brackets round a negative input', '#f(x) = 2x² − 3x + 1', '#f(−2) = 8 + 6 + 1 = 15', 'f(a) = 21: which input gives 21?'],
+  pic: () => C.flowHTML('2(−2)² = 8', [['−3(−2) = +6', '14'], ['+ 1', 'f(−2) = 15']]),
   gen(d, R) {
     if (d === 0) {
       const m = nz(R, -9, 9), b = nz(R, -12, 12), v = nz(R, -6, 9); if (Math.abs(m) === 1) return null; const ans = m * v + b;
@@ -506,7 +566,8 @@ C.defs([
 
 /* ---------- F-IF.B.4: key features of a graph or table ---------- */
 { id: 'x_features', s: 'alg', g: 9, title: 'Read a graph: highs, lows, zeros', cc: ['F-IF.B.4'], pre: ['p_diffs'],
-  tip: 'A thrown ball\'s heights rise, peak and fall the same way on both sides of the top. If it is highest at t = 3 and starts on the ground, it lands at t = 6.',
+  trick: ['The ball rises to a top', 'Then the ball falls the same way', 'Both sides of the top match', 'Top at t = 3', 'Starts on the ground at t = 0', 'So it lands at t = 6'],
+  pic: () => graphSVG({ x: [-.5, 7], y: [-.6, 10.5], ys: .55, fn: [[t => t * (6 - t), 0, 6, 'acc']], poly: [[[[3, 0], [3, 9]], 'dash']], dot: [[0, 0, 'start', 6, 18], [3, 9, 'top: t = 3', 10, 6], [6, 0, 'lands: t = 6', -4, 18, 'middle']] }),
   gen(d, R) {
     const thing = R.pick(['ball', 'rocket', 'water balloon', 'beanbag']);
     if (d < 2) {
@@ -539,7 +600,8 @@ C.defs([
 
 /* ---------- F-IF.B.5: domain in context ---------- */
 { id: 'x_domain', s: 'alg', g: 9, title: 'Domain: inputs that make sense', cc: ['F-IF.B.5'], pre: ['w_roots', 'c_budget'],
-  tip: 'The domain is every input that works. Under a square root the number can\'t be negative: √(2x − 6) needs 2x − 6 ≥ 0, so x ≥ 3. In a story, inputs must make sense.',
+  trick: ['Domain: every input that works', 'Under √, no negatives', '#√(2x − 6)', '#2x − 6 ≥ 0 → x ≥ 3', 'In a story, inputs must make sense'],
+  pic: () => C.flowHTML('√(2x − 6)', [['inside ≥ 0', '2x − 6 ≥ 0'], ['+ 6, ÷ 2', 'x ≥ 3']]),
   gen(d, R) {
     if (d === 0) {
       const a = nz(R, -9, 9), k = R.pick([1, 1, 2, 3, 4]), m = k * a, inner = poly([k, -m]);
@@ -594,7 +656,8 @@ C.defs([
 
 /* ---------- F-IF.C.9: compare two functions given different ways ---------- */
 { id: 'x_compare2', s: 'alg', g: 9, title: 'Compare two functions', cc: ['F-IF.C.9'], pre: ['k_rate'],
-  tip: 'Get the same fact from each form, then compare. From a formula, read or work it out; from a table, look for the pattern (the steps, or the matching values around the top).',
+  trick: ['Get the same fact from each', 'Formula: read it or work it out', 'Table: equal steps give the slope', 'Same values both sides? Top is between', 'f(x) = 3x + 2 has slope 3', 'g climbs 4 each step: bigger'],
+  pic: () => picCol(C.table([['x', 1, 2, 3, 4], ['g(x)', 1, 5, 9, 13], ['step', '', '+4', '+4', '+4']]), C.flowHTML('f: slope 3', [['vs', 'g: slope 4']])),
   gen(d, R) {
     if (d === 0) {
       const m1 = nz(R, -6, 6), b1 = nz(R, -9, 9), m2 = nz(R, -6, 6), b2 = nz(R, -9, 9); if (m1 === m2 || b1 === b2) return null;
@@ -626,7 +689,8 @@ C.defs([
 
 /* ---------- F-BF.A.1a: write the function for a story ---------- */
 { id: 'x_storyfn', s: 'alg', g: 9, title: 'Write the function for a story', paper: true, cc: ['F-BF.A.1a'], pre: ['s_equation', 'g_area'],
-  tip: 'Name the input, then build the output from it in words first. A pen against a wall with 40 m of fence: width x, length 40 − 2x, so A(x) = x(40 − 2x).',
+  trick: ['Name the input', 'Build the output in words first', 'Wall on one side, 40 m fence', 'Width x, length 40 − 2x', '#A(x) = x(40 − 2x)'],
+  pic: () => graphSVG({ x: [-2.5, 12.5], y: [-2, 5.4], grid: 0, axes: false, poly: [[[[0, 4], [0, 0], [10, 0], [10, 4]], 'acc'], [[[-1, 4], [11, 4]], 'main']], text: [[5, 4.75, 'wall'], [-.5, 2, 'x', 'end', 1], [10.5, 2, 'x', 'start', 1], [5, -1.2, '40 − 2x', 'middle', 1], [5, 2, 'A = x(40 − 2x)']] }),
   gen(d, R) {
     if (d === 0) {
       const kind = R.i(0, 2);
@@ -680,7 +744,8 @@ C.defs([
 
 /* ---------- F-BF.A.1b: add, subtract and multiply functions ---------- */
 { id: 'x_fnarith', s: 'alg', g: 11, title: 'Add, subtract, multiply functions', cc: ['F-BF.A.1b'], pre: ['s_equation'],
-  tip: '(f − g)(x) means f(x) − g(x): find each output, then do the operation. Profit = revenue − cost: P(x) = R(x) − C(x). Put brackets round C(x) so the minus reaches every term.',
+  trick: ['(f − g)(x) means f(x) − g(x)', 'Subtract the two outputs', 'Profit: P(x) = R(x) − C(x)', 'Put brackets round C(x)', 'The minus reaches every term', '#12x − (5x + 40) = 7x − 40'],
+  pic: () => C.flowHTML('12x − (5x + 40)', [['open ( )', '12x − 5x − 40'], ['combine', '7x − 40']]),
   gen(d, R) {
     if (d === 0) {
       const p = R.i(5, 20), m = R.i(1, p - 2), Fc = 10 * R.i(5, 40), v = R.i(15, 80), ans = (p - m) * v - Fc;
@@ -715,7 +780,8 @@ C.defs([
 
 /* ---------- F-BF.B.3: shifts, stretches, even and odd ---------- */
 { id: 'x_shift', s: 'alg', g: 9, title: 'Shifts and stretches of graphs', cc: ['F-BF.B.3'], pre: ['g_transform'],
-  tip: 'A number inside the bracket moves the graph sideways the opposite way: f(x − 4) is 4 right. A number outside moves it up or down: f(x) + 3 is 3 up. 2f(x) stretches it taller.',
+  trick: ['Number inside the bracket: sideways', 'It moves opposite to its sign', 'f(x − 4) moves 4 right', 'Number outside: up or down', 'f(x) + 3 moves 3 up', '2f(x) stretches it taller'],
+  pic: () => graphSVG({ x: [-3, 7.5], y: [-1, 10], ys: .6, fn: [[x => x * x, -3, 3, 'dash'], [x => (x - 4) * (x - 4) + 3, 1, 7, 'acc']], arrow: [[0, 0, 3.85, 2.9, 'main']], text: [[-1.6, 8.4, 'f(x)'], [6.4, 9.3, 'f(x − 4) + 3', 'end']], dot: [[0, 0], [4, 3, '(4, 3)', 8, 14]] }),
   gen(d, R) {
     if (d === 0) {
       const h = nz(R, -9, 9), k = nz(R, -9, 9), askH = R.chance(.5), e = 'y = ' + pw(fac(h), 2) + ' ' + signed(k);
@@ -761,7 +827,8 @@ C.defs([
 
 /* ---------- F-LE.A.3: exponential growth wins in the end ---------- */
 { id: 'w_overtake', s: 'pow', g: 9, title: 'Exponential wins in the end', paper: true, cc: ['F-LE.A.3'], pre: ['x_linear'],
-  tip: 'A power like 2ⁿ multiplies each step, so it always catches a line or a power of n. Make a table: 2⁸ = 256 is below 50 × 8 = 400, but 2⁹ = 512 beats 50 × 9 = 450.',
+  trick: ['2ⁿ doubles each step', 'A line adds the same each step', 'Doubling beats any line, even n³', '#2⁸ = 256, 50 × 8 = 400', '#2⁹ = 512, 50 × 9 = 450', '2ⁿ is ahead from n = 9'],
+  pic: () => C.table([['n', 7, 8, 9], ['50n', 350, 400, 450], ['2ⁿ', 128, 256, '<b>512</b>']]),
   gen(d, R) {
     let b, g, gS, gName;
     if (d < 2) {
@@ -789,7 +856,8 @@ C.defs([
 
 /* ---------- F-LE.B.5: what the numbers in a model mean ---------- */
 { id: 'w_params', s: 'pow', g: 9, title: 'What the numbers in a model mean', cc: ['F-LE.B.5'], pre: ['f_pctchange', 'x_linear'],
-  tip: 'In C = 25 + 0.4m, 25 is the start (m = 0) and 0.4 is added for each m. In V = 18,000(0.85)ᵗ, 18,000 is the start and 0.85 keeps 85% each year: it loses 15%.',
+  trick: ['#C = 25 + 0.4m', 'Start at 25 (m = 0)', 'Add 0.4 for each m', '#V = 18,000(0.85)ᵗ', 'Start at 18,000', '× 0.85 keeps 85%: loses 15%'],
+  pic: () => picCol(C.splitHTML('C = 25 + 0.4m', ['25 start', '0.4 per m'], { op: '+' }), C.splitHTML('V = 18,000(0.85)ᵗ', ['18,000 start', '× 0.85'])),
   gen(d, R) {
     if (d === 0) {
       const kind = R.i(0, 2), k = R.i(2, 10), more = R.chance(.7);
@@ -842,7 +910,9 @@ C.defs([
 
 /* ---------- G-CO.A.3: turns and flips that carry a shape onto itself ---------- */
 { id: 'g_symmetry', s: 'meas', g: 10, title: 'Turns and flips that fit a shape', cc: ['G-CO.A.3'], pre: ['m_divfam'],
-  tip: 'A regular shape with n sides has n lines of symmetry, and turns of 360° ÷ n carry it onto itself. A regular 9-gon: 9 lines, smallest turn 40°.',
+  trick: ['A regular shape with n sides:', 'n lines of symmetry', 'Smallest turn: 360° ÷ n', 'A regular 9-gon has 9 lines', '#360° ÷ 9 = 40°'],
+  pic: () => { const R = 3, P = [...Array(9)].map((_, k) => [R * Math.cos((90 + 40 * k) * Math.PI / 180), R * Math.sin((90 + 40 * k) * Math.PI / 180)]), a = R * Math.cos(Math.PI / 9);
+    return graphSVG({ x: [-3.4, 3.4], y: [-3.1, 3.4], grid: 0, axes: false, w: 240, poly: [[P, 'fill', true]].concat(P.map(p => [[p, [-p[0] * a / R, -p[1] * a / R]], 'dash'])).concat([[[P[0], [0, 0], P[1]], 'acc']]), arc: [[0, 0, 52, 90, 130, '40°']] }); },
   gen(d, R) {
     const NM = { 3: 'equilateral triangle', 4: 'square', 5: 'regular pentagon', 6: 'regular hexagon', 8: 'regular octagon', 10: 'regular decagon' };
     if (d === 0) {
@@ -881,7 +951,8 @@ C.defs([
 
 /* ---------- G-SRT.C.7: sine of one angle is the cosine of the other ---------- */
 { id: 'r_cofunction', s: 'trig', g: 10, title: 'sin of one angle, cos of the other', cc: ['G-SRT.C.7'], pre: ['g_pairs'],
-  tip: 'The two small angles of a right triangle add to 90°, and the side opposite one is next to the other. So sin A = cos B: sin 38° = cos 52°.',
+  trick: ['The two small angles add to 90°', 'Side opposite A is next to B', 'So sin A = cos B', '#38° + 52° = 90°', '#sin 38° = cos 52°'],
+  pic: () => graphSVG({ x: [-4.4, 9], y: [-1.2, 7], grid: 0, axes: false, poly: [[[[0, 0], [8, 0], [0, 6]], 'fill', true], [[[0, 0], [0, 6]], 'acc'], [[[0, .6], [.6, .6], [.6, 0]], 'thin']], arc: [[8, 0, 34, 143, 180, ''], [0, 6, 30, 270, 323, '']], text: [[6.2, .55, 'A = 38°', 'end'], [-.3, 6.3, 'B = 52°', 'end'], [-.3, 3, 'opposite A', 'end'], [-.3, 2.3, 'next to B', 'end']] }),
   gen(d, R) {
     if (d === 0) {
       const a = R.i(5, 85), sinFirst = R.chance(.5);
@@ -914,7 +985,8 @@ C.defs([
 
 /* ---------- G-GPE.A.1: the equation of a circle ---------- */
 { id: 'g_circleeq', s: 'meas', g: 10, title: 'The equation of a circle', paper: true, cc: ['G-GPE.A.1'], pre: ['x_complete', 'r_dist'],
-  tip: 'A circle with center (h, k) and radius r is (x − h)² + (y − k)² = r². To read one like x² + y² − 6x + 8y = 11, complete the square in x and in y.',
+  trick: ['#(x − h)² + (y − k)² = r²', 'Center (h, k), radius r', '#x² + y² − 6x + 8y = 11', 'Complete the square for x and y', 'Add the same numbers on the right', 'Center (3, −4), radius 6'],
+  pic: () => picCol(C.flowHTML('x² − 6x', [['+ 9', '(x − 3)²']]), C.flowHTML('y² + 8y', [['+ 16', '(y + 4)²']]), C.flowHTML('11', [['+ 9 + 16', '36 = 6²']])),
   gen(d, R) {
     const xf = h => h === 0 ? pw('x', 2) : pw('(x ' + signed(-h) + ')', 2), yf = k => k === 0 ? pw('y', 2) : pw('(y ' + signed(-k) + ')', 2);
     if (d === 0) {
@@ -945,7 +1017,8 @@ C.defs([
 
 /* ---------- G-GPE.A.2: parabola from focus and directrix ---------- */
 { id: 'g_parabola', s: 'meas', g: 10, title: 'Parabola from focus and directrix', paper: true, cc: ['G-GPE.A.2'], pre: ['x_vertex', 'r_dist'],
-  tip: 'Every point on a parabola is as far from the focus as from the directrix. Focus (0, p), directrix y = −p: x² = 4py, so y = x² ÷ 4p. Focus (0, 3): y = x²/12.',
+  trick: ['Distance to focus = distance to directrix', 'Focus (0, p), directrix y = −p', '#x² = 4py, so y = x²/4p', 'Focus (0, 3): p = 3', '#y = x²/12'],
+  pic: () => graphSVG({ x: [-7, 8.2], y: [-4, 5], fn: [[x => x * x / 12, -7, 7.6, 'main']], poly: [[[[-7, -3], [8.2, -3]], 'dash'], [[[0, 3], [6, 3]], 'acc'], [[[6, 3], [6, -3]], 'acc']], dot: [[0, 3, 'focus', -8, -8, 'end'], [6, 3, 'P', 8, 18]], text: [[3, 3.6, '6'], [6.4, -1.4, '6', 'start'], [-4, -2.4, 'y = −3']] }),
   gen(d, R) {
     if (d === 0) {
       const p = nz(R, -6, 6), ans = F(1, 4 * p);
@@ -985,7 +1058,8 @@ C.defs([
 
 /* ---------- G-GPE.B.7: perimeter and area from coordinates ---------- */
 { id: 'g_coordarea', s: 'meas', g: 10, title: 'Perimeter and area from coordinates', paper: true, cc: ['G-GPE.B.7'], pre: ['r_dist', 'x_coord4'],
-  tip: 'Same y: length is the difference of the x\'s. Slanted sides: use the Pythagorean theorem. For a tilted triangle, draw the box around it and take away the corner triangles.',
+  trick: ["Same y? Subtract the x's", "Same x? Subtract the y's", 'Slanted side: Pythagorean theorem', 'Tilted triangle: draw a box round it', 'Take away the corner triangles', '#12 − 2 − 3 − 1.5 = 5.5'],
+  pic: () => graphSVG({ x: [-.4, 4.4], y: [-.4, 3.4], poly: [[[[0, 0], [4, 0], [4, 1]], 'fill', true], [[[4, 1], [4, 3], [1, 3]], 'fill', true], [[[1, 3], [0, 3], [0, 0]], 'fill', true], [[[0, 0], [4, 1], [1, 3]], 'on', true], [[[0, 0], [4, 1], [1, 3]], 'main', true]], text: [[2.9, .3, '2'], [3.4, 2.4, '3'], [.3, 2.2, '1.5'], [1.7, 1.4, '5.5', 'middle', 1]] }),
   gen(d, R) {
     const rr = (...ps) => Math.max(6, ...ps.map(p => Math.max(Math.abs(p.x), Math.abs(p.y)))) + 1;
     if (d === 0) {
@@ -1036,7 +1110,8 @@ C.defs([
 
 /* ---------- G-MG.A.2: density ---------- */
 { id: 'g_density', s: 'meas', g: 10, title: 'Density: how much per unit', cc: ['G-MG.A.2'], pre: ['f_rate'],
-  tip: 'Density = amount ÷ area (or volume). A 6 km by 4 km town with 4,800 people: 4,800 ÷ 24 = 200 people per km². A 2 cm cube of 72 g: 72 ÷ 8 = 9 g per cm³.',
+  trick: ['Density = amount ÷ area (or volume)', '#6 × 4 = 24 km²', '#4,800 ÷ 24 = 200', '200 people per km²', 'A 2 cm cube of 72 g:', '#72 ÷ 8 = 9 g per cm³'],
+  pic: () => picCol(graphSVG({ x: [-2.4, 6.6], y: [-1.1, 4.3], w: 240, grid: 0, axes: false, poly: [[[[0, 0], [6, 0], [6, 4], [0, 4]], 'fill', true]], text: [[3, -.6, '6 km', 'middle', 1], [-.3, 2, '4 km', 'end', 1], [3, 2, '24 km²', 'middle', 1]] }), C.flowHTML('4,800 people', [['÷ 24 km²', '200 per km²']])),
   gen(d, R) {
     if (d === 0) {
       const l = R.i(2, 12), w = R.i(2, 9), D = 10 * R.i(5, 90), P = l * w * D, ctx = R.pick([['A town', 'people'], ['A forest', 'trees'], ['A field', 'sunflowers']]);
@@ -1069,7 +1144,8 @@ C.defs([
 
 /* ---------- S-ID.A.3: outliers move the mean, not the median ---------- */
 { id: 'd_outlier', s: 'data', g: 9, title: 'Outliers move the mean, not the median', paper: true, cc: ['S-ID.A.3'], pre: ['m_divbig'],
-  tip: 'One far-off value drags the mean toward it but barely moves the median. 12, 14, 15, 15, 16, 70: mean 23.7, median 15. Without 70: mean 14.4, median 15.',
+  trick: ['One far-off value drags the mean', 'The median barely moves', '#12, 14, 15, 15, 16, 70', 'Mean 23.7, median 15', 'Without 70: mean 14.4, median 15'],
+  pic: () => graphSVG({ x: [8, 74], y: [-1.6, 3.4], ys: 9, grid: 0, axes: false, poly: [[[[10, 0], [72, 0]], 'thin'], [[[15, -.6], [15, 1.4]], 'dash'], [[[23.7, 0], [23.7, 3]], 'acc']], dot: [[12, .35], [14, .35], [15, .35], [15, .95], [16, .35], [70, .35]], text: [[30, -1, '30'], [50, -1, '50'], [70, -1, '70'], [15, -1.1, 'median 15'], [24.6, 2.6, 'mean 23.7', 'start']] }),
   gen(d, R) {
     const n = d === 2 ? R.i(4, 6) : 5, c = R.i(8, 40), base = []; let v = c;
     for (let i = 0; i < n; i++) { base.push(v); v += R.i(0, 3); }
@@ -1110,7 +1186,8 @@ C.defs([
 
 /* ---------- S-ID.B.6a: predict with a fitted function ---------- */
 { id: 'd_predict', s: 'data', g: 9, title: 'Predict with a fitted function', cc: ['S-ID.B.6a'], pre: ['x_linear', 'w_exp'],
-  tip: 'A fitted line or curve is a formula: put the x in to predict y. ŷ = 2.4x + 15 at x = 20: 2.4 × 20 + 15 = 63. To find the x for a given ŷ, solve.',
+  trick: ['A fitted line is a formula', 'Put x in to predict y', '#ŷ = 2.4x + 15', '#2.4 × 20 + 15 = 63', 'Given ŷ? Solve for x'],
+  pic: () => C.flowHTML('x = 20', [['× 2.4', '48'], ['+ 15', 'ŷ = 63']]),
   gen(d, R) {
     const ctx = R.pick([['hours of practice', 'test score'], ['weeks', 'plant height (cm)'], ['ads run', 'sales'], ['minutes', 'temperature (°C)']]);
     if (d === 0) {
@@ -1136,7 +1213,8 @@ C.defs([
 
 /* ---------- S-ID.B.6b: residuals ---------- */
 { id: 'd_residual', s: 'data', g: 9, title: 'Residual: actual minus predicted', cc: ['S-ID.B.6b'], pre: ['x_linear', 'n_intsub'],
-  tip: 'Residual = actual y − predicted y. Line ŷ = 3x + 8, point (4, 21): ŷ = 20, residual 21 − 20 = 1. Positive: the point is above the line; negative: below.',
+  trick: ['Residual = actual y − predicted y', '#ŷ = 3x + 8', 'At x = 4: ŷ = 20', 'Point (4, 21): 21 − 20 = 1', 'Positive: the point is above the line', 'Negative: below the line'],
+  pic: () => graphSVG({ x: [0, 6], y: [8, 28], ys: .3, gy: 2, fn: [[x => 3 * x + 8, 0, 6, 'main']], poly: [[[[4, 20], [4, 21.4]], 'acc'], [[[2, 14], [2, 11]], 'acc']], dot: [[4, 21.4, '(4, 21): +1', -8, -6, 'end'], [2, 11, '(2, 11): −3', 8, 14]], text: [[5.3, 22.5, 'ŷ', 'start']] }),
   gen(d, R) {
     if (d < 2) {
       const m = d === 0 ? nz(R, -5, 6) : R.pick([0.5, 1.5, 2.5, 1.2, 0.8, -1.5, -0.5]), b = R.i(-10, 20), x = R.i(1, 12), rr = d === 0 ? nz(R, -6, 6) : r10(nz(R, -9, 9) / 2);
@@ -1162,7 +1240,8 @@ C.defs([
 
 /* ---------- S-ID.C.7: slope and intercept of a data model ---------- */
 { id: 'd_slopemean', s: 'data', g: 9, title: 'Slope and intercept of a data model', cc: ['S-ID.C.7'], pre: ['x_slope', 'x_intercept'],
-  tip: 'In a model ŷ = mx + b, the slope m is the change in y for each 1 in x (with units), and b is the value when x = 0. ŷ = 1.5w + 4: grows 1.5 cm a week, 4 cm tall at the start.',
+  trick: ['#ŷ = mx + b', 'm: the change per 1 in x', 'b: the value when x = 0', '#ŷ = 1.5w + 4', 'Grows 1.5 cm each week', 'Starts at 4 cm tall'],
+  pic: () => graphSVG({ x: [0, 6], y: [0, 14], ys: .4, gy: 2, fn: [[x => 1.5 * x + 4, 0, 6, 'main']], poly: [[[[2, 7], [3, 7], [3, 8.5]], 'acc']], dot: [[0, 4, 'start 4 cm', 10, 6]], text: [[2.5, 6.1, '1 week'], [3.15, 7.75, '+1.5 cm', 'start']] }),
   gen(d, R) {
     const C = [['plant height (cm)', 'week', 'weeks', [0.5, 1.5, 2, 2.5, 3], [2, 4, 5, 8, 10]], ['savings ($)', 'week', 'weeks', [5, 12, 15, 20, 25], [20, 40, 50, 100]], ['temperature (°C)', 'hour', 'hours', [-2, -1.5, -3, 2, 1.5], [10, 18, 24, 30]], ['phone battery (%)', 'hour', 'hours', [-8, -5, -10, -12.5, -4], [80, 90, 100]]];
     const c = R.pick(C);
@@ -1191,7 +1270,8 @@ C.defs([
 
 /* ---------- S-CP.A.2: test for independence ---------- */
 { id: 'd_testindep', s: 'data', g: 10, title: 'Test for independence', cc: ['S-CP.A.2'], pre: ['f_decmul'],
-  tip: 'A and B are independent exactly when P(A and B) = P(A) × P(B). P(A) = 0.3 and P(B) = 0.4: independent means P(A and B) = 0.12.',
+  trick: ['Independent: the chances multiply', '#P(A and B) = P(A) × P(B)', 'P(A) = 0.3, P(B) = 0.4', '#0.3 × 0.4 = 0.12', 'Is P(A and B) 0.12? Independent', 'Anything else? Not independent'],
+  pic: () => graphSVG({ x: [-.14, 1], y: [-.14, 1], w: 240, grid: .1, axes: false, poly: [[[[0, 0], [.3, 0], [.3, 1], [0, 1]], 'fill', true], [[[0, 0], [1, 0], [1, .4], [0, .4]], 'fill', true], [[[0, 0], [.3, 0], [.3, .4], [0, .4]], 'on', true], [[[0, 0], [1, 0], [1, 1], [0, 1]], 'main', true]], text: [[.15, -.08, 'A: 0.3'], [-.07, .27, 'B:'], [-.07, .15, '0.4'], [.15, .2, '0.12', 'middle', 1]] }),
   gen(d, R) {
     if (d === 0) {
       const a = R.i(1, 9), b = R.i(1, 9), pa = a / 10, pb = b / 10, ans = r10(pa * pb);
@@ -1217,7 +1297,8 @@ C.defs([
 
 /* ---------- S-CP.A.3: conditional probability from the formula ---------- */
 { id: 'd_condformula', s: 'data', g: 10, title: 'P(A given B) = P(A and B) ÷ P(B)', cc: ['S-CP.A.3'], pre: ['f_divdec'],
-  tip: 'Given B, only the B part counts, so divide by P(B): P(A given B) = P(A and B) ÷ P(B). 0.12 ÷ 0.4 = 0.3. Turned round: P(A and B) = P(B) × P(A given B).',
+  trick: ['Given B: only the B part counts', 'P(A|B) means P(A given B)', '#P(A|B) = P(A and B) ÷ P(B)', '#0.12 ÷ 0.4 = 0.3', 'Turned round, multiply:', '#P(A and B) = P(B) × P(A|B)'],
+  pic: () => graphSVG({ x: [-.06, 1.06], y: [-.14, 1], w: 240, grid: 0, axes: false, poly: [[[[0, 0], [.4, 0], [.4, 1], [0, 1]], 'fill', true], [[[0, 0], [.4, 0], [.4, .3], [0, .3]], 'on', true], [[[0, 0], [1, 0], [1, 1], [0, 1]], 'main', true]], text: [[.2, -.08, 'B: 0.4'], [.2, .15, '0.12', 'middle', 1], [.2, .62, 'only B'], [.7, .5, 'not B'], [.2, .53, 'counts']] }),
   gen(d, R) {
     const P = [0.2, 0.25, 0.4, 0.5, 0.6, 0.75, 0.8], Q = [0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9];
     const pf = v => F(Math.round(v * 10000), 10000);
@@ -1245,7 +1326,8 @@ C.defs([
 
 /* ---------- S-CP.B.7: the addition rule ---------- */
 { id: 'd_or', s: 'data', g: 10, title: 'A or B: add, then take off the overlap', cc: ['S-CP.B.7'], pre: ['f_simplify'],
-  tip: 'P(A or B) = P(A) + P(B) − P(A and B): the overlap was counted twice. 30 kids, 18 soccer, 12 piano, 5 both: (18 + 12 − 5) ÷ 30 = 25/30 = 5/6.',
+  trick: ['Add P(A) and P(B)', 'The overlap got counted twice', 'Take the overlap off once', '18 soccer, 12 piano, 5 both', '#18 + 12 − 5 = 25', '#25/30 = 5/6'],
+  pic: () => graphSVG({ x: [0, 10], y: [0, 7.2], grid: 0, axes: false, poly: [[[[0, 0], [10, 0], [10, 7.2], [0, 7.2]], 'thin', true]], circ: [[3.8, 3.6, 2.4, 'fill'], [6.2, 3.6, 2.4, 'fill']], text: [[2.6, 3.6, '13', 'middle', 1], [5, 3.6, '5', 'middle', 1], [7.4, 3.6, '7', 'middle', 1], [2.6, 6.6, 'soccer 18'], [7.4, 6.6, 'piano 12'], [5, .5, '30 kids']] }),
   gen(d, R) {
     if (d === 0) {
       const N = R.pick([20, 24, 25, 30, 32, 36, 40]), c = R.i(2, 8), a = c + R.i(3, N / 2 - 2), b = c + R.i(2, N / 2 - 3); if (a + b - c >= N) return null;
@@ -1298,7 +1380,8 @@ C.defs([
 
 /* ---------- G-GPE.B.6: divide a segment in a ratio ---------- */
 { id: 'g_partition', s: 'meas', g: 10, title: 'Split a segment in a ratio', paper: true, cc: ['G-GPE.B.6'], pre: ['x_midpoint', 'f_of'],
-  tip: 'P splits A to B in the ratio m : n, so it is m/(m + n) of the way from A. A(1, 2) to B(10, 8) in 2 : 1: P is 2/3 of the way: x = 1 + 2/3 × 9 = 7.',
+  trick: ['#m : n → m/(m + n) of the way', 'Ratio 2 : 1 makes 3 parts', 'P is 2/3 of the way from A', 'Do x and y on their own', '#x = 1 + 2/3 × 9 = 7', '#y = 2 + 2/3 × 6 = 6'],
+  pic: () => graphSVG({ x: [0, 11], y: [0, 9.4], poly: [[[[1, 2], [10, 2], [10, 8]], 'dash'], [[[1, 2], [7, 6]], 'acc'], [[[7, 6], [10, 8]], 'main']], dot: [[1, 2, 'A(1, 2)', -4, 18, 'start'], [4, 4], [7, 6, 'P(7, 6)', -8, -8, 'end'], [10, 8, 'B(10, 8)', -8, -8, 'end']], text: [[5.5, 1.3, '9'], [10.4, 5, '6', 'start']] }),
   gen(d, R) {
     const RT = d === 0 ? [[1, 2], [2, 1]] : d === 1 ? [[1, 3], [3, 1], [2, 3], [3, 2], [1, 4], [4, 1]] : [[3, 2], [2, 3], [4, 1], [1, 4], [5, 1], [1, 5], [3, 4], [4, 3]];
     const [m, n] = R.pick(RT), s = m + n, x1 = R.i(-8, 8), y1 = R.i(-8, 8), kx = nz(R, -3, 3), ky = nz(R, -3, 3), dx = s * kx, dy = s * ky, x2 = x1 + dx, y2 = y1 + dy;
@@ -1320,7 +1403,11 @@ C.defs([
 
 /* ---------- S-ID.A.4: the 68–95–99.7 rule ---------- */
 { id: 'd_normal', s: 'data', g: 11, title: 'The 68–95–99.7 rule', cc: ['S-ID.A.4'], pre: ['f_pctof'],
-  tip: 'In a normal distribution about 68% is within 1 standard deviation of the mean, 95% within 2, 99.7% within 3. Split in halves: 34%, 13.5%, 2.35%, 0.15% on each side.',
+  trick: ['Most values sit near the mean', 'Within 1 standard deviation: about 68%', 'Within 2: about 95%', 'Within 3: about 99.7%', 'Each side gets half', '#34%, 13.5%, 2.35%, 0.15%'],
+  pic: () => { const f = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+    const br = (k, y, t) => [[[[-k, y + .025], [-k, y], [k, y], [k, y + .025]], 'main'], [0, y + .035, t]];
+    const B = [br(1, -.15, '68%'), br(2, -.23, '95%'), br(3, -.31, '99.7%')];
+    return graphSVG({ x: [-3.3, 3.3], y: [-.33, .44], ys: 9, grid: 0, axes: false, poly: [[[[-3.3, 0], [3.3, 0]], 'thin']].concat([-3, -2, -1, 1, 2, 3].map(v => [[[v, 0], [v, f(v)]], 'dash'])).concat(B.map(b => b[0])), fn: [[f, -3.3, 3.3, 'acc']], text: [[.55, .1, '34%'], [-.55, .1, '34%'], [0, -.045, 'mean'], [-1, -.045, '−1'], [1, -.045, '+1'], [-2, -.045, '−2'], [2, -.045, '+2'], [-3, -.045, '−3'], [3, -.045, '+3']].concat(B.map(b => b[1])) }); },
   gen(d, R) {
     const PC = [15, 235, 1350, 3400, 3400, 1350, 235, 15], ZS = [-Infinity, -3, -2, -1, 0, 1, 2, 3, Infinity];
     const share = (z1, z2) => { let t = 0; for (let i = 0; i < 8; i++) if (ZS[i] >= z1 && ZS[i + 1] <= z2) t += PC[i]; return t; };
@@ -1362,7 +1449,8 @@ C.defs([
 
 /* ---------- G-GMD.A.3: volume of a pyramid ---------- */
 { id: 'g_pyramid', s: 'meas', g: 10, title: 'Volume of a pyramid', paper: true, cc: ['G-GMD.A.3'], pre: ['r_pyth'],
-  tip: 'A pyramid holds one third of the prism with the same base and height: V = ⅓ × base area × height. Square base 6 cm, height 10 cm: ⅓ × 36 × 10 = 120 cm³.',
+  trick: ['A pyramid holds ⅓ of the prism', 'Same base, same height', 'Volume = ⅓ × base area × height', 'Square base 6 cm: area 36 cm²', '#⅓ × 36 × 10 = 120 cm³'],
+  pic: () => C.flowHTML('base 36 cm²', [['× height 10', 'prism 360'], ['÷ 3', 'pyramid 120']]),
   gen(d, R) {
     const T = fl(1, 3);
     if (d === 0) {

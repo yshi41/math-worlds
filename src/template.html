@@ -201,8 +201,37 @@ sup{font-size:.62em;line-height:0}
 .trick,.example{background:var(--surface-2);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
 .trick-h{font-weight:700;font-size:1.05rem;color:var(--accent);margin-bottom:4px}
 .trick p{margin:0;font-weight:700;font-size:1.05rem;line-height:1.45}
+/* the trick as a picture and short lines; worked steps cut into lines (stepHTML) */
+.tk{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.lesson-card>*,.trick>*,.example>*{min-width:0}
+.tk-pic{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;overflow-x:auto;padding:2px 0;min-width:0}
+.tk-pic svg{max-width:100% !important;height:auto}
+.tk-pic>*{max-width:100%}
+.tk-lines{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.tk-lines li{position:relative;padding-left:20px;font-weight:700;font-size:1.08rem;line-height:1.35}
+.tk-lines li::before{content:'';position:absolute;left:4px;top:.48em;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.tk-lines li.m,.hv-line.tk-l.m{padding:4px 10px;text-align:center;justify-content:center;font-size:1.3rem;font-weight:800;background:var(--surface);border:2px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.tk-lines li.m::before{display:none}
+.sl,.sl-m{display:block}
+.sl-m{font-weight:800;font-size:1.12em;margin:2px 0 4px;padding:2px 10px;white-space:nowrap;background:var(--surface);border:2px solid var(--line);border-radius:10px;width:max-content;max-width:100%;overflow-x:auto}
+.flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 2px}
+.fl-step{display:inline-flex;align-items:center;gap:2px}
+.fl-box{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 11px;font-weight:800;font-size:1.15rem;white-space:nowrap;color:var(--ink)}
+.fl-box.end{border-color:var(--good);background:var(--good-soft,var(--surface))}
+.fl-go{display:inline-grid;justify-items:center;line-height:1.05;color:var(--accent);font-weight:800;padding:0 3px}
+.fl-go small{font-size:.78rem;color:var(--ink-soft);white-space:nowrap}
+.fl-go i{font-style:normal;font-size:1.35rem}
+.split{display:inline-grid;justify-items:center;width:min(100%,320px)}
+.sp-top{border:2px solid var(--accent);background:var(--surface);border-radius:12px;padding:5px 12px;font-weight:800;font-size:1.15rem;display:grid;justify-items:center;line-height:1.2}
+.sp-top small{font-size:.72rem;color:var(--ink-soft)}
+.sp-lines{width:100%;height:26px;display:block}
+.sp-lines line{stroke:var(--ink-soft);stroke-width:2;vector-effect:non-scaling-stroke}
+.sp-parts{display:grid;width:100%;justify-items:center}
+.sp-cell{position:relative;display:flex;justify-content:center;width:100%}
+.sp-cell>i{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);font-style:normal;font-weight:800;color:var(--accent)}
+.sp-box{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:5px 10px;font-weight:800;font-size:1.1rem;white-space:nowrap}
 .ex-q{font-size:1.3rem;font-weight:700;margin:4px 0 6px}
-.steps{margin:6px 0 0;padding-left:1.4em;display:grid;gap:6px;font-weight:700;line-height:1.45}
+.steps{margin:6px 0 0;padding-left:1.4em;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-weight:700;line-height:1.45}
 .steps li{animation:stepIn .35s ease-out}
 .steps li.hide{display:none}
 .vis-wrap{margin:8px 0;overflow-x:auto}
@@ -557,6 +586,10 @@ sup{font-size:.62em;line-height:0}
 .ld-eq{font:700 1.45rem var(--display),sans-serif;text-align:center;font-variant-numeric:tabular-nums}
 .ld-in.ld-ansbox{display:inline-flex;min-width:4.6em;min-height:1.5em;padding:0 .3em;vertical-align:middle;justify-content:center}
 .ld-hint{background:var(--surface-2);border:2px dashed var(--line);border-radius:14px;padding:8px 10px;font-weight:400;font-size:.92rem;line-height:1.4}
+.ld-lines{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.ld-lines li{position:relative;padding-left:16px}
+.ld-lines li::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--accent-ink)}
+.feedback .ld-lines{margin-top:4px}
 .ld-hint b{font-weight:700}
 #ldNote .feedback{padding:8px 10px;font-size:.92rem;line-height:1.35;gap:4px}
 #ldNote .ld-done .ld-eq{font-size:1.3rem;font-weight:700!important}
@@ -949,7 +982,7 @@ g[data-tip]:hover .pv-bar{opacity:.8}
     <div class="card lesson-card">
       <div class="lesson-head"><div id="lsHero" class="axo-box"></div><div><div id="lsKicker" class="ls-kicker"></div><h2 id="lsTitle" class="ls-title"></h2><div id="lsStars"></div></div></div>
       <div class="q-tags"><div id="lsMode" class="q-mode"></div><div id="lsStd" class="ls-std"></div></div>
-      <div class="trick"><div class="trick-h">The trick</div><p id="lsTip"></p></div>
+      <div class="trick"><div class="trick-h">The trick</div><div id="lsTip"></div></div>
       <div class="example"><div class="trick-h">Watch one</div><div id="lsExQ" class="ex-q"></div><div id="lsExVis" class="vis-wrap"></div><ol id="lsExSteps" class="steps"></ol>
         <button id="lsStepBtn" class="btn btn-ghost btn-sm" type="button" style="margin-top:8px">Next step</button></div>
       <div id="lsLocked" class="locked-note" hidden></div>

@@ -256,7 +256,8 @@ const pvn = (k, i) =>k + ' ' + (k === 1 ? PV1[i] : PV[i]);
 defs([
 /* =================== Word Problems =================== */
 { id: 's_join', s: 'story', g: 2, title: 'Parts and wholes', pre: ['a_split'], paper: true,
-  tip: 'Draw a bar for the whole and split it into parts. Whole missing? Add the parts. A part missing? Take the part you know away from the whole.',
+  trick: ['Draw a bar for the whole', 'Cut the bar into parts', 'Whole missing? Add the parts', 'A part missing?', 'Take away the part you know', '#12 − 5 = 7'],
+  pic: () => bmSVG([{ lab: '', segs: [{ v: 5, t: 5 }, { v: 7, t: '?', q: 1 }] }], { brace: 12 }),
   gen(d, R) {
     const [A, Bn] = people(R), [ts] = R.pick(THINGS), [c1, c2] = R.pick(COLORS);
     const kind = R.pick(d === 0 ? ['join', 'ppw0', 'sep'] : d === 1 ? ['ppw', 'chj', 'chs'] : ['stj', 'sts', 'three']);
@@ -327,7 +328,8 @@ defs([
   } },
 
 { id: 's_compare', s: 'story', g: 2, title: 'How many more? How many fewer?', pre: ['a_countup'], paper: true,
-  tip: 'Draw two bars, the longer one for whoever has more. The difference is the extra piece. Careful: the word more does not always mean add.',
+  trick: ['Draw two bars', 'Longer bar for who has more', 'The extra piece is the difference', '#12 − 7 = 5', 'Careful: more does not always mean add'],
+  pic: () => bmSVG([{ lab: 'Mia', segs: [{ v: 12, t: 12 }] }, { lab: 'Leo', segs: [{ v: 7, t: 7 }, { v: 5, t: '?', q: 1 }] }]),
   gen(d, R) {
     const [A, Bn] = people(R), [ts] = R.pick(THINGS);
     const two = (la, a, lb, b, qa, qb) => bmSVG([{ lab: la, segs: [{ v: a, t: qa ? '?' : a, q: qa }] }, { lab: lb, segs: [{ v: b, t: qb ? '?' : b, q: qb }] }]);
@@ -374,7 +376,8 @@ defs([
   } },
 
 { id: 's_twostep', s: 'story', g: 3, title: 'Two-step stories', pre: ['a_subsplit'], paper: true,
-  tip: 'Plan before you work: what do you need to find first? Write step 1, then use its answer in step 2. Check that you answered the real question.',
+  trick: ['Plan before you work', 'What must you find first?', 'Step 1: find that number', 'Step 2: use the step 1 answer', 'Check you answered the real question'],
+  pic: () => C.flowHTML('30 people', [['step 1: − 8', '22'], ['step 2: + 5', '27']]),
   gen(d, R) {
     const [A, Bn] = people(R), [ts] = R.pick(THINGS), big = d === 2;
     const kind = R.pick(d === 0 ? ['gotgave', 'bus', 'pages'] : d === 1 ? ['pages', 'moretog', 'fewertog', 'gotgave'] : ['pages', 'moretog', 'fewertog', 'bus']);
@@ -419,7 +422,8 @@ defs([
   } },
 
 { id: 's_groups', s: 'story', g: 3, title: 'Equal groups: times or divide?', pre: ['m_divfam'], paper: true,
-  tip: 'Equal groups have three numbers: groups, how many in each, and the total. Total missing? Multiply. Groups or group size missing? Divide.',
+  trick: ['Equal groups have 3 numbers', 'Groups, number in each, total', 'Total missing? Multiply', '#3 × 4 = 12', 'Groups or group size missing? Divide', '#12 ÷ 3 = 4'],
+  pic: () => C.groupsSVG(3, 4),
   gen(d, R) {
     const [A] = people(R), [ts] = R.pick(THINGS);
     const kind = R.pick(d === 0 ? ['prod', 'share', 'meas'] : d === 1 ? ['prod', 'share', 'meas', 'array'] : ['prodsub', 'prodshare', 'meas']);
@@ -460,7 +464,8 @@ defs([
       traps: [tr(p, 's_twostep', 'That is the total. Now share it among ' + f + ' friends.'), tr(p - f, 's_groups', 'Sharing equally is dividing.'), tr(e, 's_groups', 'Each friend gets a share of all ' + g + ' packs, not one pack.')] };
   } },
 { id: 's_times', s: 'story', g: 4, title: 'Times as many', pre: ['m_breakapart'], paper: true,
-  tip: '3 times as many means 3 bars, each the same size as the small one. It is not 3 more. 3 times as many as 8 is 3 × 8 = 24.',
+  trick: ['3 times as many: 3 equal bars', 'Each bar matches the small bar', 'It is not 3 more', '3 times as many as 8:', '#3 × 8 = 24'],
+  pic: () => bmSVG([{ lab: 'Leo', segs: [{ v: 1, t: 8 }] }, { lab: 'Mia', segs: eq(3, 8) }], { max: 4 }),
   gen(d, R) {
     const [A, Bn] = people(R), [ts] = R.pick(THINGS);
     const bars = (b, k, qb, qa) => bmSVG([{ lab: Bn, segs: [{ v: 1, t: qb ? '?' : b, q: qb }] }, { lab: A, segs: eq(k, qb ? '?' : b).map(s => Object.assign(s, { q: qb })) }], { max: Math.max(k, 4) });
@@ -512,7 +517,8 @@ defs([
   } },
 
 { id: 's_leftover', s: 'story', g: 4, title: 'What does the leftover mean?', pre: ['m_remain'], paper: true,
-  tip: 'Divide, then read the story again. Leftover people still need a seat: round up. Not enough for one more: drop it. Asked what is left: the remainder is the answer.',
+  trick: ['Divide first', 'Then read the story again', 'Leftovers still need a seat? Round up', 'Not enough for one more? Drop it', 'Asked what is left? Give the remainder', '#14 ÷ 4 = 3 r 2'],
+  pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + C.groupsSVG(3, 4, 2) + C.table([['Cars for all 14 kids', 4], ['Full cars', 3], ['Kids left over', 2]]) + '</div>',
   gen(d, R) {
     const [A, Bn] = people(R);
     const kind = R.pick(d === 0 ? ['down', 'rem', 'up'] : d === 1 ? ['up', 'down', 'rem'] : ['up', 'down', 'rem', 'more']);
@@ -552,7 +558,8 @@ defs([
   } },
 
 { id: 's_multistep', s: 'story', g: 4, title: 'Multi-step stories', pre: ['x_missing'], paper: true,
-  tip: 'Make a plan: list the steps in order before you work. Write each step on its own line, and use its answer in the next step.',
+  trick: ['Make a plan first', 'List the steps in order', 'Write each step on its own line', 'Use each answer in the next step'],
+  pic: () => C.flowHTML('4 × 6 = 24', [['step 2', '24 − 4 = 20'], ['step 3', '20 ÷ 5 = 4']]),
   gen(d, R) {
     const [A, Bn] = people(R), [ts] = R.pick(THINGS);
     const kind = R.pick(d === 0 ? ['chairs', 'bags', 'earn'] : d === 1 ? ['crayons', 'tickets', 'bags', 'earn'] : ['crayons', 'tickets', 'two']);
@@ -601,7 +608,8 @@ defs([
       traps: [tr(tot, 's_multistep', 'That is all the ' + ts + '. Now share them among ' + g + ' kids.'), tr(Number.isInteger(n1 * k1 / g) ? n1 * k1 / g : null, 's_multistep', 'Put both kids\' ' + ts + ' together before sharing.')] };
   } },
 { id: 's_fracstory', s: 'story', g: 5, title: 'Fraction stories with bars', pre: ['f_of'], paper: true,
-  tip: 'Draw the whole as a bar cut into equal parts (the bottom number). Find one part, then as many parts as you need. 3/8 of 24: one part is 3, three parts are 9.',
+  trick: ['Draw the whole as a bar', 'Cut into equal parts: the bottom number', 'Find one part', 'Then take the parts you need', '#3/8 of 24: 24 ÷ 8 = 3', '#3 × 3 = 9'],
+  pic: () => bmSVG([{ lab: '', segs: eq(8, 3).map((s, i) => Object.assign(s, { q: i >= 3 })) }], { brace: 24 }),
   gen(d, R) {
     const [A] = people(R), [ts] = R.pick(THINGS), [c1] = R.pick(COLORS);
     const pickAB = lo => { const b = R.pick([3, 4, 5, 6, 8, 10]); let a; do a = R.i(lo || 1, b - 1); while (gcd(a, b) !== 1); return [a, b]; };
@@ -647,7 +655,8 @@ defs([
   } },
 
 { id: 's_ratio', s: 'story', g: 6, title: 'Ratio stories with bars', pre: ['f_ratio'], paper: true,
-  tip: 'Draw a ratio as equal units: 3 : 5 is 3 units and 5 units. Find what 1 unit is worth from what you know, then multiply.',
+  trick: ['Draw the ratio as equal units', 'Boys 3 units, girls 5 units', 'Find what 1 unit is worth', '#20 ÷ 5 = 4', 'Then multiply', '#3 × 4 = 12'],
+  pic: () => bmSVG([{ lab: 'girls', segs: eq(5, 4) }, { lab: 'boys', segs: eq(3, 4) }], { max: 5, brace: '20 girls' }),
   gen(d, R) {
     const ctx = R.pick([['red', 'blue', 'marbles', ' in a jar', 1], ['cats', 'dogs', 'pets', ' at the shelter'], ['boys', 'girls', 'kids', ' in the choir'], ['apples', 'pears', 'pieces of fruit', ' in a box'], ['comics', 'novels', 'books', ' on a shelf'], ['sunny', 'rainy', 'days', ' on a weather chart', 1]]);
     const [x, y, whole, place, adj] = ctx, all = whole + place, Lb = z => adj ? z + ' ' + whole : z;
@@ -699,7 +708,8 @@ defs([
   } },
 
 { id: 's_percent', s: 'story', g: 7, title: 'Percent stories', pre: ['f_pctchange'], paper: true,
-  tip: 'Percent means out of 100. 25% off means you pay 75%. A tax or tip adds a percent of the price. To go back to the start, ask: what percent of the start is this?',
+  trick: ['Percent means out of 100', '25% off? You pay 75%', '#75% of $40 = $30', 'A tax or tip adds a percent', 'Going back to the start?', 'Ask: what percent of the start?'],
+  pic: () => bmSVG([{ lab: '', segs: [{ v: 75, t: 'pay 75% = $30' }, { v: 25, t: '25%', q: 1 }] }], { brace: '$40 is 100%' }),
   gen(d, R) {
     const [A] = people(R), item = R.pick(['jacket', 'game', 'bike', 'pair of shoes', 'backpack', 'lamp']);
     const kind = R.pick(d === 0 ? ['off', 'part'] : d === 1 ? ['tip', 'off2', 'what'] : ['orig', 'change', 'offtax']);
@@ -759,7 +769,8 @@ defs([
 ] });
   } },
 { id: 's_equation', s: 'story', g: 7, title: 'Write an equation, then solve', pre: ['x_twostep'], paper: true,
-  tip: 'Let a letter stand for what you want. Write the story as an equation, like 4x + 6 = 38. Undo the adding first, then the multiplying.',
+  trick: ['Let a letter stand for the unknown', 'Write the story as an equation', '#4x + 6 = 38', 'Undo the adding first', 'Then undo the multiplying', '#x = 8'],
+  pic: () => C.flowHTML('4x + 6 = 38', [['− 6', '4x = 32'], ['÷ 4', 'x = 8']]),
   gen(d, R) {
     const [A, Bn] = people(R), [ts] = R.pick(THINGS);
     const kind = R.pick(d === 0 ? ['packs', 'save'] : d === 1 ? ['gym', 'snack', 'spend'] : ['perim', 'consec', 'ages']);
@@ -825,7 +836,8 @@ defs([
   } },
 
 { id: 's_rate', s: 'story', g: 8, title: 'Rate stories', pre: ['x_rate'], paper: true,
-  tip: 'Distance = speed × time. Toward each other, the speeds add. Catching up, the gap closes at the difference of the speeds. Working together, add the parts of the job done each hour.',
+  trick: ['Distance = speed × time', 'Toward each other? Add the speeds', 'Catching up? Subtract the speeds', 'Working together? Add the job parts per hour', '#(50 + 40) × 2 = 180'],
+  pic: () => C.table([['Toward each other', '50 + 40'], ['Catching up', '50 − 40'], ['Working together', '1/3 + 1/6']]),
   gen(d, R) {
     const [A, Bn] = people(R);
     const kind = R.pick(d === 0 ? ['dist', 'time', 'speed'] : d === 1 ? ['toward', 'catch'] : ['work', 'catch2', 'toward']);
@@ -872,7 +884,8 @@ defs([
   } },
 
 { id: 's_system', s: 'story', g: 9, title: 'Two-unknown stories', pre: ['x_system'], paper: true,
-  tip: 'Two unknowns need two equations. Name both, write one equation for each fact, then add or subtract the equations to cancel one letter.',
+  trick: ['Two unknowns need two equations', 'Name both unknowns', 'Write one equation for each fact', 'Add or subtract the equations', 'One letter cancels out', '#2x = 14, x = 7'],
+  pic: () => C.flowHTML('x + y = 10<br>x − y = 4', [['add', '2x = 14'], ['÷ 2', 'x = 7']]),
   gen(d, R) {
     const [A, Bn] = people(R), [ts] = R.pick(THINGS);
     const kind = R.pick(d === 0 ? ['sumdiff'] : d === 1 ? ['tickets', 'sumdiff2'] : ['coins', 'boat', 'tickets']);
@@ -906,7 +919,8 @@ defs([
   } },
 /* =================== Written methods: adding and taking away =================== */
 { id: 'a_coladd', s: 'add', g: 2, title: 'Column adding', pre: ['a_regroup'], paper: true,
-  tip: 'Line up the places. Add the ones first. If the ones make 10 or more, write the ones digit and carry the ten to the top of the tens column.',
+  trick: ['Line up the places', 'Add the ones first', '#7 + 8 = 15', '10 or more? Write the ones digit', 'Carry the 1 to the tens column', 'Then add the tens'],
+  pic: () => C.stackHTML([47, 38], '+', { ans: 85, carry: ['1', ' '] }),
   gen(d, R) {
     const nums = genAdd(R, d); if (!nums) return null;
     const cols = addCols(nums), ans = sum(nums), L = cols.length;
@@ -916,7 +930,8 @@ defs([
       traps: [tr(wrongNoCarry(nums), 'a_regroup', 'A column made 10 or more. Write the ones digit and carry the ten to the next column.'), tr(wroteSum(nums), 'a_regroup', 'Only one digit fits in each place. Write the ones digit and carry the rest.'), nums.length === 2 && String(nums[1]).length < String(nums[0]).length ? tr(nums[0] + nums[1] * 10, 'n_place', 'Line up the ones under the ones before you add.') : null] };
   } },
 { id: 'a_colsub', s: 'add', g: 3, title: 'Column taking away', pre: ['a_borrow'], paper: true,
-  tip: 'Line up the places and start with the ones. Top digit too small? Trade 1 from the next place: 52 − 17, the 2 ones become 12 and the 5 tens become 4.',
+  trick: ['Line up the places', 'Start with the ones', 'Top digit too small?', 'Trade 1 from the next place', '#12 − 7 = 5', '#4 − 1 = 3'],
+  pic: () => '<div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center">' + C.splitHTML('52', ['4 tens', '12 ones'], { op: '+' }) + C.stackHTML([52, 17], '−', { ans: 35 }) + '</div>',
   gen(d, R) {
     const ab = genSub(R, d); if (!ab) return null; const [a, b] = ab, cols = subCols(a, b), ans = a - b;
     const how = cols.filter(c => c.has || c.d || c.i < String(ans).length).map(c => subLine(c, cols, a)); how[how.length - 1] += ' The answer is ' + B(nm(ans)) + '.';
@@ -925,7 +940,8 @@ defs([
       traps: [tr(noBorrow(a, b), 'a_borrow', 'You took the smaller digit from the bigger one. When the top digit is smaller, trade from the next place first.'), tr(ans + sum(cols.filter(c => c.j >= 0).map(c => P10(c.i + 1))), 'a_borrow', 'After trading, the digit you traded from goes down by 1.'), tr(a + b, 'a_colsub', 'This is taking away: the answer is smaller than ' + nm(a) + '.')] };
   } },
 { id: 'a_zeros', s: 'add', g: 3, title: 'Taking away across zeros', pre: [], paper: true,
-  tip: 'No ones and no tens to trade? Rename the top in one go: 400 is 3 hundreds, 9 tens and 10 ones. Then take away column by column.',
+  trick: ['No ones or tens to trade?', 'Rename the top in one go', '#400 = 300 + 90 + 10', 'Then take away column by column', '#400 − 163 = 237'],
+  pic: () => '<div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center">' + C.splitHTML('400', ['300', '90', '10'], { op: '+' }) + C.stackHTML([400, 163], '−', { ans: 237 }) + '</div>',
   gen(d, R) {
     const ab = genZero(R, d); if (!ab) return null; const [a, b] = ab, cols = subCols(a, b), ans = a - b, j = cols[0].j, t = digs(a);
     const ren = []; for (let k = j; k >= 0; k--) { const v = k === j ? t[j] - 1 : k === 0 ? t[0] + 10 : 9; if (v || k < j) ren.push(pvn(v, k)); }
@@ -943,7 +959,8 @@ defs([
 /* find the mistake is asked in two parts (first): part 1 finds it (the first wrong digit of the worked answer, checked
    one digit at a time from the ones), part 2 fixes it. The picture is the worked sum, so the text does not repeat it. */
 { id: 'a_fixit', s: 'add', g: 3, title: 'Find and fix the mistake', pre: [], paper: true,
-  tip: 'Check a worked answer with the opposite operation. If it does not check, go column by column from the ones and find the first slip.',
+  trick: ['Check with the opposite operation', 'Taking away? Check by adding', '#45 + 17 = 62, not 52', 'No match? Go column by column', 'Start at the ones', 'Stop at the first slip'],
+  pic: () => '<div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center">' + C.stackHTML([52, 17], '−', { ans: 45 }) + C.flowHTML('45 + 17', [['check', '62, not 52']]) + '</div>',
   gen(d, R) {
     const kind = d === 0 ? R.pick(['nocarry', 'smallbig']) : d === 1 ? R.pick(['nocarry', 'wrotesum', 'smallbig', 'nodec']) : R.pick(['zero10', 'smallbig', 'nocarry4']);
     const [A] = people(R);
@@ -981,7 +998,8 @@ defs([
       traps: [tr(wrong, conceptC, 'That is the answer on the paper. Check each column from the ones.'), tr(op === '+' ? wroteSum([a, b]) : noBorrow(a, b), op === '+' ? 'a_regroup' : 'a_borrow', op === '+' ? 'Only one digit fits in each place; carry the ten.' : 'When the top digit is smaller, trade before you take away.'), tr(op === '+' ? wrongNoCarry([a, b]) : ans + P10(fi + 1), op === '+' ? 'a_regroup' : 'a_borrow', op === '+' ? 'Remember to add the carried 1.' : 'After a trade, the digit you traded from goes down by 1.')] };
   } },
 { id: 'a_bigcol', s: 'add', g: 4, title: 'Big numbers in columns', pre: ['n_roundbig'], paper: true,
-  tip: 'Estimate first by rounding (45,280 + 27,915 is about 45,000 + 28,000 = 73,000). Then add or take away in columns, and check the answer is close.',
+  trick: ['Estimate first: round each number', '#45,000 + 28,000 = 73,000', 'Then work in columns', '#45,280 + 27,915 = 73,195', 'Check the answer is close'],
+  pic: () => C.flowHTML('45,280 + 27,915', [['round', '45,000 + 28,000'], ['about', '73,000']]),
   gen(d, R) {
     const add = R.chance(0.5), nd = d + 4, a = R.i(P10(nd - 1) + 1, P10(nd) - 1), bl = d === 0 ? 4 : R.pick([nd - 1, nd]);
     const b = R.i(P10(bl - 1), P10(bl) - 1); if (!add && (b >= a || a - b < 1000)) return null;
@@ -1002,7 +1020,8 @@ defs([
   } },
 /* =================== Written methods: times and dividing =================== */
 { id: 'm_area', s: 'mul', g: 4, title: 'Area model', pre: ['m_breakapart'], paper: true,
-  tip: 'Split each number by place value and draw a box for each pair: 23 × 45 is 20 and 3 across, 40 and 5 down. Multiply in each box, then add the boxes.',
+  trick: ['Split each number by place value', '#23 = 20 + 3, 45 = 40 + 5', 'Draw a box for each pair', 'Multiply in each box', 'Add the boxes', '#800 + 120 + 100 + 15 = 1,035'],
+  pic: () => areaSVG(['20', '3'], ['40', '5'], [['800', '120'], ['100', '15']]),
   gen(d, R) {
     let a, b;
     if (d === 0) { a = R.i(12, 98); b = R.i(3, 9); if (a % 10 === 0) return null; }
@@ -1023,7 +1042,8 @@ defs([
         tr(ans - big + big / 10, rb.length > 1 ? 'm_tensxtens' : 'm_xtens', 'Count the zeros in the biggest box: ' + nm(ca[0]) + ' × ' + nm(rb[0]) + ' = ' + nm(big) + '.'), tr(flat.length > 2 ? ans - flat[1] : null, 'm_area', 'Add every box.')] };
   } },
 { id: 'm_longdiv', s: 'mul', g: 4, title: 'Long division', pre: ['m_remain'], paper: true,
-  tip: 'Divide, multiply, take away, bring down, and repeat. 72 ÷ 3: 7 ÷ 3 = 2, 2 × 3 = 6, 7 − 6 = 1, bring down the 2 to make 12, 12 ÷ 3 = 4. Answer 24.',
+  trick: ['Divide: 7 ÷ 3 = 2', 'Multiply: 2 × 3 = 6', 'Take away: 7 − 6 = 1', 'Bring down the 2 to make 12', 'Repeat: 12 ÷ 3 = 4', '#72 ÷ 3 = 24'],
+  pic: () => ldHTML('72', 3, { work: true }),
   gen(d, R) {
     const dv = d === 0 ? R.i(2, 6) : R.i(3, 9); let q, r = 0;
     if (d === 0) { q = R.i(12, 49); if (q * dv > 99 || Math.floor(q * dv / 10) < dv) return null; }
@@ -1038,7 +1058,8 @@ defs([
       traps: [noZero !== q ? tr({ q: noZero, r }, 'm_longdiv', 'When ' + dv + ' does not fit after you bring down a digit, write 0 in the answer before you go on.') : null, r ? tr({ q, r: 0 }, 'm_remain', 'Something is left over at the end. Write it as the remainder.') : null, q > 1 ? tr({ q: q - 1, r: r + dv }, 'm_longdiv', 'A remainder must be less than ' + dv + '. With ' + (r + dv) + ' left over, another ' + dv + ' fits.') : null, tr({ q: q + 1, r: 0 }, 'm_divfam', 'Check the last digit: multiply it back by ' + dv + '.')] });
   } },
 { id: 'm_std', s: 'mul', g: 5, title: 'Multiply the standard way', pre: [], paper: true,
-  tip: 'Multiply by the ones digit first, carrying as you go. Then multiply by the tens digit, writing a 0 first because it is tens. Add the two lines.',
+  trick: ['Times the ones digit first', 'Carry as you go', '#34 × 6 = 204', 'Then the tens digit: write 0 first', '#34 × 20 = 680', 'Add the two lines'],
+  pic: () => colsHTML([{ s: 34 }, { s: 26, op: '×', line: true }, { s: 204 }, { s: 680, op: '+', line: true }, { s: 884 }]),
   gen(d, R) {
     let a, b;
     if (d === 0) { a = R.chance(0.5) ? R.i(23, 98) : R.i(123, 989); b = R.i(3, 9); }
@@ -1058,7 +1079,8 @@ defs([
       traps: [tr(p1 + p2 / 10, 'm_std', 'Line 2 is times ' + b1 * 10 + ', so it ends in a 0.'), a < 100 ? tr(Math.floor(a / 10) * b1 * 100 + (a % 10) * b0, 'm_area', 'Multiply every digit by every digit, not just tens by tens and ones by ones.') : null, tr(droppedCarries(a, b0) + p2, 'm_std', 'In line 1, add each carry after you multiply the next digit.')] };
   } },
 { id: 'm_longdiv2', s: 'mul', g: 5, title: 'Long division by 2 digits', pre: [], paper: true,
-  tip: 'Round the divisor to guess each digit: 23 is about 20, so for 98 ÷ 23 think 98 ÷ 20, about 4. Product too big? Try one less. Too much left? Try one more.',
+  trick: ['Round the divisor to guess', '23 is about 20', '#98 ÷ 20 ≈ 4', 'Product too big? Try one less', 'Too much left over? Try one more', '#4 × 23 = 92, 98 − 92 = 6'],
+  pic: () => C.flowHTML('98 ÷ 23', [['23 ≈ 20', '98 ÷ 20 ≈ 4'], ['check', '4 × 23 = 92']]),
   gen(d, R) {
     let dv, q, r = 0;
     if (d === 0) { dv = R.pick([11, 12, 21, 22, 31, 32, 41, 42, 20, 30, 40]); q = R.i(11, 49); }
@@ -1075,7 +1097,8 @@ defs([
 /* two parts, like a_fixit: part 1 finds the mistake (the first wrong digit, from the ones for multiplying and from the
    left for dividing, or the first wrong line of a long multiplication), part 2 gives the correct answer */
 { id: 'm_fixit', s: 'mul', g: 5, title: 'Find and fix: times and divide', pre: [], paper: true,
-  tip: 'Check with an estimate or the opposite operation. Classic slips: no 0 on the tens line, a carry not added, a missing 0 in a quotient, a remainder bigger than the divisor.',
+  trick: ['Check: estimate or opposite operation', 'Watch for these slips:', 'No 0 on the tens line', 'A carry not added', 'A missing 0 in a quotient', 'Remainder bigger than the divisor'],
+  pic: () => '<div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center">' + colsHTML([{ s: 34 }, { s: 26, op: '×', line: true }, { s: 204 }, { s: 68, op: '+', line: true }, { s: 272 }]) + C.flowHTML('30 × 30', [['about', '900'], ['so', '272 is wrong']]) + '</div>',
   gen(d, R) {
     const [A] = people(R), kind = R.pick(d === 0 ? ['carry', 'bigrem'] : d === 1 ? ['zero', 'qzero'] : ['zero', 'qzero', 'bigrem']);
     const lead = A + '’s answer is wrong.', fixQ = 'What is the correct answer?', remNote = ' Write any remainder like 7r2.';
@@ -1143,7 +1166,8 @@ defs([
   } },
 /* =================== Gaps: fractions and decimals =================== */
 { id: 'f_numline', s: 'frac', g: 3, title: 'Fractions on a number line', pre: ['n_numline'],
-  tip: 'Count the equal jumps from 0 to 1: that is the bottom number. Count the jumps from 0 to the dot: that is the top. 3 jumps out of 4 is 3/4.',
+  trick: ['Count the jumps from 0 to 1', 'Bottom number: 4', 'Count the jumps from 0 to the dot', 'Top number: 3', '#3/4'],
+  pic: () => C.numLineSVG(0, 1, 1 / 4, [{ v: 3 / 4, t: '?' }], 1),
   gen(d, R) {
     const dn = R.pick(d === 0 ? [2, 3, 4, 6, 8] : [3, 4, 5, 6]), hi = d === 0 ? 1 : R.pick([2, 3]), max = hi * dn;
     let n; do n = R.i(1, max - 1); while (n % dn === 0 || (d === 1 && n < dn && R.chance(0.7)));
@@ -1168,7 +1192,8 @@ defs([
       traps: [tr(F(n, k), 'f_numline', 'The label ' + k + '/' + dn + ' tells you each jump is ' + '1/' + dn + '.'), tr(F(n + 1, dn), 'f_numline', 'Count jumps from 0, not tick marks.'), tr(F(n, dn + 1), 'f_numline', 'Each jump is 1/' + dn + ': the bottom stays ' + dn + '.')] };
   } },
 { id: 'f_mixedops', s: 'frac', g: 5, title: 'Add and take away mixed numbers', pre: ['a_borrow'], paper: true,
-  tip: 'Give the fractions a common bottom. Add or take away the wholes and the fractions. Top fraction too small to take away from? Trade 1 whole: 4 1/6 = 3 7/6.',
+  trick: ['Give the fractions a common bottom', 'Top fraction too small to take from?', 'Trade 1 whole', '#4 1/6 = 3 7/6', 'Take away wholes and fractions', '#3 7/6 − 1 2/6 = 2 5/6'],
+  pic: () => C.flowHTML(mixed(4, 1, 6) + ' − ' + mixed(1, 1, 3), [['same bottom', mixed(4, 1, 6) + ' − ' + mixed(1, 2, 6)], ['trade 1 whole', mixed(3, 7, 6) + ' − ' + mixed(1, 2, 6)], ['take away', mixed(2, 5, 6)]]),
   gen(d, R) {
     const add = d === 1 ? true : d === 2 ? false : R.chance(0.5);
     let b, e; if (d === 0) { b = e = R.pick([3, 4, 5, 6, 8, 10]); } else { do { b = R.pick([2, 3, 4, 5, 6, 8]); e = R.pick([2, 3, 4, 6, 8, 10, 12]); } while (b === e || lcm(b, e) > 24); }
@@ -1203,7 +1228,8 @@ defs([
         add ? tr(F((w1 + w2) * L + A + Cc - (A + Cc >= L ? L : 0), L), 'f_mixed', 'The fractions made more than 1 whole: add that 1 to the wholes.') : tr(F((w1 - w2) * L + A + L - Cc, L), 'f_mixed', 'After trading, the wholes go down by 1.')] };
   } },
 { id: 'f_decdiv', s: 'frac', g: 6, title: 'Divide decimals on paper', pre: ['m_longdiv'], paper: true,
-  tip: 'Divide as if the point were not there, but put the point in the answer straight above the point in the number. Dividing by a decimal? Move both points until the divisor is whole.',
+  trick: ['Dividing by a decimal?', 'Move both points to the right', 'Stop when the divisor is whole', '#2.52 ÷ 0.6 → 25.2 ÷ 6', 'Divide as if no point is there', 'Put the answer’s point straight above'],
+  pic: () => '<div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center">' + C.flowHTML('2.52 ÷ 0.6', [['move points', '25.2 ÷ 6']]) + ldHTML('25.2', 6, { work: true }) + '</div>',
   gen(d, R) {
     const fmtW = (w, dec) => { const s = String(w).padStart(dec + 1, '0'); return dec ? s.slice(0, s.length - dec) + '.' + s.slice(s.length - dec) : s; };
     let dv, work, shown, shownDv, first, Q;
@@ -1229,7 +1255,8 @@ defs([
   } },
 /* =================== Gaps: measuring and shapes =================== */
 { id: 'g_length', s: 'meas', g: 2, title: 'Measure with a ruler', pre: [],
-  tip: 'Line up one end with 0 and read the number at the other end. Not at 0? Count the jumps from one end to the other (end number take away start number).',
+  trick: ['Line up one end with 0', 'Read the number at the other end', 'Not at 0?', 'Count the jumps between the ends', 'End number take away start number', '#7 − 2 = 5 cm'],
+  pic: () => rulerSVG(10, 'cm', [{ a: 2, b: 7, t: 'pencil' }]),
   gen(d, R) {
     const inch = R.chance(0.5), max = inch ? 10 : 15, unit = inch ? 'inches' : 'cm', uw = inch ? 'inches' : 'centimeters';
     const things = R.shuffle(['pencil', 'crayon', 'ribbon', 'leaf', 'key', 'straw', 'feather', 'spoon', 'paper clip', 'twig']);
@@ -1251,7 +1278,8 @@ defs([
       traps: [tr(b1 - b2 > 0 ? b1 - b2 : null, 'g_length', 'The ' + things[1] + ' does not start at 0. Find each length first.'), tr(L1 + L2, 's_compare', 'How much longer asks for the difference, not the total.'), tr(L1, 's_compare', 'That is the ' + things[0] + '\'s length. Now compare it with the ' + things[1] + '.')] };
   } },
 { id: 'g_surface', s: 'meas', g: 6, title: 'Surface area from nets', pre: [], paper: true,
-  tip: 'Unfold the shape into a net and find the area of every face, then add. A box has 3 pairs of matching rectangles. A triangle face is half of a rectangle.',
+  trick: ['Unfold the shape into a net', 'Find the area of every face', 'Add the areas', 'A box has 3 pairs of matching rectangles', '#2 × (12 + 8 + 6) = 52', 'A triangle face is half a rectangle'],
+  pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + netBoxSVG(4, 3, 2).replace('viewBox="0 0 ', 'viewBox="-12 0 ') + C.table([['Top, bottom', '4 × 3 = 12'], ['Front, back', '4 × 2 = 8'], ['Two ends', '3 × 2 = 6']]) + '</div>',
   gen(d, R) {
     const kind = d === 0 ? R.pick(['cube', 'box']) : d === 1 ? 'box' : R.pick(['tri', 'pyr']), U = ' cm²';
     if (kind === 'cube') {
@@ -1283,7 +1311,8 @@ defs([
       traps: [tr(base + 4 * bs * h, 'g_tri', 'Each triangle is half of a rectangle: ½ × base × height.'), tr(4 * tf, 'g_surface', 'Count the base too: the net has 5 faces.'), tr(base + tf, 'g_surface', 'There are 4 triangles around the base.')] };
   } },
 { id: 'g_transform', s: 'meas', g: 8, title: 'Slides, flips and turns on a grid', pre: ['x_coord4'],
-  tip: 'Slide: add to x and y. Flip over the x-axis: (x, y) → (x, −y). Over the y-axis: (−x, y). Turn 180°: (−x, −y). Turn 90° counterclockwise: (−y, x).',
+  trick: ['Slide: add to x and to y', 'Flip over x-axis: y changes sign', 'Flip over y-axis: x changes sign', 'Turn 180°: both change sign', 'Turn 90° counterclockwise: swap x and y', 'Then the new x changes sign'],
+  pic: () => C.table([['Flip over x', '(x, −y)'], ['Flip over y', '(−x, y)'], ['Turn 180°', '(−x, −y)'], ['Turn 90° ↺', '(−y, x)']]),
   gen(d, R) {
     const nz = () => R.pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]), x = nz(), y = nz(), P = (a, b) => '(' + nm(a) + ', ' + nm(b) + ')', m1 = d === 1 ? R.pick(['xaxis', 'yaxis', 'r180']) : '';
     const askX = m1 === 'xaxis' ? R.chance(0.3) : m1 === 'yaxis' ? R.chance(0.7) : R.chance(0.5), cn = askX ? 'x' : 'y';
@@ -1313,7 +1342,8 @@ defs([
     return p;
   } },
 { id: 'g_inscribed', s: 'meas', g: 10, title: 'Inscribed angles', pre: [],
-  tip: 'An angle with its corner on the circle is half the arc it cuts off (and half the center angle on that arc). An angle in a semicircle is 90°. Opposite angles of a circle quadrilateral add to 180°.',
+  trick: ['Corner on the circle?', 'The angle is half the arc', 'Also half the center angle', '#110° ÷ 2 = 55°', 'An angle in a semicircle is 90°', 'Circle quadrilateral: opposite angles make 180°'],
+  pic: () => circSVG({ A: 215, B: 325, C: 90 }, [['C', 'A'], ['C', 'B'], ['O', 'A'], ['O', 'B']], [{ ang: 270, r: 30, t: '110°' }, { ang: 90, r: 58, t: '55°' }], [215, 325]),
   gen(d, R) {
     const kind = R.pick(d === 0 ? ['arc', 'cen'] : d === 1 ? ['ins', 'semi', 'same'] : ['cyclic', 'third']), D = v => v + DEG, U = '°';
     if (kind === 'arc' || kind === 'cen' || kind === 'ins') {
@@ -1360,7 +1390,8 @@ defs([
   } },
 /* =================== Gaps: data =================== */
 { id: 'd_picture', s: 'data', g: 2, title: 'Picture graphs and tally charts', pre: ['p_skip'],
-  tip: 'In a tally chart, each bundle (4 lines and 1 across) is 5: count by 5s, then count on. In a picture graph, check the key: one picture may stand for 2.',
+  trick: ['Tally: each bundle of 5 lines is 5', 'Count by 5s', 'Then count on by 1s', '#5, 10, 11, 12', 'Picture graph? Check the key', 'One picture may stand for 2'],
+  pic: () => '<div style="display:grid;gap:8px;justify-items:center">' + C.table([['🍎', tallySVG(12) + ' = 12'], ['🍌', '<span style="letter-spacing:3px;white-space:nowrap">⭐⭐⭐ = 6</span>']]) + '<b style="color:var(--ink-soft)">Key: each ⭐ = 2</b></div>',
   gen(d, R) {
     const set = R.pick(PSETS), n = d === 0 ? 3 : R.pick([3, 4]), cats = R.shuffle(set.rows).slice(0, n), key = d === 2 ? 2 : 1, tally = d < 2 && R.chance(0.5);
     /* no long counts: a row of pictures has at most 10, shown in groups of 5 (tally marks are already bundled in 5s) */
@@ -1383,7 +1414,9 @@ defs([
     return Object.assign(base, { text: set.title + '.' + keyTxt + ' ' + set.all, ans: T, how: cats.map((c, i) => cnt(i)).slice(0, 3).concat([(n > 3 ? cnt(3) + ' ' : '') + 'In all: ' + vals.join(' + ') + ' = ' + B(T) + '.']), steps: vals.map((v, i) => st(keyTxt.slice(1) + (keyTxt ? ' ' : '') + set.q(cats[i][1]), v, { vis })).slice(0, 3).concat([st('Add them all: ' + B(vals.join(' + ')) + ' = ?', T)]), traps: [tr(T - vals[n - 1], 'd_picture', 'Add every row.'), key === 2 ? tr(T / 2, 'd_picture', 'Each picture stands for 2.') : tally ? tr(T - sum(vals.map(v => Math.floor(v / 5))), 'd_picture', 'The line across is the 5th mark in each bundle.') : null] });
   } },
 { id: 'd_quartile', s: 'data', g: 7, title: 'Quartiles and the IQR', pre: [], paper: true,
-  tip: 'Order the data and find the median. Q1 is the median of the lower half, Q3 of the upper half (leave the middle number out if there is one). IQR = Q3 − Q1.',
+  trick: ['Put the data in order', 'Find the middle: the median', 'Q1: median of the lower half', 'Q3: median of the upper half', 'Odd count? Leave the middle out', '#IQR = Q3 − Q1 = 10 − 3 = 7'],
+  pic: () => { const tag = { 1: 'Q1', 3: 'median', 5: 'Q3' };
+      return '<div style="display:flex;gap:3px;justify-content:center;flex-wrap:wrap">' + [2, 3, 5, 7, 8, 10, 12].map((v, i) => '<span style="display:grid;justify-items:center;gap:2px;min-width:30px;font-weight:800;font-size:1.1rem"><span style="padding:1px 5px;border-radius:9px;border:2px solid ' + (tag[i] ? 'var(--accent)' : 'var(--line)') + '">' + v + '</span><small style="font-size:.72rem;color:var(--ink-soft);min-height:1.1em">' + (tag[i] || '') + '</small></span>').join('') + '</div>'; },
   gen(d, R) {
     const n = d === 0 ? 7 : d === 1 ? R.pick([8, 9, 11]) : R.pick([10, 12]), vals = Array.from({ length: n }, () => R.i(d ? 5 : 2, d ? 60 : 30)), sorted = vals.slice().sort((a, b) => a - b);
     const med = arr => { const m = arr.length; return m % 2 ? arr[(m - 1) / 2] : (arr[m / 2 - 1] + arr[m / 2]) / 2; };
@@ -1404,7 +1437,8 @@ defs([
   } },
 /* =================== Gaps: coordinates and algebra =================== */
 { id: 'x_coord', s: 'alg', g: 5, title: 'Points on a grid', pre: ['n_numline'],
-  tip: '(x, y) means start at (0, 0), go across x, then up y. (3, 5) is 3 across and 5 up. Across always comes first.',
+  trick: ['Start at (0, 0)', 'Go across by x', 'Then go up by y', '(3, 5) is 3 across, 5 up', 'Across always comes first'],
+  pic: () => gridSVG([{ x: 0, y: 0 }, { x: 3, y: 0 }, { x: 3, y: 5, t: '(3, 5)' }], 0, 8, { poly: true }),
   gen(d, R) {
     const askX = R.chance(0.5), cn = askX ? 'x' : 'y', P = (a, b) => '(' + a + ', ' + b + ')';
     if (d === 0) {
@@ -1446,7 +1480,8 @@ defs([
       traps: [tr(kind === 'area' ? 2 * (w + h) : w * h, kind === 'area' ? 'g_area' : 'g_perim', kind === 'area' ? 'Area counts squares inside: width × height.' : 'Perimeter goes around the edge: add all four sides.'), tr(kind === 'area' ? x2 * y2 : 2 * (x2 + y2), 'x_coord', 'Use the side lengths (the differences), not the coordinates.')] };
   } },
 { id: 'x_coord4', s: 'alg', g: 6, title: 'All four quadrants', pre: ['n_neg'],
-  tip: 'Left of 0, x is negative; below 0, y is negative. On a line where x (or y) is the same, the distance is the difference of the other coordinate: from −3 to 5 is 3 + 5 = 8.',
+  trick: ['Left of 0: x is negative', 'Below 0: y is negative', 'Two points with the same y?', 'Distance = difference of the x’s', '#−3 to 5: 3 + 5 = 8', 'Same x? Use the y’s'],
+  pic: () => gridSVG([{ x: -3, y: 2, t: 'A' }, { x: 5, y: 2, t: 'B' }], -6, 6, { poly: true }),
   gen(d, R) {
     const askX = R.chance(0.5), cn = askX ? 'x' : 'y', P = (a, b) => '(' + nm(a) + ', ' + nm(b) + ')', nz = () => R.pick([-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
     if (d === 0) {
@@ -1479,7 +1514,8 @@ defs([
       traps: [tr(area ? Math.abs(x2 + x1) * Math.abs(y1 + y2) : 2 * (Math.abs(x2 + x1) + Math.abs(y1 + y2)), 'n_abs', 'The sides cross 0: add the distances on each side of 0.'), tr(area ? 2 * (w + h) : w * h, area ? 'g_area' : 'g_perim', area ? 'Area is width × height.' : 'Perimeter adds all four sides.')] };
   } },
 { id: 'x_midpoint', s: 'alg', g: 8, title: 'The midpoint', pre: ['d_mean'],
-  tip: 'The midpoint is the average of the ends: add the x\'s and halve, add the y\'s and halve. The midpoint of (2, 5) and (8, −1) is (5, 2).',
+  trick: ['Midpoint = average of the ends', 'Add the x’s and halve', 'Add the y’s and halve', '#(2 + 8) ÷ 2 = 5', '#(7 + 1) ÷ 2 = 4', '#M = (5, 4)'],
+  pic: () => gridSVG([{ x: 2, y: 7, t: 'A' }, { x: 5, y: 4, t: 'M' }, { x: 8, y: 1, t: 'B' }], 0, 10, { poly: true }),
   gen(d, R) {
     const askX = R.chance(0.5), cn = askX ? 'x' : 'y', P = (a, b) => '(' + nm(a) + ', ' + nm(b) + ')';
     const rv = () => d === 0 ? R.i(0, 14) : R.i(-12, 12);
@@ -1499,7 +1535,8 @@ defs([
       traps: [tr((a + m) / 2, 'x_midpoint', 'M is already the middle. B is on the other side of M from A.'), tr(m - a, 'x_midpoint', 'That is the change. Add it to M to get B.'), tr(2 * m + a, 'n_intsub', 'B = 2 × M ' + MINUS + ' A: take A away.')] };
   } },
 { id: 'x_synth', s: 'alg', g: 11, title: 'Synthetic division', pre: ['n_intmul'], paper: true,
-  tip: 'To divide by (x − a), write a and the coefficients (0 for a missing term). Bring down the first, then multiply by a and add, column by column. The last number is the remainder.',
+  trick: ['#(x³ − 3x² + 4) ÷ (x − 2)', 'Write a = 2 and the coefficients', 'A missing term gets a 0', 'Bring down the first number', 'Times a, add, column by column', 'The last number is the remainder'],
+  pic: () => synthHTML(2, [1, -3, 0, 4], [1, -1, -2, 0]),
   gen(d, R) {
     const deg = d === 2 ? 4 : 3, lead = d === 2 ? R.i(1, 3) : 1, a = R.pick(d === 0 ? [1, 2, 3, -1, -2] : [1, 2, 3, 4, -1, -2, -3]);
     const c = [lead]; for (let i = 1; i <= deg; i++) c.push(R.i(-9, 9));

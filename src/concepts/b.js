@@ -68,6 +68,44 @@ function splitAngleSVG(tot, a, la, lb) {
   if (tot === 90) s += '<path d="M' + (cx + 16) + ' ' + cy + ' L' + (cx + 16) + ' ' + (cy - 16) + ' L' + cx + ' ' + (cy - 16) + '" class="fig-thin"/>';
   return s + lab(0, a, la, 62) + lab(a, tot, lb, 62) + '</svg>';
 }
+/* ---------- pictures for the lesson tricks ---------- */
+/* pictures stacked one under the other (the trick box lays its picture out in a row) */
+const col = (...parts) => '<div style="display:grid;gap:8px;justify-items:center;width:100%">' + parts.join('') + '</div>';
+/* a fraction bar with a dashed line at its half way point */
+const halfMark = svg => svg.replace('</svg>', '<line x1="152" y1="0" x2="152" y2="40" class="fig-thin" stroke-dasharray="5 4"/></svg>');
+/* a circle with its radius; o.lab labels the radius, o.sector shades that many degrees, o.ang labels the sector */
+function circleSVG(o) {
+  o = o || {}; const cx = 110, cy = 82, r = 66; let s = '<svg class="fig" viewBox="0 0 220 164" style="max-width:240px" aria-hidden="true"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" class="fig-shape"/>';
+  if (o.sector) { const a = o.sector * Math.PI / 180, m = a / 2; s += '<path d="M' + cx + ' ' + cy + ' L' + (cx + r) + ' ' + cy + ' A' + r + ' ' + r + ' 0 ' + (o.sector > 180 ? 1 : 0) + ' 0 ' + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy - r * Math.sin(a)).toFixed(1) + ' Z" class="fig-on"/>';
+    if (o.ang) s += '<text x="' + (cx + 34 * Math.cos(m)).toFixed(1) + '" y="' + (cy - 34 * Math.sin(m) + 6).toFixed(1) + '" class="fig-lab">' + o.ang + '</text>'; }
+  return s + '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r) + '" y2="' + cy + '" class="fig-thin"/><circle cx="' + cx + '" cy="' + cy + '" r="4" class="fig-dot"/><text x="' + (cx + r / 2) + '" y="' + (cy + 22) + '" class="fig-lab">' + (o.lab || 'r') + '</text></svg>';
+}
+/* two straight lines crossing at a degrees: la labels the a angle and its opposite, lb the two others */
+function crossSVG(a, la, lb) {
+  const cx = 150, cy = 92, L = 125, M = 105, t = a * Math.PI / 180, lab = (deg, s) => { const m = deg * Math.PI / 180; return '<text x="' + (cx + 50 * Math.cos(m)).toFixed(1) + '" y="' + (cy - 44 * Math.sin(m) + 6).toFixed(1) + '" class="fig-lab">' + s + '</text>'; };
+  return '<svg class="fig" viewBox="0 0 300 184" style="max-width:300px" aria-hidden="true"><line x1="' + (cx - L) + '" y1="' + cy + '" x2="' + (cx + L) + '" y2="' + cy + '" class="fig-shape"/><line x1="' + (cx - M * Math.cos(t)).toFixed(1) + '" y1="' + (cy + M * Math.sin(t)).toFixed(1) + '" x2="' + (cx + M * Math.cos(t)).toFixed(1) + '" y2="' + (cy - M * Math.sin(t)).toFixed(1) + '" class="fig-shape"/>' +
+    lab(a / 2, la) + lab(180 + a / 2, la) + lab((a + 180) / 2, lb) + lab(180 + (a + 180) / 2, lb) + '</svg>';
+}
+/* a factor rainbow: every factor of v in a row, each factor pair joined by an arc */
+function rainbowSVG(v) {
+  const f = factorsOf(v), k = f.length, g = 34, W = 20 + k * g, x = i => 10 + g / 2 + i * g;
+  let s = '<svg class="fig" viewBox="0 0 ' + W + ' 108" style="max-width:' + Math.min(360, W * 1.15).toFixed(0) + 'px" aria-hidden="true">';
+  for (let i = 0; i < k / 2; i++) { const j = k - 1 - i; if (i < j) s += '<path d="M' + x(i) + ' 80 Q' + ((x(i) + x(j)) / 2) + ' ' + (80 - (x(j) - x(i)) * 0.45).toFixed(1) + ' ' + x(j) + ' 80" class="fig-thin"/>'; }
+  return s + f.map((d, i) => '<text x="' + x(i) + '" y="100" class="fig-lab">' + d + '</text>').join('') + '</svg>';
+}
+/* a 1 by 1 square next to a 2 by 2 square: double the sides, four times the area */
+function doubleSVG() {
+  let s = '<svg class="fig" viewBox="0 0 260 130" style="max-width:280px" aria-hidden="true"><rect x="30" y="56" width="36" height="36" class="fig-shape"/>';
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) s += '<rect x="' + (150 + i * 36) + '" y="' + (20 + j * 36) + '" width="36" height="36" class="fig-cell"/>';
+  return s + '<rect x="150" y="20" width="72" height="72" class="fig-shape" style="fill:none"/><text x="48" y="116" class="fig-lab">1</text><text x="186" y="116" class="fig-lab">2</text><text x="108" y="72" class="fig-small">double</text><text x="108" y="84" class="fig-lab">→</text></svg>';
+}
+/* a cylinder and a cone with the same base and height, each with its volume underneath */
+function cylConeSVG(lc, lk) {
+  return '<svg class="fig" viewBox="0 0 300 196" style="max-width:300px" aria-hidden="true">' +
+    '<path d="M30 30 L30 140 A45 12 0 0 0 120 140 L120 30 Z" class="fig-shape"/><ellipse cx="75" cy="30" rx="45" ry="12" class="fig-shape"/>' +
+    '<path d="M175 140 L220 30 L265 140 A45 12 0 0 1 175 140 Z" class="fig-shape"/><path d="M175 140 A45 12 0 0 1 265 140" class="fig-thin" stroke-dasharray="5 4"/>' +
+    '<text x="75" y="170" class="fig-small">cylinder</text><text x="75" y="191" class="fig-lab">' + lc + '</text><text x="220" y="170" class="fig-small">cone</text><text x="220" y="191" class="fig-lab">' + lk + '</text></svg>';
+}
 
 /* every concept's traps: drop empty ones and repeats of the same value (the first one wins) */
 function defs(list) {
@@ -78,7 +116,8 @@ function defs(list) {
 defs([
 /* =================== Fractions, Decimals & Percents =================== */
 { id: 'f_half', s: 'frac', g: 2, title: 'Half of a number', pre: ['a_doubles'],
-  tip: 'Half of a number is the number you double to make it. Big number? Split it: half of 36 is half of 20 (10) plus half of 16 (8) = 18.',
+  trick: ['Double the half to get the number', 'Big number? Split it first', 'Halve each part', 'Add the halves', '#20 + 16 → 10 + 8 = 18'],
+  pic: () => C.flowHTML('36', [['split', '20 + 16'], ['halve each', '10 + 8'], ['add', '18']]),
   gen(d, R) {
     if (d === 0) {
       const v = 2 * R.i(2, 10), h = v / 2;
@@ -115,7 +154,8 @@ defs([
   } },
 
 { id: 'f_unit', s: 'frac', g: 3, title: 'One part of a number', pre: ['m_divfam'],
-  tip: 'One fourth of 20 means share 20 into 4 equal parts: 20 ÷ 4 = 5. The bottom number tells you what to divide by.',
+  trick: ['One fourth means 4 equal parts', 'Share 20 into 4 equal groups', 'One group is the answer', '#20 ÷ 4 = 5', 'Divide by the bottom number'],
+  pic: () => C.groupsSVG(4, 5),
   gen(d, R) {
     if (d === 2 && R.chance(0.4)) {
       const b = R.i(2, 9), k = R.i(3, 12), tot = b * k;
@@ -140,7 +180,8 @@ defs([
   } },
 
 { id: 'f_of', s: 'frac', g: 3, title: 'A fraction of a number', pre: [],
-  tip: 'To find 3/4 of 20, find one part first: 20 ÷ 4 = 5. Then take 3 parts: 3 × 5 = 15.',
+  trick: ['Find one part first', 'Divide by the bottom number', '#20 ÷ 4 = 5', 'Then take 3 parts', 'Times by the top number', '#3 × 5 = 15'],
+  pic: () => col(C.fracBarSVG(3, 4), C.flowHTML(C.frac(3, 4) + ' of 20', [['÷ 4', '5'], ['× 3', '15']])),
   gen(d, R) {
     let b, a, k;
     if (d === 0) { b = R.i(3, 5); a = R.i(2, b - 1); k = R.i(2, 5); }
@@ -164,7 +205,8 @@ defs([
   } },
 
 { id: 'f_compunit', s: 'frac', g: 3, title: 'Compare unit fractions', pre: [],
-  tip: 'More pieces means smaller pieces. 1/3 is bigger than 1/8, because cutting a whole into 8 makes smaller pieces than cutting it into 3.',
+  trick: ['More pieces means smaller pieces', 'Cut a bar into 3: big pieces', 'Cut a bar into 8: small pieces', '#1/3 > 1/8', 'Bigger bottom, smaller piece'],
+  pic: () => col(C.fracBarSVG(1, 3), C.fracBarSVG(1, 8)),
   gen(d, R) {
     if (d === 0) {
       const a = R.i(2, 6), b = R.i(a + 1, 10), big = R.chance(0.65), ans = big ? a : b, sw = R.chance(0.5);
@@ -197,7 +239,8 @@ defs([
   } },
 
 { id: 'f_equiv', s: 'frac', g: 3, title: 'Equal fractions', pre: [],
-  tip: 'Times the top and the bottom by the same number and the fraction stays the same size. 2/3 = 8/12, because both were times 4.',
+  trick: ['Times the top by a number', 'Times the bottom by the same number', 'The fraction stays the same size', '#2/3 = 8/12', 'Top and bottom were both × 4'],
+  pic: () => col(C.fracBarSVG(2, 3), C.fracBarSVG(8, 12), C.flowHTML(C.frac(2, 3), [['× 4 on both', C.frac(8, 12)]])),
   gen(d, R) {
     if (d === 2) {
       const b = R.i(2, 6), a = R.i(1, b - 1); if (gcd(a, b) > 1) return null;
@@ -222,7 +265,8 @@ defs([
   } },
 
 { id: 'f_whole', s: 'frac', g: 3, title: 'Fractions that make wholes', pre: [],
-  tip: '4 fourths make 1 whole. So 12 fourths make 12 ÷ 4 = 3 wholes, and 5/5 = 1.',
+  trick: ['4 fourths make 1 whole', 'Count the wholes: divide by 4', '#12/4 = 12 ÷ 4 = 3', 'Top same as bottom? It is 1', '#5/5 = 1'],
+  pic: () => C.fracBarSVG(12, 4),
   gen(d, R) {
     const b = d === 0 ? R.i(2, 6) : d === 1 ? R.i(2, 8) : R.i(3, 12), k = d === 0 ? R.i(1, 2) : d === 1 ? R.i(2, 6) : R.i(3, 12), top = b * k;
     const rev = d > 0 && R.chance(d === 1 ? 0.35 : 0.5), story = d === 2 && R.chance(0.4);
@@ -248,7 +292,8 @@ defs([
   } },
 
 { id: 'f_compare', s: 'frac', g: 4, title: 'Compare fractions', pre: [],
-  tip: 'Same bottom: more pieces is bigger. Same top: fewer cuts make bigger pieces. Neither? Compare each one to 1/2: 3/7 is less than half, 5/9 is more.',
+  trick: ['Same bottom? More pieces is bigger', 'Same top? Fewer cuts make bigger pieces', 'Neither? Compare each one to 1/2', '3/7 is less than half', '5/9 is more than half', '#3/7 < 1/2 < 5/9'],
+  pic: () => col(halfMark(C.fracBarSVG(3, 7)), halfMark(C.fracBarSVG(5, 9))),
   gen(d, R) {
     const kinds = d === 0 ? ['top', 'bot'] : d === 1 ? ['top', 'bot', 'half', 'half'] : ['half', 'miss', 'least'];
     const kind = R.pick(kinds);
@@ -293,7 +338,8 @@ defs([
   } },
 
 { id: 'f_addlike', s: 'frac', g: 4, title: 'Add with the same bottom', pre: [],
-  tip: 'Same bottom? Add or take away the tops and keep the bottom: 2/7 + 3/7 = 5/7. The bottom is the size of the pieces, and that does not change.',
+  trick: ['Same bottom? Add the tops', 'Keep the bottom the same', '#2/7 + 3/7 = 5/7', 'The bottom is the piece size', 'The piece size does not change', 'Take away the same way'],
+  pic: () => col(C.fracBarSVG(2, 7), C.fracBarSVG(3, 7), C.flowHTML(C.frac(2, 7) + ' + ' + C.frac(3, 7), [['add the tops', C.frac(5, 7)]])),
   gen(d, R) {
     if (d === 2) {
       const b = R.i(3, 10);
@@ -324,7 +370,8 @@ defs([
   } },
 
 { id: 'f_mixed', s: 'frac', g: 4, title: 'Mixed numbers', pre: [],
-  tip: '2 1/4 is 2 wholes and 1 fourth. Each whole is 4 fourths, so 2 1/4 = 8 + 1 = 9 fourths = 9/4. Going back: 9 ÷ 4 = 2 r 1, so 9/4 = 2 1/4.',
+  trick: ['2 1/4 is 2 wholes and 1 fourth', 'Each whole is 4 fourths', '#2 × 4 + 1 = 9', '#2 1/4 = 9/4', 'Going back: divide 9 by 4', '#9 ÷ 4 = 2 r 1'],
+  pic: () => col(C.fracBarSVG(9, 4), C.flowHTML(C.mixed(2, 1, 4), [['2 × 4 + 1', C.frac(9, 4)]])),
   gen(d, R) {
     const b = d === 0 ? R.i(2, 5) : d === 1 ? R.i(2, 9) : R.i(3, 12), w = d === 0 ? R.i(1, 3) : d === 1 ? R.i(1, 6) : R.i(3, 12), a = R.i(1, b - 1), T = w * b + a;
     const kind = R.pick(d === 0 ? ['imp', 'imp', 'part'] : ['imp', 'whole', 'part']);
@@ -346,7 +393,8 @@ defs([
   } },
 
 { id: 'f_xwhole', s: 'frac', g: 4, title: 'A fraction times a whole number', pre: [],
-  tip: '3 × 2/5 is 3 groups of 2/5: 6/5. Times the top only; the bottom is the piece size. If the whole number divides by the bottom, divide first: 3/4 × 8 = 3 × 2 = 6.',
+  trick: ['3 × 2/5 is 3 groups of 2/5', 'Times the top only', 'The bottom is the piece size', '#3 × 2/5 = 6/5', 'Bottom goes into the whole? Divide first', '#3/4 × 8 = 3 × 2 = 6'],
+  pic: () => col(C.fracBarSVG(6, 5), C.flowHTML('3 × ' + C.frac(2, 5), [['3 × 2 on top', C.frac(6, 5)]])),
   gen(d, R) {
     if (d === 2 && R.chance(0.6)) {
       const b = R.i(2, 10), a = R.i(1, b - 1), k = R.i(2, 9), w = b * k, ans = a * k; if (gcd(a, b) > 1) return null;
@@ -369,7 +417,8 @@ defs([
   } },
 
 { id: 'f_dec10', s: 'frac', g: 4, title: 'Tenths and hundredths', pre: [],
-  tip: 'The first place after the point is tenths, the second is hundredths. 0.7 = 7/10, 0.25 = 25/100, and 0.6 = 6/10 = 60/100.',
+  trick: ['1st place after the point: tenths', '2nd place after the point: hundredths', '#0.7 = 7/10', '#0.25 = 25/100', '#0.6 = 6/10 = 60/100'],
+  pic: () => C.splitHTML('0.25', ['2 tenths', '5 hundredths'], { op: '+' }),
   gen(d, R) {
     const kind = R.pick(d === 0 ? ['t2d', 'd2t'] : d === 1 ? ['h2d', 'd2h', 't2h', 'h2d'] : ['sum', 'whole', 'wt']);
     if (kind === 't2d') { const a = R.i(1, 9), ans = dv(a, 1);
@@ -415,7 +464,8 @@ defs([
   } },
 
 { id: 'f_simplify', s: 'frac', g: 5, title: 'Lowest terms', pre: ['fa_factors'],
-  tip: 'Divide the top and bottom by the biggest number that goes into both. 12/18: 6 goes into both, so 12/18 = 2/3. Not sure? Divide by 2, 3 or 5 again and again.',
+  trick: ['Find the biggest number into both', 'Divide the top by it', 'Divide the bottom by it', '#12/18 = 2/3', 'Not sure? Divide by 2, 3 or 5', 'Again and again until none fit'],
+  pic: () => C.flowHTML(C.frac(12, 18), [['÷ 6 on both', C.frac(2, 3)]]),
   gen(d, R) {
     const b = d === 0 ? R.i(2, 6) : R.i(2, 12), a = R.i(1, b - 1), k = d === 0 ? R.pick([2, 3, 4, 5]) : d === 1 ? R.i(2, 12) : R.pick([6, 8, 9, 10, 12, 14, 15, 16, 18]);
     if (gcd(a, b) > 1) return null;
@@ -429,7 +479,8 @@ defs([
   } },
 
 { id: 'f_addunlike', s: 'frac', g: 5, title: 'Add with different bottoms', pre: ['fa_multiples'], paper: true,
-  tip: 'Different bottoms are different size pieces. Change both to a common bottom first: 1/3 + 1/4 = 4/12 + 3/12 = 7/12. Never add the bottoms.',
+  trick: ['Different bottoms: different size pieces', 'Change both to the same bottom', '#1/3 = 4/12, 1/4 = 3/12', 'Then add the tops', '#4/12 + 3/12 = 7/12', 'Never add the bottoms'],
+  pic: () => C.flowHTML(C.frac(1, 3) + ' + ' + C.frac(1, 4), [['same bottom', C.frac(4, 12) + ' + ' + C.frac(3, 12)], ['add tops', C.frac(7, 12)]]),
   gen(d, R) {
     let b1, b2;
     if (d === 0) { b1 = R.i(2, 5); b2 = b1 * R.i(2, 4); if (R.chance(0.5)) [b1, b2] = [b2, b1]; }
@@ -454,7 +505,8 @@ defs([
   } },
 
 { id: 'f_decadd', s: 'frac', g: 5, title: 'Add and take away decimals', pre: [], paper: true,
-  tip: 'Line up the points, or count in the smallest place: 3.4 + 2.75 is 340 + 275 hundredths = 615 hundredths = 6.15.',
+  trick: ['Line up the points', 'Or count in the smallest place', '3.4 is 340 hundredths', '2.75 is 275 hundredths', '#340 + 275 = 615', '615 hundredths is 6.15'],
+  pic: () => C.stackHTML(['3.40', '2.75'], '+', { ans: '6.15' }),
   gen(d, R) {
     let p1, p2, k1, k2, sub;
     if (d === 0) { p1 = p2 = 1; k1 = R.i(11, 89); k2 = R.i(5, 69); sub = R.chance(0.4); }
@@ -478,7 +530,8 @@ defs([
   } },
 
 { id: 'f_mult', s: 'frac', g: 5, title: 'A fraction times a fraction', pre: [], paper: true,
-  tip: 'Times the tops and times the bottoms, but cancel first: in 4/9 × 3/8, 4 and 8 share 4, and 3 and 9 share 3, so it becomes 1/3 × 1/2 = 1/6.',
+  trick: ['Times the tops', 'Times the bottoms', 'But cancel first', '4 and 8 share 4', '3 and 9 share 3', '#4/9 × 3/8 = 1/3 × 1/2 = 1/6'],
+  pic: () => C.flowHTML(C.frac(4, 9) + ' × ' + C.frac(3, 8), [['cancel', C.frac(1, 3) + ' × ' + C.frac(1, 2)], ['times', C.frac(1, 6)]]),
   gen(d, R) {
     let a, b, c, dd, ok = false;
     for (let t = 0; t < 60 && !ok; t++) {
@@ -499,7 +552,8 @@ defs([
   } },
 
 { id: 'f_decx10', s: 'frac', g: 5, title: 'Decimals times and divided by 10', pre: ['n_times10'],
-  tip: '× 10 makes every digit worth 10 times more, so the point hops 1 place right: 3.45 × 10 = 34.5. × 100 hops 2 places, ÷ 10 hops 1 place left.',
+  trick: ['× 10: digits worth 10 times more', 'The point hops 1 place right', '#3.45 × 10 = 34.5', '× 100 hops 2 places right', '÷ 10 hops 1 place left'],
+  pic: () => C.flowHTML('3.45', [['× 10', '34.5'], ['× 10', '345'], ['÷ 10', '34.5']]),
   gen(d, R) {
     const e = d === 0 ? 1 : d === 1 ? R.pick([1, 2, 2]) : R.pick([2, 3, 3]), times = R.chance(0.5);
     let p = d === 0 ? R.i(0, 1) : R.i(0, 2), k = R.i(d === 0 ? 2 : 3, d === 2 ? 9999 : 999);
@@ -526,7 +580,8 @@ defs([
   } },
 
 { id: 'f_decmul', s: 'frac', g: 5, title: 'Multiply decimals', pre: [], paper: true,
-  tip: 'Multiply as if there were no points, then count the decimal places in both numbers. 0.3 × 0.4: 3 × 4 = 12, two places, so 0.12.',
+  trick: ['Multiply as if there were no points', '#3 × 4 = 12', 'Count places after both points', '0.3 and 0.4: 2 places', 'Give the answer 2 places', '#0.3 × 0.4 = 0.12'],
+  pic: () => C.flowHTML('0.3 × 0.4', [['no points', '3 × 4 = 12'], ['2 places', '0.12']]),
   gen(d, R) {
     let k1, p1, k2, p2;
     if (d === 0) { k1 = R.chance(0.6) ? R.i(2, 9) : R.i(11, 29); p1 = 1; k2 = R.i(2, 9); p2 = 0; }
@@ -544,7 +599,8 @@ defs([
   } },
 
 { id: 'f_divunit', s: 'frac', g: 5, title: 'Divide by a unit fraction', pre: [],
-  tip: '3 ÷ 1/4 asks how many quarters fit in 3. Each whole holds 4 quarters, so 3 × 4 = 12. Dividing by a piece smaller than 1 gives a bigger answer.',
+  trick: ['How many quarters fit in 3?', 'Each whole holds 4 quarters', '#3 ÷ 1/4 = 3 × 4 = 12', 'Dividing by less than 1?', 'The answer gets bigger'],
+  pic: () => C.fracBarSVG(12, 4),
   gen(d, R) {
     const NM = ['', '', 'halves', 'thirds', 'quarters', 'fifths', 'sixths', 'sevenths', 'eighths', 'ninths', 'tenths', 'elevenths', 'twelfths'];
     if (d === 0) {
@@ -585,7 +641,8 @@ defs([
   } },
 
 { id: 'f_divfrac', s: 'frac', g: 6, title: 'Divide fractions', pre: [], paper: true,
-  tip: 'Keep the first, flip the second, multiply: 2/3 ÷ 4/5 = 2/3 × 5/4 = 10/12 = 5/6. Same bottoms? Just divide the tops: 6/7 ÷ 2/7 = 6 ÷ 2 = 3.',
+  trick: ['Keep the first fraction', 'Flip the second', 'Then multiply', '#2/3 × 5/4 = 10/12', 'Same bottoms? Just divide the tops', '#6/7 ÷ 2/7 = 6 ÷ 2 = 3'],
+  pic: () => C.flowHTML(C.frac(2, 3) + ' ÷ ' + C.frac(4, 5), [['flip', C.frac(2, 3) + ' × ' + C.frac(5, 4)], ['multiply', C.frac(10, 12)], ['÷ 2', C.frac(5, 6)]]),
   gen(d, R) {
     if (d === 0) {
       const b = R.i(3, 12), c = R.i(1, 5), q = R.i(2, 6), a = c * q; if (a >= b * 2 || a === c) return null;
@@ -613,7 +670,8 @@ defs([
   } },
 
 { id: 'f_bench', s: 'frac', g: 6, title: 'Fraction, decimal, percent friends', pre: [],
-  tip: 'Know the friends: 1/2 = 50%, 1/4 = 25%, 1/5 = 20%, 1/10 = 10%, 1/8 = 12.5%. Then build: 3/8 = 3 × 12.5% = 37.5%.',
+  trick: ['Know the friends by heart', '#1/2 = 50%, 1/4 = 25%', '#1/5 = 20%, 1/10 = 10%', '#1/8 = 12.5%', 'Then build from a friend', '#3/8 = 3 × 12.5% = 37.5%'],
+  pic: () => col(C.fracBarSVG(3, 8), C.flowHTML(C.frac(1, 8) + ' = 12.5%', [['× 3', C.frac(3, 8) + ' = 37.5%']])),
   gen(d, R) {
     const dd = d === 0 ? R.pick([2, 4, 5, 10]) : d === 1 ? R.pick([4, 5, 8, 20, 25, 50]) : R.pick([8, 8, 20, 40, 4]);
     const n = d === 2 ? R.i(1, 2 * dd - 1) : R.i(1, dd - 1); if (gcd(n, dd) > 1 || n === dd) return null;
@@ -646,7 +704,8 @@ defs([
   } },
 
 { id: 'f_pct10', s: 'frac', g: 6, title: '10% and 1% first', pre: [],
-  tip: '10% is 1/10: hop the point one place left. 10% of 70 = 7, so 30% of 70 = 3 × 7 = 21. 1% hops two places, and 5% is half of 10%.',
+  trick: ['10% is 1/10', 'Hop the point 1 place left', '#10% of 70 = 7', '#30% of 70 = 3 × 7 = 21', '1% hops the point 2 places', '5% is half of 10%'],
+  pic: () => C.flowHTML('100% = 70', [['÷ 10', '10% = 7'], ['× 3', '30% = 21']]),
   gen(d, R) {
     if (d === 0) {
       const N = R.chance(0.7) ? 10 * R.i(2, 90) : R.i(12, 99), ans = N / 10;
@@ -684,7 +743,8 @@ defs([
   } },
 
 { id: 'f_pctof', s: 'frac', g: 6, title: 'Percents that are fractions', pre: [],
-  tip: 'Some percents are easy fractions: 50% = 1/2, 25% = 1/4, 20% = 1/5, 75% = 3/4. So 25% of 36 = 36 ÷ 4 = 9.',
+  trick: ['Some percents are easy fractions', '50% is 1/2 and 25% is 1/4', '75% is 3/4 and 20% is 1/5', 'Swap the percent for its fraction', '#25% of 36 = 36 ÷ 4 = 9'],
+  pic: () => col(C.fracBarSVG(1, 4), C.flowHTML('25% of 36', [['25% = ' + C.frac(1, 4), C.frac(1, 4) + ' of 36'], ['÷ 4', '9']])),
   gen(d, R) {
     const list = d === 0 ? [[50, 1, 2], [25, 1, 4], [50, 1, 2]] : d === 1 ? [[75, 3, 4], [20, 1, 5], [40, 2, 5], [60, 3, 5], [80, 4, 5], [25, 1, 4]] : [[12.5, 1, 8], [37.5, 3, 8], [62.5, 5, 8], ['33', 1, 3], ['66', 2, 3], [125, 5, 4], [150, 3, 2]];
     const [P, n, dd] = R.pick(list), u = d === 0 ? R.i(3, 25) : d === 1 ? R.i(3, 30) : R.i(3, 15) * (R.chance(0.3) ? 10 : 1), N = dd * u, ans = n * u;
@@ -696,7 +756,8 @@ defs([
   } },
 
 { id: 'f_ratio', s: 'frac', g: 6, title: 'Ratios and equal ratios', pre: [],
-  tip: 'Equal ratios multiply both parts by the same number. 3 : 5 = ? : 20: 5 × 4 = 20, so 3 × 4 = 12. Never add the same amount to both.',
+  trick: ['Times both parts by one number', '#3 : 5 = ? : 20', 'Find the number: 5 × 4 = 20', 'Times the 3 by 4 too', '#3 × 4 = 12', 'Never add the same to both'],
+  pic: () => C.flowHTML('3 : 5', [['× 4 on both', '12 : 20']]),
   gen(d, R) {
     const a = R.i(1, d === 0 ? 5 : 9), b = R.i(2, d === 0 ? 6 : 9); if (a === b || gcd(a, b) > 1) return null;
     const k = R.i(2, d === 0 ? 5 : 9), A = a * k, Bt = b * k;
@@ -735,7 +796,8 @@ defs([
   } },
 
 { id: 'f_rate', s: 'frac', g: 6, title: 'Unit rates: the amount for one', pre: [],
-  tip: 'Find the amount for one first, then use it. 6 pages in 2 minutes is 3 pages a minute, so 7 minutes gives 7 × 3 = 21 pages.',
+  trick: ['Find the amount for one first', '6 pages in 2 minutes', '#6 ÷ 2 = 3', '3 pages in 1 minute', 'Then times by the minutes', '#7 × 3 = 21'],
+  pic: () => C.flowHTML('2 min: 6', [['÷ 2', '1 min: 3'], ['× 7', '7 min: 21']]),
   gen(d, R) {
     const ctx = R.pick([['km', 'hours', 'hour', 'A train goes', 'in', 'does the train go', 'does the train take to go'], ['pages', 'minutes', 'minute', 'Mia reads', 'in', 'does Mia read', 'does Mia take to read'], ['liters', 'minutes', 'minute', 'A tap pours', 'in', 'does the tap pour', 'does the tap take to pour'], ['cookies', 'trays', 'tray', 'A baker bakes', 'on', 'does the baker bake', 'does the baker need for'], ['words', 'minutes', 'minute', 'Leo types', 'in', 'does Leo type', 'does Leo take to type'], ['laps', 'hours', 'hour', 'A runner runs', 'in', 'does the runner run', 'does the runner take to run']]);
     const r = d === 0 ? R.i(2, 12) : R.i(3, 15) * (ctx[0] === 'km' || ctx[0] === 'words' ? 5 : 1), n = R.i(2, d === 0 ? 6 : 9), T = r * n;
@@ -766,7 +828,8 @@ defs([
   } },
 
 { id: 'f_divdec', s: 'frac', g: 6, title: 'Divide by a decimal', pre: [], paper: true,
-  tip: 'Move both points the same number of places until you divide by a whole number: 4.2 ÷ 0.6 = 42 ÷ 6 = 7. The answer does not change.',
+  trick: ['Move both points the same places', 'Until you divide by a whole number', '#4.2 ÷ 0.6 = 42 ÷ 6 = 7', 'The answer does not change'],
+  pic: () => C.flowHTML('4.2 ÷ 0.6', [['× 10 on both', '42 ÷ 6'], ['divide', '7']]),
   gen(d, R) {
     const b = R.i(2, 9), e = d === 0 ? 1 : R.pick([1, 2]), f = d === 2 ? R.pick([0, 1]) : 0;
     let Q = d === 0 ? R.i(2, 9) : d === 1 ? (R.chance(0.5) ? R.i(2, 12) : 10 * R.i(1, 9)) : R.i(11, 60);
@@ -780,7 +843,8 @@ defs([
   } },
 
 { id: 'f_pctswap', s: 'frac', g: 7, title: 'Swap the percent', pre: [],
-  tip: 'a% of b = b% of a, because both are a × b ÷ 100. So 8% of 50 = 50% of 8 = 4, and 12% of 25 = 25% of 12 = 3.',
+  trick: ['Swap the two numbers', 'The answer stays the same', '#8% of 50 = 50% of 8 = 4', 'Both are 8 × 50 ÷ 100', '12% of 25? Find 25% of 12', '#25% of 12 = 3'],
+  pic: () => C.flowHTML('8% of 50', [['swap', '50% of 8'], ['half of 8', '4']]),
   gen(d, R) {
     const N = d === 0 ? R.pick([50, 25]) : d === 1 ? R.pick([50, 25, 20, 10]) : R.pick([200, 150, 75, 20, 25]);
     const p = R.i(2, 48); if (p % 10 === 0) return null;
@@ -793,7 +857,8 @@ defs([
   } },
 
 { id: 'f_tip', s: 'frac', g: 7, title: 'Tips and tax', pre: [],
-  tip: 'For a tip, find 10% first by hopping the point. 5% is half of 10%, 15% = 10% + 5%, 20% = double 10%. $48: 10% = $4.80, 5% = $2.40, so 15% = $7.20.',
+  trick: ['Find 10% first: hop the point', '5% is half of 10%', '15% is 10% plus 5%', '20% is double 10%', '#$48: 10% = $4.80', '#15% = $7.20'],
+  pic: () => C.table([['10%', '$4.80'], ['5%', '$2.40'], ['15%', '<b>$7.20</b>']]),
   gen(d, R) {
     const M = (t, c) => st(t, c, { type: 'money', fmt: 'd' });
     const kinds = d === 0 ? ['10', '20'] : d === 1 ? ['15', '5', '20', '15'] : ['t15', 't20', 'tax8', 't15'];
@@ -813,7 +878,8 @@ defs([
   } },
 
 { id: 'f_pctchange', s: 'frac', g: 7, title: 'Percent increase and decrease', pre: [], paper: true,
-  tip: 'Percent change = the change ÷ the starting amount. 40 → 50: the change is 10, and 10 ÷ 40 = 1/4 = 25% up. Always divide by where you started.',
+  trick: ['Find the change first', '#50 − 40 = 10', 'Divide by the starting amount', '#10 ÷ 40 = 1/4 = 25%', 'So 40 → 50 is 25% up', 'Always divide by where you started'],
+  pic: () => C.flowHTML('40 → 50', [['change', '10'], ['÷ 40', C.frac(1, 4)], ['as %', '25% up']]),
   gen(d, R) {
     const P = [10, 20, 25, 40, 50, 75, 100, 150, 5, 30, 60];
     if (d === 0) {
@@ -842,7 +908,8 @@ defs([
   } },
 
 { id: 'f_discount', s: 'frac', g: 7, title: 'Sale prices', pre: [],
-  tip: '30% off means you pay 70%. $60 at 30% off: 10% is $6, so 70% is 7 × $6 = $42. No need to find the discount and take it away.',
+  trick: ['30% off means you pay 70%', '#$60 at 30% off', 'Find 10% first', '#10% of $60 = $6', '#70% = 7 × $6 = $42', 'No need to take the discount away'],
+  pic: () => col(C.fracBarSVG(7, 10), C.flowHTML('$60', [['10%', '$6'], ['× 7', '$42']])),
   gen(d, R) {
     const M = (t, c) => st(t, c, { type: 'money', fmt: 'd' });
     const item = R.pick(['jacket', 'bike', 'game', 'lamp', 'backpack', 'pair of shoes', 'tent', 'scooter']);
@@ -873,7 +940,8 @@ defs([
   } },
 
 { id: 'f_findwhole', s: 'frac', g: 7, title: 'Find the whole', pre: [],
-  tip: 'If 20% is 12, then 10% is 6, so 100% is 60. Or: 20% is 1/5, so the whole is 5 × 12 = 60. Get to 10% (or 1 part), then scale up.',
+  trick: ['Get to 10% first', 'Then scale up to 100%', '#20% = 12 → 10% = 6', '#100% = 10 × 6 = 60', 'Or: 20% is 1/5', '#5 × 12 = 60'],
+  pic: () => C.flowHTML('20% = 12', [['÷ 2', '10% = 6'], ['× 10', '100% = 60']]),
   gen(d, R) {
     const p = d === 0 ? R.pick([10, 50, 25]) : d === 1 ? R.pick([20, 30, 40, 60, 75, 5]) : R.pick([30, 40, 12.5, 150, 15, 60]);
     const unit = { 10: 10, 50: 50, 25: 25, 20: 10, 30: 10, 40: 10, 60: 10, 75: 25, 5: 5, 12.5: 12.5, 150: 50, 15: 5 }[p], k = p / unit, U = R.i(2, d === 0 ? 12 : 15) * (d === 2 && R.chance(0.3) ? 2 : 1), whole = U * 100 / unit, part = U * k;
@@ -888,7 +956,8 @@ defs([
   } },
 
 { id: 'f_proportion', s: 'frac', g: 7, title: 'Proportions', pre: [], paper: true,
-  tip: 'Two equal fractions: scale up if a number goes in nicely, or cross multiply. x/12 = 15/20: x × 20 = 12 × 15 = 180, so x = 9.',
+  trick: ['Two equal fractions?', 'Scale up if a number fits nicely', 'Or cross multiply', '#x/12 = 15/20', '#x × 20 = 12 × 15 = 180', '#x = 180 ÷ 20 = 9'],
+  pic: () => C.flowHTML(fq('x', 12) + ' = ' + C.frac(15, 20), [['cross ×', 'x × 20 = 180'], ['÷ 20', 'x = 9']]),
   gen(d, R) {
     let A, Bv, Cv, D, pos;
     if (d === 0) { const a = R.i(1, 6), b = R.i(2, 9), k = R.i(2, 6); if (a >= b * 2 || gcd(a, b) > 1) return null; A = a; Bv = b; Cv = a * k; D = b * k; pos = 2; }
@@ -909,7 +978,8 @@ defs([
   } },
 
 { id: 'f_repeat', s: 'frac', g: 8, title: 'Repeating decimals', pre: [], paper: true,
-  tip: 'One repeating digit goes over 9: 0.777… = 7/9. Two repeating digits go over 99: 0.272727… = 27/99 = 3/11. Why: 10x − x takes away the endless tail.',
+  trick: ['One repeating digit: put it over 9', '#0.777… = 7/9', 'Two repeating digits: put them over 99', '#0.2727… = 27/99', '#27/99 = 3/11', 'Why? 10x − x drops the tail'],
+  pic: () => C.flowHTML('x = 0.777…', [['× 10', '10x = 7.777…'], ['− x', '9x = 7'], ['÷ 9', 'x = ' + C.frac(7, 9)]]),
   gen(d, R) {
     const kind = d === 0 ? 'one' : d === 1 ? 'two' : R.pick(['mix', 'whole', 'back', 'mix']);
     if (kind === 'one') {
@@ -952,7 +1022,8 @@ defs([
 
 /* =================== Factors & Primes =================== */
 { id: 'fa_factors', s: 'fact', g: 4, title: 'Factor pairs', pre: ['m_divfam'],
-  tip: 'Find factors in pairs: check 1, 2, 3, … and stop when the pairs meet. 36: 1 × 36, 2 × 18, 3 × 12, 4 × 9, 6 × 6. That is 9 factors (6 counts once).',
+  trick: ['Find factors in pairs', 'Check 1, 2, 3, … in order', 'Stop when the pairs meet', '#36 = 1 × 36 = 2 × 18', '#= 3 × 12 = 4 × 9 = 6 × 6', '9 factors: 6 counts once'],
+  pic: () => rainbowSVG(36),
   gen(d, R) {
     const kind = d === 0 ? R.pick(['partner', 'pairs']) : d === 1 ? R.pick(['count', 'count', 'partner']) : R.pick(['count', 'close']);
     if (kind === 'partner') {
@@ -984,7 +1055,8 @@ defs([
   } },
 
 { id: 'fa_multiples', s: 'fact', g: 4, title: 'Multiples and common multiples', pre: [],
-  tip: 'Multiples are the skip-counting numbers: 6, 12, 18, 24. For the first common multiple of 4 and 6, count by 6s until 4 goes in: 6, 12. It is 12.',
+  trick: ['Multiples are skip counting numbers', '#6, 12, 18, 24, …', 'Common multiple of 4 and 6?', 'Count by 6s', 'Stop when 4 goes in', '#6, 12 → 12'],
+  pic: () => C.table([['4s', 4, 8, '<b>12</b>', 16], ['6s', 6, '<b>12</b>', 18, 24]]),
   gen(d, R) {
     if (d === 0) {
       const a = R.i(2, 10);
@@ -1015,7 +1087,8 @@ defs([
   } },
 
 { id: 'fa_prime', s: 'fact', g: 4, title: 'Prime or not', pre: [],
-  tip: 'A prime has no factors but 1 and itself. Test 2, 3, 5, 7, … and stop once the prime times itself is more than the number. 91: 7 × 13, so 91 is not prime.',
+  trick: ['Prime: only 1 and itself go in', 'Test 2, 3, 5, 7, …', 'Stop once test × test is too big', '#91 ÷ 7 = 13', 'So 91 is not prime'],
+  pic: () => C.flowHTML('91', [['÷ 2?', 'no'], ['÷ 3?', 'no'], ['÷ 5?', 'no'], ['÷ 7?', '13']]),
   gen(d, R) {
     if (d === 2 && R.chance(0.3)) {
       const A = 10 * R.i(2, 9), list = []; for (let v = A; v < A + 20; v++) if (isPrime(v)) list.push(v);
@@ -1043,7 +1116,8 @@ defs([
   } },
 
 { id: 'fa_div2510', s: 'fact', g: 4, title: 'Divisible by 2, 5 and 10', pre: [],
-  tip: 'Only the last digit matters. Even last digit: divides by 2. Last digit 0 or 5: divides by 5. Last digit 0: divides by 10. 4,385 divides by 5, not by 2 or 10.',
+  trick: ['Only the last digit matters', 'Even last digit: divides by 2', 'Last digit 0 or 5: divides by 5', 'Last digit 0: divides by 10', '4,385 ends in 5', 'By 5: yes. By 2 or 10: no'],
+  pic: () => C.table([['last digit', '÷2', '÷5', '÷10'], ['0', '✓', '✓', '✓'], ['5', '', '✓', ''], ['2,4,6,8', '✓', '', '']]),
   gen(d, R) {
     const N = d === 0 ? R.i(101, 999) : d === 1 ? R.i(1001, 9999) : R.i(10001, 999999), L = N % 10;
     const kind = d === 0 ? R.pick(['r10', 'r2', 'r5']) : d === 1 ? R.pick(['add5', 'add10', 'add2', 'r5']) : R.pick(['r5', 'count', 'add5']);
@@ -1067,7 +1141,8 @@ defs([
   } },
 
 { id: 'fa_div39', s: 'fact', g: 5, title: 'Divisible by 3 and 9', pre: [],
-  tip: 'Add the digits. If the digit sum divides by 3, so does the number; the same for 9. 4,572: 4 + 5 + 7 + 2 = 18, so it divides by 9 (and 3).',
+  trick: ['Add the digits', 'Sum divides by 3? The number does too', 'The same works for 9', '#4 + 5 + 7 + 2 = 18', '18 divides by 9', 'So 4,572 divides by 9 and 3'],
+  pic: () => C.flowHTML('4,572', [['add digits', '18'], ['÷ 9?', 'yes']]),
   gen(d, R) {
     const m = R.pick([3, 9]), dsum = v => C.sum(String(v).split('').map(Number));
     if (d === 1) {
@@ -1096,7 +1171,8 @@ defs([
   } },
 
 { id: 'fa_div46', s: 'fact', g: 5, title: 'Divisible by 4 and 6', pre: [],
-  tip: '4: 100 divides by 4, so only the last two digits matter (3,716: 16 divides by 4). 6: it must divide by 2 (even) and by 3 (digit sum).',
+  trick: ['For 4: 100 divides by 4', 'Only the last two digits matter', '#3,716 → 16 = 4 × 4', 'For 6: it must pass 2 and 3', '2: the number is even', '3: the digit sum divides by 3'],
+  pic: () => C.splitHTML('3,716', ['3,700', '16'], { op: '+' }),
   gen(d, R) {
     const dsum = v => C.sum(String(v).split('').map(Number));
     if (d === 0 || (d === 2 && R.chance(0.3))) {
@@ -1127,7 +1203,8 @@ defs([
   } },
 
 { id: 'fa_gcf', s: 'fact', g: 6, title: 'Greatest common factor', pre: [], paper: true,
-  tip: 'The biggest number that goes into both. List the factors, or use prime factors: shared primes, smallest powers. Quick check: the GCF also goes into the difference.',
+  trick: ['GCF: the biggest number into both', 'List the factors, or use primes', 'Primes: shared ones, smallest powers', '#12 = 2² × 3, 18 = 2 × 3²', '#GCF = 2 × 3 = 6', 'Check: GCF goes into the difference'],
+  pic: () => C.table([['12', 2, 2, 3, ''], ['18', 2, '', 3, 3], ['GCF', '<b>2</b>', '', '<b>3</b>', '']]),
   gen(d, R) {
     const g = d === 0 ? R.i(2, 6) : d === 1 ? R.i(2, 15) : R.pick([6, 8, 12, 14, 15, 18, 21, 24, 28, 36]), m = R.i(d === 2 ? 1 : 2, d === 0 ? 5 : 8), n = R.i(2, d === 0 ? 6 : 9);
     if (m >= n || gcd(m, n) > 1) return null;
@@ -1144,7 +1221,8 @@ defs([
   } },
 
 { id: 'fa_lcm', s: 'fact', g: 6, title: 'Least common multiple', pre: [], paper: true,
-  tip: 'The smallest number both go into. Count by the bigger one, or use LCM = a × b ÷ GCF: for 12 and 18, GCF 6, so 12 × 18 ÷ 6 = 36.',
+  trick: ['LCM: the smallest number both go into', 'Count by the bigger number', 'Or use a × b ÷ GCF', '12 and 18: the GCF is 6', '#12 × 18 ÷ 6 = 36'],
+  pic: () => C.table([['12s', 12, 24, '<b>36</b>', 48], ['18s', 18, '<b>36</b>', 54, 72]]),
   gen(d, R) {
     const a = R.i(2, d === 0 ? 10 : d === 1 ? 20 : 40), b = R.i(3, d === 0 ? 12 : d === 1 ? 24 : 60); if (a >= b || b % a === 0) return null;
     const g = gcd(a, b), L = lcm(a, b); if (d > 0 && g === 1 && (d === 2 || R.chance(0.7))) return null; if (L > (d === 2 ? 400 : 150)) return null;
@@ -1161,7 +1239,8 @@ defs([
   } },
 
 { id: 'fa_primefact', s: 'fact', g: 6, title: 'Prime factorization', pre: [], paper: true,
-  tip: 'Split a number until every piece is prime. Divide by 2 while you can, then 3, then 5, … 360 = 2 × 2 × 2 × 3 × 3 × 5 = 2³ × 3² × 5.',
+  trick: ['Split until every piece is prime', 'Divide by 2 while you can', 'Next try 3, 5, 7, …', '#360 = 2 × 2 × 2 × 3 × 3 × 5', '#= 2³ × 3² × 5'],
+  pic: () => C.splitHTML('360', [C.pw(2, 3), C.pw(3, 2), '5'], { op: '×' }),
   gen(d, R) {
     const N = d === 0 ? R.i(12, 99) : d === 1 ? R.i(60, 400) : R.i(200, 1000), f = factorize(N), ps = Object.keys(f).map(Number).sort((x, y) => x - y), tot = C.sum(Object.values(f));
     if (tot < 3 || ps.length < 2 || ps[ps.length - 1] > 50) return null;
@@ -1191,7 +1270,8 @@ defs([
   } },
 
 { id: 'fa_units', s: 'fact', g: 6, title: 'Units digits', pre: [],
-  tip: 'Only the ones digits decide the ones digit of a product. 347 × 286 ends in the same digit as 7 × 6 = 42: it ends in 2.',
+  trick: ['Only the ones digits decide', 'Times the ones digits', '#7 × 6 = 42', 'Keep the last digit: 2', '#347 × 286 = …2'],
+  pic: () => C.flowHTML('347 × 286', [['ones only', '7 × 6 = 42'], ['last digit', '…2']]),
   gen(d, R) {
     let nums;
     if (d === 0) nums = [R.i(12, 99), R.i(3, 9)];
@@ -1209,7 +1289,8 @@ defs([
   } },
 
 { id: 'fa_div11', s: 'fact', g: 7, title: 'Divisible by 11', pre: [],
-  tip: 'Alternate the signs from the ones digit: + − + −. If the total is 0 or a multiple of 11, so is the number. 7,293: 3 − 9 + 2 − 7 = −11, so 11 goes in.',
+  trick: ['Start at the ones digit', 'Give signs + − + − in turn', '#3 − 9 + 2 − 7 = −11', 'Total 0 or a multiple of 11?', 'Then 11 goes into the number', 'So 11 goes into 7,293'],
+  pic: () => C.flowHTML('7,293', [['signs', '3 − 9 + 2 − 7'], ['add', '−11'], ['÷ 11?', 'yes']]),
   gen(d, R) {
     if (d === 2) {
       const N = R.i(1001, 99999), ds = String(N).split('').reverse().map(Number), s = ds.reduce((t, x, i) => t + (i % 2 ? -x : x), 0), r = ((s % 11) + 11) % 11;
@@ -1232,7 +1313,8 @@ defs([
   } },
 
 { id: 'fa_count', s: 'fact', g: 8, title: 'Count factors from primes', pre: ['w_exp'], paper: true,
-  tip: 'If n = 2³ × 3² × 5, a factor uses 0–3 twos, 0–2 threes and 0–1 fives: (3 + 1)(2 + 1)(1 + 1) = 24 factors. Add 1 to each power, then multiply.',
+  trick: ['Write n with prime powers', '#n = 2³ × 3² × 5', 'A factor uses 0 to 3 twos', 'Add 1 to each power', 'Then multiply', '#(3 + 1)(2 + 1)(1 + 1) = 24'],
+  pic: () => col(C.table([['prime', 2, 3, 5], ['power', 3, 2, 1], ['choices', 4, 3, 2]]), C.flowHTML('4 × 3 × 2', [['multiply', '24']])),
   gen(d, R) {
     let N;
     if (d === 0) N = R.pick([12, 18, 20, 28, 44, 45, 50, 52, 63, 75, 24, 40, 54, 56, 98, 99]);
@@ -1248,7 +1330,8 @@ defs([
   } },
 
 { id: 'fa_mod', s: 'fact', g: 8, title: 'Remainder tricks', pre: ['m_remain'],
-  tip: 'The remainder of a sum or product only depends on the remainders. 47 × 53 ÷ 5: 47 leaves 2, 53 leaves 3, 2 × 3 = 6 leaves 1. So the answer is 1.',
+  trick: ['Sums and products: use remainders only', '47 ÷ 5 leaves 2', '53 ÷ 5 leaves 3', '#2 × 3 = 6', '6 ÷ 5 leaves 1', 'So 47 × 53 ÷ 5 leaves 1'],
+  pic: () => C.flowHTML('47 × 53', [['remainders', '2 × 3'], ['times', '6'], ['÷ 5 leaves', '1']]),
   gen(d, R) {
     const m = R.i(3, 9);
     if (d === 2 && R.chance(0.6)) {
@@ -1269,7 +1352,8 @@ defs([
 
 /* =================== Measuring & Shapes =================== */
 { id: 'g_perim', s: 'meas', g: 3, title: 'Perimeter', pre: ['a_split'],
-  tip: 'Perimeter is the distance all the way around: add the sides. A rectangle has two lengths and two widths, so add one of each and double it.',
+  trick: ['Perimeter: the distance all the way around', 'Add up all the sides', 'A rectangle: 2 lengths, 2 widths', 'Add one length and one width', 'Then double it', '#(6 + 4) × 2 = 20'],
+  pic: () => C.rectSVG(6, 4, { w: '6', h: '4' }),
   gen(d, R) {
     if (d === 2 && R.chance(0.5)) {
       const sq = R.chance(0.35), l = R.i(4, 20), w = sq ? l : R.i(2, l - 1), P = 2 * (l + w);
@@ -1302,7 +1386,8 @@ defs([
   } },
 
 { id: 'g_area', s: 'meas', g: 3, title: 'Area of a rectangle', pre: ['m_groups'],
-  tip: 'Area counts the squares inside. A rectangle is rows of squares: 4 rows of 6 squares is 4 × 6 = 24 square units.',
+  trick: ['Area counts the squares inside', 'A rectangle is rows of squares', '4 rows of 6 squares', '#4 × 6 = 24', '24 square units'],
+  pic: () => C.rectSVG(6, 4, { grid: true }),
   gen(d, R) {
     if (d === 2 && R.chance(0.6)) {
       if (R.chance(0.4)) { const s = R.i(2, 12), P = 4 * s, A = s * s;
@@ -1324,7 +1409,8 @@ defs([
   } },
 
 { id: 'g_custom', s: 'meas', g: 3, title: 'Inches, feet, cups, gallons', pre: ['m_x2510'],
-  tip: '12 inches = 1 foot, 3 feet = 1 yard. 2 cups = 1 pint, 2 pints = 1 quart, 4 quarts = 1 gallon. Big unit to small: multiply. Small to big: divide.',
+  trick: ['12 inches = 1 foot', '3 feet = 1 yard', '2 cups = 1 pint', '2 pints = 1 quart', '4 quarts = 1 gallon', 'Big unit to small: multiply', 'Small unit to big: divide'],
+  pic: () => col(C.flowHTML('3 feet', [['× 12', '36 inches']]), C.flowHTML('8 cups', [['÷ 2', '4 pints']])),
   gen(d, R) {
     const U = d === 0 ? [['foot', 'feet', 'inches', 12], ['yard', 'yards', 'feet', 3], ['pint', 'pints', 'cups', 2], ['quart', 'quarts', 'pints', 2], ['gallon', 'gallons', 'quarts', 4]]
       : d === 1 ? [['foot', 'feet', 'inches', 12], ['gallon', 'gallons', 'pints', 8], ['quart', 'quarts', 'cups', 4], ['yard', 'yards', 'feet', 3]] : [['yard', 'yards', 'inches', 36], ['gallon', 'gallons', 'cups', 16], ['gallon', 'gallons', 'pints', 8], ['foot', 'feet', 'inches', 12]];
@@ -1349,7 +1435,8 @@ defs([
   } },
 
 { id: 'g_metric', s: 'meas', g: 4, title: 'Metric units', pre: ['n_times10'],
-  tip: 'Metric units go by 10s: 1 cm = 10 mm, 1 m = 100 cm, 1 km = 1,000 m, 1 kg = 1,000 g, 1 L = 1,000 mL. Big to small: multiply (the point hops right).',
+  trick: ['Metric units go by 10s', '#1 cm = 10 mm', '#1 m = 100 cm', '#1 km = 1,000 m', '#1 kg = 1,000 g, 1 L = 1,000 mL', 'Big to small: multiply (point hops right)'],
+  pic: () => C.flowHTML('1 m', [['× 100', '100 cm'], ['× 10', '1,000 mm']]),
   gen(d, R) {
     const [big, small, f] = R.pick([['m', 'cm', 100], ['km', 'm', 1000], ['cm', 'mm', 10], ['kg', 'g', 1000], ['L', 'mL', 1000], ['m', 'mm', 1000]]), z = String(f).length - 1;
     const kind = d === 0 ? 'down' : d === 1 ? R.pick(['up', 'mix', 'down']) : R.pick(['ddown', 'dup', 'dup']);
@@ -1383,7 +1470,8 @@ defs([
   } },
 
 { id: 'g_areaL', s: 'meas', g: 4, title: 'Area of L-shapes', pre: [], paper: true,
-  tip: 'Cut the L into two rectangles and add their areas. Or take the big rectangle and subtract the missing corner. Both give the same answer.',
+  trick: ['Cut the L into two rectangles', 'Add their areas', '#5 × 6 + 3 × 2 = 36', 'Or: big rectangle minus the corner', '#8 × 6 − 3 × 4 = 36', 'Both ways give the same answer'],
+  pic: () => polySVG([[0, 0], [8, 0], [8, 2], [5, 2], [5, 6], [0, 6]], [{ a: [4, 0], t: '8', dy: 18 }, { a: [0, 3], t: '6', dx: -10, anc: 'end' }, { a: [2.5, 6], t: '5', dy: -7 }, { a: [8, 1], t: '2', dx: 10, anc: 'start' }, { a: [6.5, 2], t: '3', dy: -14 }, { a: [5, 4], t: '4', dx: 10, anc: 'start' }], [[5, 0, 5, 2]]),
   gen(d, R) {
     const W = R.i(5, d === 0 ? 10 : 16), H = R.i(5, d === 0 ? 10 : 14), cw = R.i(2, W - 2), ch = R.i(2, H - 2), top = W - cw, right = H - ch;
     const A = W * H - cw * ch, A1 = top * H, A2 = cw * right;
@@ -1409,7 +1497,8 @@ defs([
   } },
 
 { id: 'g_angles', s: 'meas', g: 4, title: 'Angles', pre: [],
-  tip: 'A right angle is 90°, a straight line is 180°, a full turn is 360°. Missing angle? Take the angles you know away from the total.',
+  trick: ['Right angle: 90°', 'Straight line: 180°', 'Full turn: 360°', 'Missing angle? Start with the total', 'Take away the angles you know', '#180° − 130° = 50°'],
+  pic: () => splitAngleSVG(180, 50, '?', '130°'),
   gen(d, R) {
     const kind = d === 0 ? R.pick(['right', 'straight']) : d === 1 ? R.pick(['straight', 'full', 'turn', 'right']) : R.pick(['clock', 'full', 'straight3', 'turn']);
     if (kind === 'turn') { const t = d === 1 ? R.pick([[1, 4], [1, 2], [3, 4]]) : R.pick([[1, 3], [2, 3], [1, 6], [5, 6], [1, 8], [3, 8], [5, 12], [1, 12]]), ans = 360 * t[0] / t[1];
@@ -1440,7 +1529,8 @@ defs([
   } },
 
 { id: 'g_triangle', s: 'meas', g: 5, title: 'Angles in a triangle', pre: [],
-  tip: 'The three angles of any triangle add to 180°. Missing angle = 180° minus the other two. In a right triangle the other two add to 90°.',
+  trick: ['The 3 angles add to 180°', 'Missing angle: 180° minus the other two', '#180° − 60° − 45° = 75°', 'Right triangle? The other two make 90°'],
+  pic: () => polySVG([[0, 0], [8, 0], [3, 5]], [{ a: [0, 0], t: '60°', dx: 34, dy: -12 }, { a: [8, 0], t: '45°', dx: -38, dy: -10 }, { a: [3, 5], t: '?', dy: 28 }]),
   gen(d, R) {
     const kind = d === 0 ? 'two' : d === 1 ? R.pick(['right', 'iso', 'two']) : R.pick(['isobase', 'ext', 'iso']);
     if (kind === 'right') { const a = R.i(15, 75), ans = 90 - a;
@@ -1471,7 +1561,8 @@ defs([
   } },
 
 { id: 'g_volume', s: 'meas', g: 5, title: 'Volume of a box', pre: [], paper: true,
-  tip: 'Volume counts the cubes that fill a box: length × width × height. Multiply in a friendly order: 25 × 7 × 4 = 25 × 4 × 7 = 700.',
+  trick: ['Volume: the cubes that fill the box', 'Length × width × height', 'Multiply in a friendly order', '#25 × 7 × 4 = 25 × 4 × 7', '#100 × 7 = 700'],
+  pic: () => C.flowHTML('25 × 7 × 4', [['swap', '25 × 4 × 7'], ['25 × 4', '100 × 7'], ['× 7', '700']]),
   gen(d, R) {
     const U = 'cubic cm';
     if (d === 2 && R.chance(0.5)) {
@@ -1494,7 +1585,8 @@ defs([
   } },
 
 { id: 'g_tri', s: 'meas', g: 6, title: 'Area of a triangle', pre: [], paper: true,
-  tip: 'A triangle is half of a rectangle with the same base and height: area = ½ × base × height. Use the height that is square to the base, not a slanted side.',
+  trick: ['A triangle is half a rectangle', 'Area = ½ × base × height', '#½ × 8 × 5 = 20', 'Height: straight up from the base', 'Not the slanted side'],
+  pic: () => polySVG([[0, 0], [8, 0], [3, 5]], [{ a: [4, 0], t: '8', dy: 18 }, { a: [3, 2.5], t: '5', dx: 8, anc: 'start' }], [[3, 0, 3, 5], [0, 0, 0, 5], [0, 5, 8, 5], [8, 5, 8, 0]]),
   gen(d, R) {
     const b = R.i(3, d === 0 ? 12 : 20), h = R.i(2, d === 0 ? 12 : 16); if (d === 0 && (b * h) % 2) return null;
     const A = b * h / 2, ax = Math.round(b * R.pick([0.3, 0.4, 0.6])), sl = h + R.i(1, 4);
@@ -1512,7 +1604,8 @@ defs([
   } },
 
 { id: 'g_para', s: 'meas', g: 6, title: 'Parallelograms and trapezoids', pre: [], paper: true,
-  tip: 'Parallelogram: base × height (slide the slanted end over to make a rectangle). Trapezoid: average the two parallel sides, then × height: (a + b) ÷ 2 × h.',
+  trick: ['Parallelogram: base × height', 'Slide the slanted end over', 'Now it is a rectangle', 'Trapezoid: average the 2 parallel sides', 'Then × height', '#(6 + 10) ÷ 2 × 4 = 32'],
+  pic: () => col(polySVG([[0, 0], [6, 0], [8, 4], [2, 4]], [{ a: [3, 0], t: '6', dy: 18 }, { a: [2, 2], t: '4', dx: 8, anc: 'start' }], [[2, 0, 2, 4], [6, 0, 8, 0], [8, 0, 8, 4]]), polySVG([[0, 0], [10, 0], [8, 4], [2, 4]], [{ a: [5, 0], t: '10', dy: 18 }, { a: [5, 4], t: '6', dy: -7 }, { a: [2, 2], t: '4', dx: 8, anc: 'start' }], [[2, 0, 2, 4]])),
   gen(d, R) {
     const trap = d === 1 || (d === 2 && R.chance(0.6));
     if (!trap) {
@@ -1540,7 +1633,8 @@ defs([
   } },
 
 { id: 'g_pairs', s: 'meas', g: 7, title: 'Angle pairs', pre: [],
-  tip: 'Complementary angles add to 90°, supplementary angles add to 180°. When two lines cross, opposite (vertical) angles are equal and angles side by side add to 180°.',
+  trick: ['Complementary: the two add to 90°', 'Supplementary: the two add to 180°', 'Two lines cross?', 'Opposite angles are equal', 'Side by side angles make 180°', '#130° + 50° = 180°'],
+  pic: () => crossSVG(50, '50°', '130°'),
   gen(d, R) {
     if (d === 0) {
       const sup = R.chance(0.5), x = sup ? R.i(20, 160) : R.i(10, 80), tot = sup ? 180 : 90, ans = tot - x;
@@ -1571,7 +1665,8 @@ defs([
   } },
 
 { id: 'g_circle', s: 'meas', g: 7, title: 'Circles and π', pre: [], paper: true,
-  tip: 'Circumference = π × diameter = 2πr. Area = π × r × r. Keep π as π: a circle of radius 5 has area 25π and circumference 10π.',
+  trick: ['Circumference = π × diameter', '#C = πd = 2πr', 'Area = π × r × r', '#A = πr²', 'Keep π as π', '#r = 5: A = 25π, C = 10π'],
+  pic: () => circleSVG({ lab: 'r = 5' }),
   gen(d, R) {
     const kind = d === 0 ? R.pick(['Cd', 'Cr']) : d === 1 ? R.pick(['Ar', 'Ad', 'Ar']) : R.pick(['AtoC', 'quarter', 'Ad']);
     const r = R.i(2, 12), dd = 2 * r;
@@ -1602,7 +1697,8 @@ defs([
   } },
 
 { id: 'g_scale', s: 'meas', g: 7, title: 'Scale drawings and maps', pre: ['f_ratio'], paper: true,
-  tip: 'A scale is a ratio. If 1 cm on the map is 5 km, then 7 cm is 7 × 5 = 35 km. With 1 : 25,000, every cm is 25,000 cm = 250 m.',
+  trick: ['A scale is a ratio', '1 cm on the map is 5 km', '#7 cm → 7 × 5 = 35 km', 'Scale 1 : 25,000?', 'Each cm is 25,000 cm', '#25,000 cm = 250 m'],
+  pic: () => C.table([['map', '1 cm', '7 cm'], ['real', '5 km', '35 km']]),
   gen(d, R) {
     if (d === 0) { const k = R.pick([2, 5, 10, 20, 25, 50]), m = R.i(2, 12), ans = m * k;
       return { text: 'On a map, ' + B('1 cm stands for ' + k + ' km') + '. Two towns are ' + B(m + ' cm') + ' apart on the map. How far apart are they really?', ans, unit: 'km',
@@ -1627,7 +1723,8 @@ defs([
   } },
 
 { id: 'g_polygon', s: 'meas', g: 8, title: 'Angles in polygons', pre: [], paper: true,
-  tip: 'From one corner, a shape with n sides splits into n − 2 triangles, so its angles add to (n − 2) × 180°. The outside angles always add to 360°.',
+  trick: ['Pick one corner', 'Draw lines to the other corners', 'n sides make n − 2 triangles', '#(n − 2) × 180°', '#n = 6: 4 × 180° = 720°', 'Outside angles always add to 360°'],
+  pic: () => polySVG([[3, 0], [1.5, 2.6], [-1.5, 2.6], [-3, 0], [-1.5, -2.6], [1.5, -2.6]], [{ a: [1, 1.73], t: '1' }, { a: [-0.5, 0.87], t: '2' }, { a: [-0.5, -0.87], t: '3' }, { a: [1, -1.73], t: '4' }], [[3, 0, -1.5, 2.6], [3, 0, -3, 0], [3, 0, -1.5, -2.6]]),
   gen(d, R) {
     const NAME = { 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon', 12: '12-sided polygon', 15: '15-sided polygon', 18: '18-sided polygon', 20: '20-sided polygon' };
     if (d === 0) { const n = R.i(5, 16), ans = (n - 2) * 180;
@@ -1655,7 +1752,8 @@ defs([
   } },
 
 { id: 'g_cyl', s: 'meas', g: 8, title: 'Cylinders and cones', pre: [], paper: true,
-  tip: 'Cylinder: volume = area of the circle × height = πr²h. A cone with the same base and height holds exactly one third of that: ⅓πr²h.',
+  trick: ['Cylinder: circle area × height', '#V = πr²h', 'Cone: same base, same height', 'A cone holds 1/3 of the cylinder', '#V = ⅓πr²h', '#r = 3, h = 5: 45π and 15π'],
+  pic: () => cylConeSVG('45π', '15π'),
   gen(d, R) {
     const r = R.i(2, d === 0 ? 6 : 9), h = R.i(2, 12), base = r * r;
     const kind = d === 0 ? 'cyl' : d === 1 ? R.pick(['cone', 'cylD', 'cone']) : R.pick(['rev', 'conecyl', 'coneD']);
@@ -1682,7 +1780,8 @@ defs([
   } },
 
 { id: 'g_similar', s: 'meas', g: 8, title: 'Similar shapes', pre: [], paper: true,
-  tip: 'Scale a shape by k: lengths × k, areas × k², volumes × k³. Double every length and the area is 4 times, the volume 8 times.',
+  trick: ['Scale every length by k', 'Lengths: × k', 'Areas: × k²', 'Volumes: × k³', 'Double every length?', 'Area × 4, volume × 8'],
+  pic: () => doubleSVG(),
   gen(d, R) {
     if (d === 0) {
       const k = R.pick([2, 3, 4, 5, 1.5, 2.5]), a1 = R.i(2, 10) * (k % 1 ? 2 : 1), a2 = R.i(2, 12) * (k % 1 ? 2 : 1), b1 = a1 * k, ans = a2 * k; if (a1 === a2) return null;
@@ -1713,7 +1812,8 @@ defs([
   } },
 
 { id: 'g_sphere', s: 'meas', g: 10, title: 'Spheres, arcs and sectors', pre: [], paper: true,
-  tip: 'Sphere: surface 4πr², volume 4/3 πr³. An arc or sector is a fraction of the circle: angle ÷ 360. A 90° sector of radius 6 is 1/4 of 36π = 9π.',
+  trick: ['Sphere: surface 4πr²', 'Sphere: volume 4/3 πr³', 'Arc or sector: part of the circle', 'The part is angle ÷ 360°', '#90° ÷ 360° = 1/4', '#1/4 of 36π = 9π'],
+  pic: () => circleSVG({ lab: 'r = 6', sector: 90, ang: '90°' }),
   gen(d, R) {
     const kind = d === 0 ? 'sa' : d === 1 ? R.pick(['vol', 'arc', 'arc']) : R.pick(['sector', 'volD', 'hemi', 'sector']);
     if (kind === 'sa') { const r = R.i(1, 10), ans = 4 * r * r;

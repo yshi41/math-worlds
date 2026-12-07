@@ -3,7 +3,7 @@
    2. On a phone and a laptop, a new player plays a session: lots of help first (question, hint and picture, arrows on
       the paper, lit numbers), two misses in a row (a picture of her answer, then the step worked out), then less help
       after each problem with no mistakes, down to on her own; a miss on her own brings help back, and Help does too;
-      two problems on her own move her to the next kind. Every step: the place to type, the keys and Check are on the
+      two problems with no mistakes at a little help or on her own move her to the next kind. Every step: the place to type, the keys and Check are on the
       screen, what is typed shows on the paper, and the page itself never scrolls.
    Mock save service only. */
 const puppeteer = require('puppeteer-core');
@@ -147,8 +147,8 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
     }
     check(seen.D && seen.M && seen.S && seen.B && seen.A, `${name}: every step came up (${JSON.stringify(seen)})`);
     check(await p.evaluate(() => !document.querySelector('#ldPickPane').hidden), name + ': Stop goes back to the start page');
-    /* two problems on her own with no mistakes move her on to the next kind */
-    await p.evaluate(() => { const d = window.__mw.saves[window.__mw.player].ld; d.lv = 4; d.cs = 1; d.un = 0; d.t = Date.now(); });
+    /* two problems with no mistakes at a little help (or on her own) move her on to the next kind */
+    await p.evaluate(() => { const d = window.__mw.saves[window.__mw.player].ld; d.lv = 3; d.cs = 1; d.un = 0; d.t = Date.now(); });
 
     await p.evaluate(() => window.__mw.openLD()); await wait(200);
     await (await p.$('#ldGo')).click(); await wait(300);
@@ -160,7 +160,7 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
       await type(right); await (await p.$('#ldCheck')).click(); await wait(150);
     }
     const d = await p.evaluate(() => window.__mw.saves[window.__mw.player].ld);
-    check(d.un === 1 && d.lv === 2 && d.cs === 0, `${name}: two on her own move her to kind 2 with some help (${JSON.stringify({ un: d.un, lv: d.lv, cs: d.cs })})`);
+    check(d.un === 1 && d.lv === 2 && d.cs === 0, `${name}: two with no mistakes at a little help move her to kind 2 with some help (${JSON.stringify({ un: d.un, lv: d.lv, cs: d.cs })})`);
     check(await p.evaluate(() => /Next:/.test(document.querySelector('#ldNote').textContent)), name + ': the note says what comes next');
     /* the parent view */
     await p.evaluate(() => { window.__mw.openParent(window.__mw.player); }); await wait(300);

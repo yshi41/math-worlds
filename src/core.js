@@ -281,6 +281,26 @@ function angleSVG(deg, label) {
 /* a table: head is the first column labels, rows are arrays; '?' cells are highlighted. table([['x',1,2,3],['y',5,7,'?']]) */
 function table(rows) { return '<table class="io">' + rows.map(r => '<tr><th>' + r[0] + '</th>' + r.slice(1).map(c => '<td' + (c === '?' ? ' class="q"' : '') + '>' + (typeof c === 'number' ? num(c) : c) + '</td>').join('') + '</tr>').join('') + '</table>'; }
 
+/* ---------- pictures of a trick, for a concept's lesson page ----------
+   flowHTML('47 + 9', [['add 10', '57'], ['take 1', '56']]) draws a chain of boxes joined by arrows, each arrow
+   labelled with the move: the shortcut as a picture. The last box is the answer. Wraps on a phone.
+   splitHTML('47', ['40', '7']) draws a break-apart tree: the whole on top, its parts below, joined by lines.
+   o.op puts a sign between the parts (splitHTML('12', ['3', '4'], {op: '×'})); o.top labels the whole. */
+function flowHTML(start, moves, o) {
+  o = o || {}; let s = '<div class="flow"><span class="fl-box">' + start + '</span>';
+  moves.forEach((m, i) => { s += '<span class="fl-step"><span class="fl-go"><small>' + (m[0] || '') + '</small><i aria-hidden="true">→</i></span><span class="fl-box' + (i === moves.length - 1 ? ' end' : '') + '">' + m[1] + '</span></span>'; });
+  return s + '</div>';
+}
+function splitHTML(whole, parts, o) {
+  o = o || {}; const k = parts.length, w = 100;
+  let s = '<div class="split"><span class="sp-top">' + (o.top ? '<small>' + o.top + '</small>' : '') + whole + '</span><svg class="sp-lines" viewBox="0 0 ' + (k * w) + ' 30" preserveAspectRatio="none" aria-hidden="true">';
+  parts.forEach((_, i) => { s += '<line x1="' + (k * w / 2) + '" y1="0" x2="' + ((i + .5) * w) + '" y2="30"/>'; });
+  return s + '</svg><span class="sp-parts" style="grid-template-columns:repeat(' + k + ',1fr)">' + parts.map((x, i) => '<span class="sp-cell">' + (i && o.op ? '<i>' + o.op + '</i>' : '') + '<span class="sp-box">' + x + '</span></span>').join('') + '</span></div>';
+}
+/* a trick written as short lines: '#' starts a line of math, shown big on its own; anything else is a phrase.
+   trickText turns the lines back into plain sentences for the narrator, the print sheet and the reading checks. */
+function trickText(lines) { return lines.map(l => { const t = String(l).replace(/^#\s*/, '').trim(); return /[.!?:]$/.test(t) ? t : t + '.'; }).join(' '); }
+
 /* a problem written in columns, the way it goes on paper: stackHTML([347, 285], '+') puts each digit in its own
    place column. o.ans: the answer row (a number, or '?' boxes when left out); o.carry: small digits written above
    the top number, right-aligned to its columns (e.g. ['1','1',''] ); o.mark: true draws the line only */
@@ -328,6 +348,7 @@ function defs(arr) {
   arr.forEach(c => {
     if (!c || !c.id) throw new Error('concept without an id');
     if (S[c.id]) throw new Error('duplicate concept id ' + c.id);
+    if (c.trick) c.tip = trickText(c.trick);
     c.pre = c.pre || []; c.def = LIST.length; S[c.id] = c; LIST.push(c);
   });
 }
@@ -521,7 +542,7 @@ function keysFor(p) {
 const API = { makeR, n, num, B, MINUS, pad2, fmtT, fmtM, fmtD, plural, sum, signed, par2, gcd, lcm, reduce, isPrime, factorize, factorsOf,
   frac, mixed, pw, rt, PI, DEG, ord, term, poly, NAMES, ITEMS, par, T, minHops, compHow, mulHow, breakHow, seqProblem, constSeq, skipGen,
   seqHTML, hopsSVG, tenFrame, dotsSVG, rowDots, groupsSVG, blocksSVG, chartSVG, roundLine, ioTable, clockSVG, COIN, COIN_ORDER, coinSVG, coinsRow,
-  greedy, coinNames, countOn, tagsHTML, rectSVG, triSVG, barSVG, fracBarSVG, numLineSVG, plotSVG, angleSVG, table, stackHTML,
+  greedy, coinNames, countOn, tagsHTML, rectSVG, triSVG, barSVG, fracBarSVG, numLineSVG, plotSVG, angleSVG, table, stackHTML, flowHTML, splitHTML, trickText,
   STRANDS, S, LIST, defs, STD, standards, align, regrade, modes, paperAt, layout, readGrade, bare, wordList, gen, parse, eqAns, rawFor, ansText, keysFor, sayOf, TYPES };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MWC = API;
 })(typeof window !== 'undefined' ? window : this);

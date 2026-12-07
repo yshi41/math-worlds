@@ -126,6 +126,27 @@ right. The screen says "Part 1 of 2" and "Part 2 of 2".
 - `text` and `ans` stay a whole problem by themselves, for the places that ask one question (print sheets, lessons,
   break-down steps).
 
+## A concept's lesson: pictures and short lines
+
+A new concept opens on its lesson page: "The trick", then "Watch one" (a worked example, one step at a time). The
+trick is a picture first and words second (Yan, 12/6/2026: "use more diagrams then long sentences. break down long
+sentences into easy to follow phrases"):
+
+- Every concept has `trick` lines and a `pic` where it is defined. `trick: ['9 is 1 less than 10', 'Add 10 first',
+  'Then take 1 away', '#46 + 9 = 55']`: one short phrase to a line (at most 8 words, one idea, no second clause), and a
+  line starting with `#` is one line of math, shown big on its own. `tip` is made from the lines (`trickText` in
+  `src/core.js`) for the narrator, the print sheet and the lesson inside a help lesson.
+- `pic` draws the trick with the same numbers, above the lines: a chain of boxes joined by labelled arrows
+  (`flowHTML('46 + 9', [['add 10', '56'], ['take 1', '55']])`), a break-apart tree (`splitHTML('347', ['300', '40',
+  '7'], {op: '+'})`), or any of the problem pictures (hops on a number line, blocks, fraction bars, graphs).
+- The worked steps of "Watch one", of the video lesson and of the help lessons are cut into lines as they are shown
+  (`stepHTML` in `src/game.js`): one sentence to a line, and "Add the hops: 2 + 30 + 6 = 38." becomes the phrase, then
+  the sum on a line of its own. The problems and practice feedback are not changed.
+- The video lesson shows the trick's picture, then says and shows one line at a time.
+- `node test/concepts.test.js --trick` (on with `--strict`) fails a concept with no trick lines or picture, a phrase
+  over 8 words or joining two ideas, a math line over 30 characters, or a picture that does not draw.
+  `node test/lesson-shots.js <folder> id ...` takes phone screenshots of lesson pages.
+
 ## In your head, or pencil and paper
 
 Every problem carries a mode strip at the top of the card: **In your head** (blue, a thought bubble, "No pencil
@@ -243,7 +264,8 @@ Its own button on the map (Yan, 12/5/2026: "Make a mode to teach long division. 
 long division problem that scrolls down as the kids work. It should really hold their hand a lot in the beginning and
 then progressively give fewer clues as they master the steps. If they get confused, it should revert back to the
 handholding. Make several levels of handholding", and "Explain using diagrams and arrows when possible"). Outside the
-practice blocks, like Times tables. Sessions of 4 problems.
+practice blocks, like Times tables. Sessions of 4 problems. None of the last 8 problems comes again (this session and
+the one before), and in kind 1 every problem is as likely as any other.
 
 The problem is written the way it is on paper and grows down the screen as she works: Divide (the digit on top),
 Multiply (written under), Subtract, Bring down, and round again, then the answer with its remainder and a check by
@@ -253,7 +275,11 @@ shows the four steps going round (Dad, Mom, Sister, Brother) and the kinds of pr
 
 Four help levels for the whole problem (`p.ld.lv`):
 
-1. **Lots of help**: the question in words ("How many 4s fit in 15?"), a hint with a picture, arrows on the paper, the
+1. **Lots of help**: the question in words ("How many 4s fit in 15?"), a hint broken into short lines with a picture
+   (Yan, 12/6/2026: "break that down and make it more clear": Divide is "Hop by 4s from 0", "Green hops stop at 15 or
+   before", "Count the green hops"; Multiply "The 3 on top means 3 groups of 4", "Skip count by 4s", "Write the last
+   one in the box"; Subtract "Take 12 away from 15", "Count the hops from 12 up to 15", "What is left is less than
+   4"), arrows on the paper, the
    numbers being used lit up, the step names, and labels on the answer and on what is left over. The pictures: Divide,
    hops of the divisor on a number line from 0, green while they land on the number or before it and red past it;
    Multiply, that many groups of dots with the running total under each but the last (an area model split into tens
@@ -266,9 +292,10 @@ Four help levels for the whole problem (`p.ld.lv`):
 
 A problem with no mistakes moves the help down one level. A miss moves it up one level at once and explains with a
 picture of her own answer ("3 hops of 3 reach 9, past 6"); a second miss in a row goes back to lots of help and works the
-step out to copy. Help (top right) moves it up one level too, or works the step out at level 1; a step left alone 40
+step out to copy, in short lines ("3 × 4 = 12: fits in 15", "4 × 4 = 16: too big", "So 3 4s fit. Type 3"). Help (top right) moves it up one level too, or works the step out at level 1; a step left alone 40
 seconds on levels 3 and 4 makes Help pulse. Using Help or missing means the problem does not count as no mistakes.
-Two problems in a row with no mistakes on her own move her to the next kind (`p.ld.un`), which starts with some help
+Two problems in a row with no mistakes at a little help or on her own move her to the next kind (`p.ld.un`; until
+12/6/2026 it took two on her own, and Riley went round kind 1 again and again), which starts with some help
 (lots for the first 2-digit divisors):
 
 1. Two-digit numbers, each step even (84 ÷ 4)

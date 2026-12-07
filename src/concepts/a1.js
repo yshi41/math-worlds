@@ -136,7 +136,8 @@ function polish(list) {
 C.defs(polish([
 /* ======================= Number Sense ======================= */
 { id: 'n_place', s: 'count', g: 2, title: 'What each digit is worth',
-  tip: 'A digit is worth more the further left it is: ones, tens, hundreds. In 362 the 6 is in the tens place, so it is worth 60.',
+  trick: ['Places from the right: ones, tens, hundreds', 'Further left is worth more', '#362 = 300 + 60 + 2', 'The 6 is in the tens place', 'So the 6 is worth 60'],
+  pic: () => C.blocksSVG(3, 6, 2),
   gen(d, R) {
     const kind = d === 0 ? R.pick(['make2', 'make2', 'worth2']) : d === 1 ? R.pick(['make3', 'worth3']) : R.pick(['manytens', 'tensall', 'mixed']);
     if (kind === 'make2') {
@@ -190,7 +191,8 @@ C.defs(polish([
       traps: traps([tp(100 * h + tt, 'a_regroup', tt + ' tens do not fit in the tens place. 10 tens make another hundred.'), tp(100 * h + 10 * (tt - 10), 'a_regroup', 'You kept ' + (tt - 10) + ' tens but lost the hundred that 10 tens make.'), tp(v + 100, 'n_place', 'Check the hundreds.')]) };
   } },
 { id: 'n_expand', s: 'count', g: 2, title: 'Expanded form',
-  tip: 'Expanded form shows what every digit is worth: 347 = 300 + 40 + 7. A 0 in a place means none: 506 = 500 + 6.',
+  trick: ['Write what each digit is worth', 'Join the parts with +', '#347 = 300 + 40 + 7', 'A 0 means none in that place', '#506 = 500 + 6'],
+  pic: () => C.splitHTML('347', ['300', '40', '7'], { op: '+' }),
   gen(d, R) {
     const kind = d === 0 ? R.pick(['build', 'miss2']) : d === 1 ? R.pick(['miss3', 'zero']) : R.pick(['shuffle', 'four', 'miss4']);
     if (kind === 'build' || kind === 'shuffle') {
@@ -240,7 +242,8 @@ C.defs(polish([
       traps: traps([tp(h, 'n_place', 'The ' + h + ' is in the hundreds place, so it is worth ' + h + ' hundreds.'), tp(10 * h, 'n_place', 'Count the places from the right: ones, tens, hundreds.'), tp(100 * h + o, 'n_expand', 'The ' + o + ' ones are already written in the sum.')]) };
   } },
 { id: 'n_tenmore', s: 'count', g: 2, title: '10 more, 10 less, 100 more',
-  tip: '10 more or less changes only the tens digit: 47 → 57. 100 more changes only the hundreds: 352 → 452. Watch 9s: 395 + 10 = 405.',
+  trick: ['10 more or less: only the tens change', '#342 + 10 = 352', '100 more: only the hundreds change', '#352 + 100 = 452', 'Watch out for a 9 in the tens', '#395 + 10 = 405'],
+  pic: () => C.flowHTML('342', [['+ 10', '352'], ['+ 100', '452']]),
   gen(d, R) {
     let v, k, more, cross = false;
     if (d === 2 && R.chance(.25)) {
@@ -269,7 +272,8 @@ C.defs(polish([
         tp(more ? v + k / 10 : v - k / 10, 'n_place', k + ' ' + (more ? 'more' : 'less') + ' changes the ' + place + ', not the ' + (k === 10 ? 'ones' : 'tens') + '.'), tp(more ? ans + k : ans - k, 'n_tenmore', 'Change it by just one ' + (k === 10 ? 'ten' : 'hundred') + '.')]) };
   } },
 { id: 'n_compare', s: 'count', g: 2, title: 'Biggest and smallest numbers',
-  tip: 'Compare numbers by their biggest place first. For the biggest number from some digits, put the biggest digit first: 4, 7, 2 makes 742.',
+  trick: ['Look at the biggest place first', 'The bigger digit there wins', '#742 > 427', 'Biggest number from some digits?', 'Put the biggest digit first', '#4, 7, 2 → 742'],
+  pic: () => C.flowHTML('4, 7, 2', [['biggest first', '742']]),
   gen(d, R) {
     if (d === 2 && R.chance(.4)) {
       const h = R.i(1, 9), less = R.chance(.5); let t2, o2, o, ans;
@@ -299,7 +303,8 @@ C.defs(polish([
       steps: [S('Make the ' + what + '. Which digit goes in the ' + place + ' place?', order[0]), S('The ' + what + ' starts with ' + order[0] + '. Which digit goes next?', order[1]), S(text, ans)], traps: traps(t) };
   } },
 { id: 'n_numline', s: 'count', g: 3, title: 'Read a number line',
-  tip: 'Find what each jump is worth before you count. From 0 to 100 in 4 equal jumps, each jump is 25.',
+  trick: ['Find what each jump is worth', 'Do that before you count', '0 to 100 in 4 equal jumps', '#100 ÷ 4 = 25', 'Each jump is 25'],
+  pic: () => C.hopsSVG(0, [25, 25, 25, 25]),
   gen(d, R) {
     let lo, step, lab, hi, told;
     if (d === 0) { told = true; if (R.chance(.5)) { step = 2; lab = 10; lo = R.i(0, 9) * 10; hi = lo + 20; } else { step = 10; lab = 50; lo = R.i(0, 4) * 100; hi = lo + 100; } }
@@ -316,7 +321,8 @@ C.defs(polish([
         d === 2 ? tp(fwd ? from + j * (hi - lo) / (gaps + 1) : null, 'n_numline', 'Count the spaces between the marks, not the marks.') : null]) };
   } },
 { id: 'n_round10', s: 'count', g: 3, title: 'Round to the nearest 10',
-  tip: 'Find the two tens the number is between, then look at the ones digit: 5 or more rounds up, 4 or less rounds down. 47 → 50, 43 → 40.',
+  trick: ['Find the two tens around the number', 'Look at the ones digit', '5 or more: round up', '4 or less: round down', '#47 → 50', '#43 → 40'],
+  pic: () => C.roundLine(40, 50, 47, 1),
   gen(d, R) {
     if (d === 0) { let v; do { v = R.i(11, 99); } while (v % 10 === 0 || v % 10 === 5); return roundProblem(v, 10, 'n_round10', true); }
     if (d === 1) { let v; do { v = R.i(101, 989); } while (v % 10 === 0); return roundProblem(v, 10, 'n_round10', true); }
@@ -326,7 +332,8 @@ C.defs(polish([
     return roundReverse(R.i(2, 49) * 10, 10, R.chance(.5), 'n_round10');
   } },
 { id: 'n_round100', s: 'count', g: 3, title: 'Round to the nearest 100',
-  tip: 'Find the two hundreds the number is between, then look only at the tens digit: 5 or more rounds up. 450 → 500, 449 → 400.',
+  trick: ['Find the two hundreds around the number', 'Look only at the tens digit', '5 or more: round up', '4 or less: round down', '#450 → 500', '#449 → 400'],
+  pic: () => C.roundLine(400, 500, 449, 10),
   gen(d, R) {
     if (d === 0) { let v; do { v = R.i(101, 989); } while (v % 100 === 0 || Math.floor(v / 10) % 10 === 5); return roundProblem(v, 100, 'n_round100', true); }
     if (d === 1) { let v; do { v = R.chance(.3) ? R.i(1, 9) * 100 + R.pick([45, 46, 47, 48, 49, 50, 51, 52]) : R.i(101, 989); } while (v % 100 === 0); return roundProblem(v, 100, 'n_round100', true); }
@@ -336,7 +343,8 @@ C.defs(polish([
     return roundReverse(R.i(2, 49) * 100, 100, R.chance(.5), 'n_round100');
   } },
 { id: 'n_estimate', s: 'count', g: 3, title: 'Estimate by rounding first', pre: ['a_split'],
-  tip: 'An estimate is a close answer you can find fast. Round each number first, then add or take away. 48 + 31 is about 50 + 30 = 80.',
+  trick: ['An estimate is a quick, close answer', 'Round each number first', 'Then add or take away', '#48 + 31', '#50 + 30 = 80', '48 + 31 is about 80'],
+  pic: () => C.flowHTML('48 + 31', [['round', '50 + 30'], ['add', '80']]),
   gen(d, R) {
     const to = d === 2 ? 100 : 10, r = x => Math.round(x / to) * to, ok = x => x % to !== to / 2 && x % to !== 0;
     let a, b, op;
@@ -352,7 +360,8 @@ C.defs(polish([
         tp(plus ? ra + ob : ra - ob, to === 10 ? 'n_round10' : 'n_round100', 'Check how ' + N(b) + ' rounds: look at the ' + (to === 10 ? 'ones' : 'tens') + ' digit.')]) };
   } },
 { id: 'n_big', s: 'count', g: 4, title: 'Place value up to a million',
-  tip: 'Every three places get a new name: ones, thousands. In 347,215 the 7 is in the thousands place, so it is worth 7,000.',
+  trick: ['Every 3 places get a new name', 'The names go: ones, thousands', '#347,215', 'The 7 is in the thousands place', 'The 7 is worth 7,000'],
+  pic: () => C.splitHTML('347,215', ['347 thousand', '215'], { op: '+' }),
   gen(d, R) {
     const kind = d === 0 ? 'worth5' : d === 1 ? R.pick(['worth6', 'build']) : R.pick(['thin', 'kth', 'cross']);
     if (kind === 'worth5' || kind === 'worth6') {
@@ -396,7 +405,8 @@ C.defs(polish([
       traps: traps([more ? tp(ans - 10 * k, 'a_regroup', '9 ' + pl + ' and 1 more make 10 ' + pl + ', which is one of the next place.') : tp(ans + 10 * k, 'a_borrow', 'There are no ' + pl + ' to take. Trade one from the next place first.'), tp(more ? v + k / 10 : v - k / 10, 'n_big', 'Change the ' + pl + ' place, not the place next to it.'), tp(more ? v + k * 10 : v - k * 10, 'n_big', 'Change the ' + pl + ' place, not the place next to it.')]) };
   } },
 { id: 'n_roundbig', s: 'count', g: 4, title: 'Round to 1,000 and 10,000',
-  tip: 'Same rule, bigger place: look at the digit just to the right. To the nearest 1,000, 4,628 → 5,000 because the hundreds digit is 6.',
+  trick: ['Same rounding rule, bigger place', 'Look at the next digit to the right', 'Nearest 1,000: look at the hundreds', 'The hundreds digit is 6', '6 is 5 or more: round up', '#4,628 → 5,000'],
+  pic: () => C.numLineSVG(4000, 5000, 100, [{ v: 4628, t: '4,628' }], 500),
   gen(d, R) {
     if (d === 0) { let v; do { v = R.i(1001, 9899); } while (v % 1000 === 0); return roundProblem(v, 1000, 'n_roundbig', true); }
     if (d === 1) { const to = R.pick([1000, 10000]); let v; do { v = R.i(10001, 98999); } while (v % to === 0); return roundProblem(v, to, 'n_roundbig', false); }
@@ -406,7 +416,8 @@ C.defs(polish([
     return roundReverse(R.i(2, 49) * 1000, 1000, R.chance(.5), 'n_roundbig');
   } },
 { id: 'n_times10', s: 'count', g: 4, title: '×10 and ÷10 move the digits', pre: ['m_xtens'],
-  tip: 'Times 10 moves every digit one place to the left, and a 0 fills the ones place: 34 × 10 = 340. Divide by 10 moves them back: 560 ÷ 10 = 56.',
+  trick: ['× 10: digits move one place left', 'A 0 fills the ones place', '#34 × 10 = 340', '÷ 10: digits move one place right', '#560 ÷ 10 = 56'],
+  pic: () => C.table([['34', '', '3', '4'], ['× 10', '3', '4', '0']]),
   gen(d, R) {
     const kind = d === 0 ? R.pick(['x10', 'd10']) : d === 1 ? R.pick(['x100', 'd100', 'zero']) : R.pick(['mx', 'md', 'x1000', 'd1000']);
     if (kind === 'x10' || kind === 'x100' || kind === 'zero' || kind === 'x1000') {
@@ -443,7 +454,8 @@ C.defs(polish([
   } },
 /* ======================= Adding & Taking Away ======================= */
 { id: 'a_bonds10', s: 'add', g: 2, title: 'Friends of 10',
-  tip: 'Pairs that make 10: 1 + 9, 2 + 8, 3 + 7, 4 + 6, 5 + 5. Know them by heart and every other shortcut gets faster.',
+  trick: ['These pairs make 10', '#1 + 9   2 + 8   3 + 7', '#4 + 6   5 + 5', 'Know them by heart', 'Every other trick gets faster'],
+  pic: () => C.tenFrame(7, 3),
   gen(d, R) {
     if (d === 0) { const a = R.i(1, 9), b = 10 - a;
       return { text: B(a + ' + ? = 10'), ans: b, vis: tenFrame(a),
@@ -468,7 +480,8 @@ C.defs(polish([
       traps: traps([tp(10 - t, 'n_place', 'You need ' + (10 - t) + ' tens, not ' + (10 - t) + ' ones.'), tp(b + 10, 'a_bonds10', 'Check the friend of ' + t + ' in tens.'), tp(b - 10, 'a_bonds10', 'Check the friend of ' + t + ' in tens.')]) };
   } },
 { id: 'a_make10', s: 'add', g: 2, title: 'Make a 10',
-  tip: 'Fill the bigger number up to 10 first, then add the rest. 8 + 5: 8 needs 2 to make 10, and 5 is 2 + 3, so 10 + 3 = 13.',
+  trick: ['Fill the bigger number up to 10', 'Then add the rest', '8 needs 2 to make 10', '#5 = 2 + 3', '#8 + 5 = 10 + 3 = 13'],
+  pic: () => C.flowHTML('8 + 5', [['+ 2', '10'], ['+ 3', '13']]),
   gen(d, R) {
     let a, b;
     if (d === 0) { a = 9; b = R.i(2, 9); } else if (d === 1) { a = R.i(6, 9); b = R.i(11 - a, 9); } else { a = R.i(1, 8) * 10 + R.i(5, 9); b = R.i(11 - a % 10, 9); }
@@ -480,7 +493,8 @@ C.defs(polish([
         tp(ans - 1, 'a_bonds10', 'Check the friends of 10: ' + (a % 10) + ' + ' + need + ' = 10.'), tp(ans + 1, 'a_bonds10', 'Check the friends of 10: ' + (a % 10) + ' + ' + need + ' = 10.'), tp(ans + 10, 'a_make10', 'Only one new ten is made.')]) };
   } },
 { id: 'a_doubles', s: 'add', g: 2, title: 'Doubles and near doubles',
-  tip: 'Doubles are easy to remember: 6 + 6 = 12. For neighbours, double the smaller one and add 1: 6 + 7 = 6 + 6 + 1 = 13.',
+  trick: ['Doubles are easy to remember', '#6 + 6 = 12', 'Numbers next to each other?', 'Double the smaller one', 'Then add 1', '#6 + 7 = 12 + 1 = 13'],
+  pic: () => C.flowHTML('6 + 7', [['double 6', '12'], ['+ 1', '13']]),
   gen(d, R) {
     if (d === 0) { const v = R.i(2, 10), w = v - 5;
       return { text: qq(v + ' + ' + v), ans: 2 * v,
@@ -504,7 +518,8 @@ C.defs(polish([
       traps: traps([tp(2 * v, 'a_doubles', 'That is the double. Add the 1 extra.'), tp(2 * v + 2, 'a_doubles', 'You doubled ' + (v + 1) + '. Take 1 away instead of adding it.'), tp(2 * v + 11, 'a_doubles', 'Check the doubled tens.')]) };
   } },
 { id: 'a_ten', s: 'add', g: 2, title: 'Add or take away 10', pre: ['n_place'],
-  tip: 'Adding 10 changes only the tens digit: 47 + 10 = 57. Taking away 10 makes the tens digit 1 smaller: 63 ' + MINUS + ' 10 = 53.',
+  trick: ['Adding 10 changes only the tens digit', '#47 + 10 = 57', 'Taking away 10?', 'The tens digit gets 1 smaller', '#57 − 10 = 47'],
+  pic: () => C.flowHTML('47', [['+ 10', '57'], ['− 10', '47']]),
   gen(d, R) {
     const plusMinus = (v, more) => {
       const t = Math.floor(v / 10) % 10, ans = more ? v + 10 : v - 10, expr = more ? add(v, 10) : sub(v, 10);
@@ -535,7 +550,8 @@ C.defs(polish([
       traps: traps([more ? tp(ans - 100, 'a_regroup', '9 tens and 1 more ten make 10 tens: one more hundred.') : tp(ans + 100, 'a_borrow', 'There are no tens to take. Trade a hundred for 10 tens first.'), tp(more ? v + 1 : v - 1, 'a_ten', 'Change the tens, not the ones.'), tp(more ? ans + 10 : ans - 10, 'a_ten', 'Change it by just one ten.')]) };
   } },
 { id: 'a_fives', s: 'add', g: 2, title: 'Adding and taking away 5s', pre: ['p_skip'],
-  tip: 'Two 5s make a 10. 35 + 5 = 40, and 45 + 15 is 40 + 10 plus one more 10 from 5 + 5: 60. To take 15, take 10, then 5.',
+  trick: ['Two 5s make a 10', '#35 + 5 = 40', '#40 + 10 + 10 = 60', 'Taking away 15?', 'Take away 10 first', 'Then take away 5'],
+  pic: () => C.splitHTML('45 + 15', ['40', '10', '5 + 5'], { op: '+' }),
   gen(d, R) {
     let a, b, plus;
     if (d === 0) { const c = R.i(0, 2); if (c === 0) { plus = true; a = R.i(1, 9) * 10 + 5; b = 5; } else if (c === 1) { plus = false; a = R.i(2, 10) * 10; b = 5; } else { plus = true; a = R.i(1, 8) * 10 + 5; b = 15; } }
@@ -558,7 +574,8 @@ C.defs(polish([
     return { text: qq(plus ? add(a, b) : sub(a, b)), ans, how, steps, traps: traps(t), howVis: hopsSVG(a, plus ? [bt, 5].filter(Boolean) : [-bt, -5].filter(Boolean)) };
   } },
 { id: 'a_plus9', s: 'add', g: 2, title: 'Add 9: add 10, take 1',
-  tip: 'Adding 9? Add 10, then take 1 away. 46 + 9: 46 + 10 = 56, take 1 → 55. Adding 19? Add 20 and take 1.',
+  trick: ['9 is 1 less than 10', 'Add 10 first', 'Then take 1 away', '#46 + 9 = 55', 'Adding 19? Add 20, take 1'],
+  pic: () => C.flowHTML('46 + 9', [['add 10', '56'], ['take 1', '55']]),
   gen(d, R) {
     const a = d === 0 ? R.i(11, 40) : d === 1 ? R.i(41, 89) : R.i(101, 480), b = d === 2 ? R.pick([9, 19, 29, 39]) : d === 1 ? R.pick([9, 9, 19]) : 9;
     const ten = b + 1, mid = a + ten, ans = a + b;
@@ -568,7 +585,8 @@ C.defs(polish([
       traps: traps([tp(mid, 'a_plus9', 'You added ' + ten + '. Now take the extra 1 away.'), tp(mid + 1, 'a_plus9', b + ' is 1 less than ' + ten + ', so take 1 away after adding ' + ten + ', do not add it.'), tp(ans - 10, 'a_ten', 'Check the tens: adding ' + b + ' makes the number bigger by almost ' + ten + '.'), tp(ans + 10, 'a_ten', 'Check the tens.')]) };
   } },
 { id: 'a_thinkadd', s: 'add', g: 2, title: 'Take away by thinking addition',
-  tip: 'Every take-away has an adding fact inside. 13 ' + MINUS + ' 8: think 8 + what = 13? 8 up to 10 is 2, 10 up to 13 is 3, so 5.',
+  trick: ['Every take-away hides an adding fact', '#13 − 8 = ?', 'Think: 8 + ? = 13', '8 up to 10 is 2', '10 up to 13 is 3', '#2 + 3 = 5'],
+  pic: () => C.hopsSVG(8, [2, 3]),
   gen(d, R) {
     if (d === 0) { const a = R.i(5, 10), b = R.i(1, a - 1), ans = a - b;
       return { text: qq(sub(a, b)), ans, how: ['Think: ' + b + ' + what = ' + a + '?', b + ' + ' + ans + ' = ' + a + ', so ' + sub(a, b) + ' = ' + B(ans) + '.'],
@@ -593,7 +611,8 @@ C.defs(polish([
       traps: traps([tp(Math.abs(c2 - b), 'a_thinkadd', 'The start must be bigger than ' + c2 + ', because something was taken away.'), tp(ans + 1, 'a_doubles', 'Check your adding fact.'), tp(ans - 1, 'a_doubles', 'Check your adding fact.')]) };
   } },
 { id: 'a_minus9', s: 'add', g: 2, title: 'Take away 9: take 10, add 1',
-  tip: 'Taking away 9? Take away 10, then give 1 back. 53 ' + MINUS + ' 9: 53 ' + MINUS + ' 10 = 43, add 1 → 44. Taking away 19? Take 20, give 1 back.',
+  trick: ['9 is 1 less than 10', 'Take away 10 first', 'Then give 1 back', '#53 − 9 = 44', 'Taking 19? Take 20, give 1 back'],
+  pic: () => C.flowHTML('53 − 9', [['take 10', '43'], ['add 1', '44']]),
   gen(d, R) {
     const b = d === 0 ? 9 : d === 1 ? R.pick([9, 19, 19]) : R.pick([9, 19, 29, 39]);
     const a = d === 0 ? R.i(15, 50) : d === 1 ? R.i(Math.max(51, b + 12), 99) : (R.chance(.3) ? R.i(1, 8) * 100 + R.i(0, 8) : R.i(120, 900));
@@ -605,7 +624,8 @@ C.defs(polish([
         Math.floor(a / 100) !== Math.floor(ans / 100) ? tp(ans + 100, 'a_borrow', 'You went back past a hundred, so the hundreds digit goes down by 1.') : null]) };
   } },
 { id: 'a_tens', s: 'add', g: 2, title: 'Add and take away tens',
-  tip: 'Adding tens changes the tens and leaves the ones alone. 47 + 30: 4 tens + 3 tens = 7 tens, so 77. For 87 + 30, 11 tens is 110, so 117.',
+  trick: ['Add the tens', 'The ones stay the same', '#40 + 30 = 70', '#47 + 30 = 77', '11 tens make 110', '#87 + 30 = 117'],
+  pic: () => C.hopsSVG(47, [10, 10, 10]),
   gen(d, R) {
     let a, b, plus, rev = false;
     if (d === 0) { plus = R.chance(.6); if (plus) { const t = R.i(1, 7); a = 10 * t + R.i(1, 9); b = R.i(1, 8 - t) * 10; } else { const t = R.i(3, 9); a = 10 * t + R.i(1, 9); b = R.i(1, t - 1) * 10; } }
@@ -625,7 +645,8 @@ C.defs(polish([
         Math.floor(a / 100) !== Math.floor(ans / 100) ? (plus ? tp(ans - 100, 'a_regroup', '10 tens make a hundred. Count it.') : tp(ans + 100, 'a_borrow', 'You went back past a hundred, so the hundreds digit goes down by 1.')) : null]) };
   } },
 { id: 'a_bond100', s: 'add', g: 2, title: 'Friends of 100',
-  tip: 'To make 100, the tens add up to 9 and the ones add up to 10. 63 + 37: 6 + 3 = 9 tens, and 3 + 7 = 10 ones.',
+  trick: ['To make 100:', 'The tens add up to 9', 'The ones add up to 10', '#63 + 37 = 100', '#6 + 3 = 9', '#3 + 7 = 10'],
+  pic: () => C.table([['', 'tens', 'ones'], ['63', '6', '3'], ['37', '3', '7'], ['add', '9', '10']]),
   gen(d, R) {
     const gen2 = (v, text) => { const t = Math.floor(v / 10), o = v % 10, ans = 100 - v;
       return { text, ans, howVis: hopsSVG(v, [10 - o, (9 - t) * 10].filter(Boolean)),
@@ -654,7 +675,8 @@ C.defs(polish([
     let v; do { v = R.i(11, 89); } while (v % 10 === 0); return gen2(v, B('100 = ? + ' + v));
   } },
 { id: 'a_regroup', s: 'add', g: 2, title: 'Trade 10 ones for a ten', pre: ['n_place'],
-  tip: '10 ones make 1 ten. 4 tens and 17 ones: trade 10 ones for a ten, so 5 tens and 7 ones = 57. This is what carrying means.',
+  trick: ['10 ones make 1 ten', '4 tens and 17 ones?', 'Trade 10 ones for a ten', 'Now 5 tens and 7 ones', '#50 + 7 = 57', 'This is called carrying'],
+  pic: () => C.flowHTML('4 tens 17 ones', [['trade', '5 tens 7 ones'], ['', '57']]),
   gen(d, R) {
     if (d === 0 || (d === 1 && R.chance(.5))) {
       const t = d === 0 ? R.i(1, 8) : R.i(1, 6), o = d === 0 ? R.i(11, 19) : R.i(20, 39), k = Math.floor(o / 10), r = o % 10, ans = 10 * t + o;
@@ -677,7 +699,8 @@ C.defs(polish([
       traps: traps([tp(ans - 10, 'a_regroup', 'The ' + oo + ' ones make one more ten. Count it.'), tp(ans - 100, 'a_regroup', 'The tens make one more hundred. Count it.'), tp(ans - 110, 'a_regroup', 'Both the ones and the tens need a trade.')]) };
   } },
 { id: 'a_split', s: 'add', g: 2, title: 'Add 2-digit numbers: tens, then ones',
-  tip: 'Keep the first number whole. Add the tens of the second number, then the ones. 47 + 36: 47 + 30 = 77, then 77 + 6 = 83.',
+  trick: ['Keep the first number whole', 'Add the tens of the second', 'Then add the ones', '#47 + 30 = 77', '#77 + 6 = 83'],
+  pic: () => C.hopsSVG(47, [30, 6]),
   gen(d, R) {
     let a, b;
     if (d === 0) { do { a = R.i(21, 75); b = R.i(11, 99 - a); } while (a % 10 + b % 10 >= 10 || b % 10 === 0 || b < 11); }
@@ -693,7 +716,8 @@ C.defs(polish([
     return { text: qq(add(a, b)), ans, how, steps, traps: traps(t), howVis: hopsSVG(a, [bt, bo]) };
   } },
 { id: 'a_borrow', s: 'add', g: 2, title: 'Trade a ten for 10 ones', pre: ['n_place'],
-  tip: 'When there are not enough ones, trade 1 ten for 10 ones. 53 is 5 tens and 3 ones, or 4 tens and 13 ones. This is what borrowing means.',
+  trick: ['Not enough ones?', 'Trade 1 ten for 10 ones', '53 is 5 tens and 3 ones', 'Or 4 tens and 13 ones', '#53 = 40 + 13', 'This is called borrowing'],
+  pic: () => C.flowHTML('5 tens 3 ones', [['trade 1 ten', '4 tens 13 ones']]),
   gen(d, R) {
     if (d === 0) { const t = R.i(2, 9), o = R.i(0, 9), v = 10 * t + o, c = R.chance(.6);
       return { text: c ? B(v + ' = ' + (t - 1) + ' tens and ? ones') : B(v + ' = ? tens and ' + (o + 10) + ' ones'), ans: c ? o + 10 : t - 1, vis: blocksSVG(0, t, o),
@@ -725,7 +749,8 @@ C.defs(polish([
       traps: traps([tp(o, 'a_borrow', 'One ten was traded too, so there are 10 more ones.'), tp(o + 1, 'a_borrow', 'One ten is 10 ones, not 1.'), tp(o + 100, 'a_borrow', 'Only one ten became ones.')]) };
   } },
 { id: 'a_countup', s: 'add', g: 2, title: 'Take away by counting up',
-  tip: 'To find how far apart two numbers are, start at the smaller one and hop up: to the next ten, then by tens, then the rest. 62 ' + MINUS + ' 38: 2 + 20 + 2 = 24.',
+  trick: ['Start at the smaller number', 'Hop up to the next ten', 'Hop by tens', 'Hop the rest', 'Add up the hops', '#2 + 20 + 2 = 24'],
+  pic: () => C.hopsSVG(38, [2, 20, 2]),
   gen(d, R) {
     let a, b;
     if (d === 0) { do { b = R.i(15, 88); a = b + R.i(3, 12); } while (Math.floor(a / 10) === Math.floor(b / 10) || b % 10 === 0 || a > 99); }
@@ -735,7 +760,8 @@ C.defs(polish([
     return countUpProblem(a, b, d);
   } },
 { id: 'a_subsplit', s: 'add', g: 3, title: 'Take away tens, then ones',
-  tip: 'Take away the tens first, then the ones. 85 ' + MINUS + ' 32: 85 ' + MINUS + ' 30 = 55, then 55 ' + MINUS + ' 2 = 53. If the ones run out, go back to the ten first.',
+  trick: ['Take away the tens first', 'Then take away the ones', '#85 − 30 = 55', '#55 − 2 = 53', 'Ones run out? Reach the ten first'],
+  pic: () => C.hopsSVG(85, [-30, -2]),
   gen(d, R) {
     let a, b;
     if (d === 0) { do { a = R.i(35, 99); b = R.i(12, a - 11); } while (b % 10 > a % 10 || b % 10 === 0); }
@@ -749,7 +775,8 @@ C.defs(polish([
       traps: traps([borrow ? tp(colSub(a, b), 'a_borrow', 'You took the smaller ones digit from the bigger one. Go back to the ten first.') : null, tp(mid + bo, 'a_subsplit', 'Take away the ' + bo + ' too, do not add it.'), tp(ans - 10, 'a_tens', 'Take away just ' + bt + '. Check the tens.'), borrow ? tp(ans + 10, 'a_borrow', 'Going back past a ten makes the tens digit one smaller.') : tp(ans + 10, 'a_tens', 'Take away all ' + bt + '. Check the tens.')]) };
   } },
 { id: 'a_compensate', s: 'add', g: 3, title: 'Round and adjust',
-  tip: 'Use a friendly number, then fix it. 47 + 29 = 47 + 30 ' + MINUS + ' 1 = 76. 63 ' + MINUS + ' 28 = 63 ' + MINUS + ' 30 + 2 = 35.',
+  trick: ['Use a friendly number', 'Then fix the extra', '47 + 29? Add 30, take 1', '#47 + 30 − 1 = 76', '63 − 28? Take 30, add 2', '#63 − 30 + 2 = 35'],
+  pic: () => C.flowHTML('47', [['+ 30', '77'], ['− 1', '76']]),
   gen(d, R) {
     let a, b, op;
     if (d === 0) { op = '+'; b = R.pick([19, 29, 39, 49, 18, 28, 38]); a = R.i(21, 79); }
@@ -759,7 +786,8 @@ C.defs(polish([
     return compProblem(a, b, op, Math.round(b / 10) * 10, 'a_compensate');
   } },
 { id: 'a_friendly', s: 'add', g: 3, title: 'Add in a smart order',
-  tip: 'You can add in any order. Find two numbers that make a 10 or a 100 and add those first. 7 + 6 + 3: 7 + 3 = 10, then 10 + 6 = 16.',
+  trick: ['You can add in any order', 'Find two numbers that make 10', 'Or two that make 100', 'Add those two first', '#7 + 3 = 10', '#10 + 6 = 16'],
+  pic: () => C.flowHTML('7 + 6 + 3', [['7 + 3 first', '10 + 6'], ['add', '16']]),
   gen(d, R) {
     let pairs, rest;
     if (d === 0) { const a = R.i(1, 9); pairs = [[a, 10 - a]]; rest = [R.i(2, 9)]; }
@@ -775,7 +803,8 @@ C.defs(polish([
       traps: traps([tp(ans - 10, 'a_regroup', 'A ten got lost. Check where the ones made a new ten.'), tp(ans + 10, 'a_regroup', 'You counted a ten twice.'), tp(ans - 1, 'a_bonds10', 'Check the friendly pair.'), tp(ans + 1, 'a_bonds10', 'Check the friendly pair.'), d === 2 ? tp(ans - 100, 'a_bond100', 'The friendly pair makes 100. Count it.') : null]) };
   } },
 { id: 'a_samediff', s: 'add', g: 3, title: 'Same-difference trick',
-  tip: 'Move both numbers by the same amount and the gap stays the same. 72 ' + MINUS + ' 38: add 2 to both, so 74 ' + MINUS + ' 40 = 34.',
+  trick: ['Move both numbers the same amount', 'The gap stays the same', 'Add 2 to both', '#72 − 38 = 74 − 40', '#74 − 40 = 34'],
+  pic: () => C.flowHTML('72 − 38', [['+ 2 to both', '74 − 40'], ['', '34']]),
   gen(d, R) {
     let a, b, F;
     if (d === 0) { b = R.i(1, 6) * 10 + 9; a = b + R.i(12, 50); F = b + 1; }
@@ -788,7 +817,8 @@ C.defs(polish([
       traps: traps([tp(a - F, 'a_samediff', 'You moved ' + N(b) + ' to ' + N(F) + '. Move ' + N(a) + ' by the same ' + kk + '.'), tp(ans + k, 'a_samediff', (up ? 'Add the same amount to' : 'Take the same amount from') + ' both numbers, not just one.'), tp(ans + 10, 'a_tens', 'Check the tens.'), tp(ans - 10, 'a_tens', 'Check the tens.')]) };
   } },
 { id: 'a_from100', s: 'add', g: 3, title: 'Take away from 100 and 1,000',
-  tip: 'From 100: the tens go to 9 and the ones go to 10. 100 ' + MINUS + ' 37 = 63 (3 + 6 = 9, 7 + 3 = 10). From 1,000: all to 9, the last to 10.',
+  trick: ['From 100: the tens make 9', 'The ones make 10', '#100 − 37 = 63', 'From 1,000: each digit makes 9', 'The last digit makes 10', '#1,000 − 347 = 653'],
+  pic: () => C.table([['', 'tens', 'ones'], ['37', '3', '7'], ['63', '6', '3'], ['add', '9', '10']]),
   gen(d, R) {
     if (d === 0) { const t = R.i(1, 9), b = 10 * t, ans = 100 - b;
       return { text: qq(sub(100, b)), ans, how: ['100 is 10 tens. ' + b + ' is ' + t + ' tens.', '10 tens ' + MINUS + ' ' + t + ' tens = ' + (10 - t) + ' tens = ' + B(ans) + '.'],
@@ -810,7 +840,8 @@ C.defs(polish([
       traps: traps([tp(ans + 100, 'a_from100', 'The hundreds go to 9, not 10.'), tp(ans + 10, 'a_from100', 'The tens go to 9, not 10.'), tp(ans - 1, 'a_from100', 'The last digit goes to 10, not 9.'), tp(colSub(1000, b), 'a_borrow', 'Use the 9s and the 10, not the smaller digit from the bigger one.')]) };
   } },
 { id: 'a_plus99', s: 'add', g: 3, title: 'Add and take away 99, 199, 999',
-  tip: '99 is 1 less than 100. 347 + 99: add 100 to get 447, then take 1 back: 446. 347 ' + MINUS + ' 99: take 100, give 1 back: 248.',
+  trick: ['99 is 1 less than 100', 'Adding 99? Add 100, take 1 back', '#347 + 99 = 446', 'Taking 99? Take 100, add 1 back', '#347 − 99 = 248'],
+  pic: () => C.flowHTML('347 + 99', [['add 100', '447'], ['take 1', '446']]),
   gen(d, R) {
     let a, b, op = R.chance(d === 0 ? .65 : .5) ? '+' : '−';
     if (d === 0) { b = R.pick([99, 99, 98, 101]); a = R.i(120, 850); }
@@ -822,7 +853,8 @@ C.defs(polish([
     return p;
   } },
 { id: 'a_3digit', s: 'add', g: 3, title: 'Add 3-digit numbers place by place', paper: true,
-  tip: 'Add the hundreds, the tens and the ones on their own, then put the three answers together. 478 + 365: 700 + 130 + 13 = 843.',
+  trick: ['Hundreds: 400 + 300 = 700', 'Tens: 70 + 60 = 130', 'Ones: 8 + 5 = 13', 'Put the three answers together', '#700 + 130 + 13 = 843'],
+  pic: () => C.splitHTML('478 + 365', ['700', '130', '13'], { op: '+' }),
   gen(d, R) {
     let a, b, ds;
     for (let k = 0; k < 50; k++) {
@@ -842,7 +874,8 @@ C.defs(polish([
         O >= 10 && Tt >= 100 ? tp(ans - 110, 'a_regroup', 'Both the ones and the tens made extra. Count them.') : null, tp(ans + 100, 'n_place', 'Check the hundreds.'), tp(ans + 10, 'a_split', 'Check the tens.')]) };
   } },
 { id: 'a_sub3', s: 'add', g: 3, title: 'Take away 3-digit numbers', paper: true,
-  tip: 'If every top digit is bigger, take away place by place. If not, count up from the smaller number: to the next ten, the next hundred, then the rest.',
+  trick: ['Each top digit bigger? Go place by place', 'If not, count up instead', 'Hop to the next ten', 'Hop to the next hundred', 'Hop the rest', '#2 + 60 + 212 = 274'],
+  pic: () => C.hopsSVG(238, [2, 60, 212]),
   gen(d, R) {
     let a, b;
     if (d === 0) {
@@ -866,7 +899,8 @@ C.defs(polish([
       traps: traps([tp(colSub(a, b), 'a_borrow', 'Taking the smaller digit from the bigger one in each place does not work here. Count up instead.')].concat(sizes.map(s => tp(ans - s, 'a_countup', 'Did you leave out a hop? Add every hop.')), [tp(ans + 10, 'a_countup', 'Check the hops.'), tp(ans + 100, 'a_countup', 'Check the hops.')])) };
   } },
 { id: 'a_thousands', s: 'add', g: 4, title: 'Add and take away thousands',
-  tip: 'Think in hundreds. 4,500 + 2,800 is 45 hundreds + 28 hundreds = 73 hundreds, which is 7,300.',
+  trick: ['Think in hundreds', '4,500 is 45 hundreds', '2,800 is 28 hundreds', '#45 + 28 = 73', '73 hundreds is 7,300'],
+  pic: () => C.flowHTML('4,500 + 2,800', [['in hundreds', '45 + 28'], ['add', '73 hundreds']]),
   gen(d, R) {
     let A, Bh, plus = R.chance(.5);
     for (let k = 0; k < 60; k++) {
@@ -885,7 +919,8 @@ C.defs(polish([
         tp(ans * 10, 'n_place', 'Count the zeros: hundreds end in two zeros.'), tp(ans / 10, 'n_place', 'Count the zeros: hundreds end in two zeros.'), tp(ans + 100, 'a_split', 'Check the hundreds.'), tp(ans - 100, 'a_split', 'Check the hundreds.')]) };
   } },
 { id: 'a_list', s: 'add', g: 4, title: 'Add a list fast',
-  tip: 'Before adding a long list, pair up numbers that make 10s or 100s. 23 + 45 + 17 + 15 = (23 + 17) + (45 + 15) = 40 + 60 = 100.',
+  trick: ['Adding a long list?', 'Pair numbers that make 10s or 100s', '#23 + 17 = 40', '#45 + 15 = 60', '#40 + 60 = 100'],
+  pic: () => C.splitHTML('23 + 45 + 17 + 15', ['23 + 17', '45 + 15'], { op: '+' }),
   gen(d, R) {
     let p, q, e = 0;
     if (d === 0) { const x = R.i(1, 9), y = R.i(1, 9); p = [x, 10 - x]; q = [y, 10 - y]; if (R.chance(.5)) e = R.i(2, 9); }
@@ -902,10 +937,12 @@ C.defs(polish([
   } },
 /* ======================= Patterns ======================= */
 { id: 'p_skip', s: 'pat', g: 2, title: 'Skip count by 2s, 5s and 10s',
-  tip: 'Skip counting adds the same jump every time. Counting by 10s, the ones digit never changes. By 5s it goes 5, 0, 5, 0. By 2s from 0: 0, 2, 4, 6, 8.',
+  trick: ['Add the same jump every time', 'By 10s: the ones digit stays', '#3, 13, 23, 33', 'By 5s: the end goes 5, 0', 'By 2s: 0, 2, 4, 6, 8'],
+  pic: () => C.hopsSVG(3, [10, 10, 10]),
   gen(d, R) { return skipProblem(R.pick([2, 5, 10]), d, R, 'p_skip'); } },
 { id: 'p_oddeven', s: 'pat', g: 2, title: 'Odd and even: look at the last digit',
-  tip: 'Only the ones digit matters. Ends in 0, 2, 4, 6 or 8: even. Ends in 1, 3, 5, 7 or 9: odd. So 347 is odd and 348 is even.',
+  trick: ['Look only at the ones digit', 'Even ends: 0, 2, 4, 6, 8', 'Odd ends: 1, 3, 5, 7, 9', '347 ends in 7: odd', '348 ends in 8: even'],
+  pic: () => '<div style="display:grid;gap:8px">' + C.flowHTML('347', [['ones: 7', 'odd']]) + C.flowHTML('348', [['ones: 8', 'even']]) + '</div>',
   gen(d, R) {
     const par = v => v % 2 ? 'odd' : 'even';
     if (d < 2) {
@@ -938,7 +975,8 @@ C.defs(polish([
       traps: traps([tp(cnt + 1, 'p_oddeven', '"Between" does not count ' + a + ' and ' + b + ' themselves.'), tp(cnt - 1, 'p_oddeven', 'Count both ' + e1 + ' and ' + e2 + '.'), tp(b - a - 1, 'p_oddeven', 'Count only the even numbers, every other one.'), tp(b - a, 'p_oddeven', 'Count only the even numbers, every other one.')]) };
   } },
 { id: 'p_hundred', s: 'pat', g: 2, title: 'Hundred chart moves', pre: ['n_tenmore'],
-  tip: 'On a hundred chart, one row down is +10 and one row up is ' + MINUS + '10. Right is +1, left is ' + MINUS + '1. Down and right is +11; down and left is +9.',
+  trick: ['Down a row: + 10', 'Up a row: − 10', 'Right: + 1, left: − 1', 'Down and right: + 11', '#34 + 11 = 45', 'Down and left: + 9'],
+  pic: () => C.chartSVG(34, 45),
   gen(d, R) {
     const okSide = (s, side) => { const col = (s - 1) % 10; return col + side >= 0 && col + side <= 9; };
     if (d === 0) { const dir = R.pick(['below', 'above', 'right', 'left']); let s; do { s = R.i(12, 89); } while (s % 10 === 0 || s % 10 === 1);
@@ -964,10 +1002,12 @@ C.defs(polish([
       traps: traps([tp(s + down + side * 10, 'p_hundred', 'Rows change the tens (10 each); squares change the ones (1 each).'), tp(mid, 'p_hundred', 'Now move the squares too.'), tp(s + side, 'p_hundred', 'Move the rows too.'), tp(mid - side, 'p_hundred', 'Right is + and left is ' + MINUS + '.')]) };
   } },
 { id: 'p_skip2', s: 'pat', g: 3, title: 'Skip count by 3s, 4s, 25s, 100s',
-  tip: '3s: 3, 6, 9, 12, 15. 4s: 4, 8, 12, 16, 20. 25s go 25, 50, 75, 100, like quarters. 100s change only the hundreds digit. You can count back too.',
+  trick: ['By 3s: 3, 6, 9, 12, 15', 'By 4s: 4, 8, 12, 16, 20', 'By 25s: like quarters', '#25, 50, 75, 100', 'By 100s: only the hundreds change', 'You can count back too'],
+  pic: () => C.hopsSVG(0, [25, 25, 25, 25]),
   gen(d, R) { return skipProblem(R.pick(d === 0 ? [3, 4, 100] : [3, 4, 25, 100]), d, R, 'p_skip2'); } },
 { id: 'p_rule', s: 'pat', g: 3, title: 'Same-jump patterns',
-  tip: 'Find the jump between two numbers side by side, check it on the next pair, then use it to fill the gap. Jumps can go down too.',
+  trick: ['Find the jump between next-door numbers', 'Check the jump on the next pair', 'Use the jump to fill the gap', '#22 + 4 = 26', 'Jumps can go down too'],
+  pic: () => C.flowHTML('14', [['+ 4', '18'], ['+ 4', '22'], ['+ 4', '26']]),
   gen(d, R) {
     if (d === 2 && R.chance(.35)) { const j = R.i(2, 9), s0 = R.i(5, 60), seq = [0, 1, 2, 3, 4].map(i => s0 + i * j), gap = 3 * j;
       return { text: 'Two numbers are missing. What number goes in the ' + B('first') + ' box?', vis: seqHTML([seq[0], null, null, seq[3], seq[4]]), ans: seq[1],
@@ -983,7 +1023,8 @@ C.defs(polish([
     return jumpProblem(seq, miss, 'p_rule');
   } },
 { id: 'p_grow', s: 'pat', g: 3, title: 'Growing patterns',
-  tip: 'Not every pattern adds the same jump. Write the jumps: +1, +2, +3, +4. If they grow, keep them growing the same way.',
+  trick: ['Not every pattern adds the same jump', 'Write down the jumps', '#1, 2, 4, 7, 11', '#+1, +2, +3, +4', 'Keep the jumps growing the same way', '#11 + 5 = 16'],
+  pic: () => C.hopsSVG(1, [1, 2, 3, 4]),
   gen(d, R) {
     const kind = d === 0 ? 'g1' : d === 1 ? R.pick(['g1', 'g2', 'dbl']) : R.pick(['g2', 'g3', 'far']);
     if (kind === 'dbl') { let v = R.i(1, 6); const seq = []; for (let i = 0; i < 5; i++) { seq.push(v); v *= 2; } const miss = R.pick([3, 4]), prev = seq[miss - 1], ans = seq[miss];
@@ -1006,7 +1047,8 @@ C.defs(polish([
       traps: traps([tp(prev + jm - g, 'p_rule', 'The jumps are not all the same: each one grows by ' + g + '.'), tp(ans + g, 'p_grow', 'Check how much the jump grows each time.'), tp(ans - 1, 'p_grow', 'Check the jump into the box.'), tp(ans + 1, 'p_grow', 'Check the jump into the box.')]), key: 'gg' + show.join(',') + miss };
   } },
 { id: 'p_machine', s: 'pat', g: 3, title: 'Rule machines',
-  tip: 'A number goes in, the machine changes it, a new number comes out. Guess a rule from the first pair, check it on every pair, then use it.',
+  trick: ['A number goes in', 'The machine changes the number', 'A new number comes out', 'Guess a rule from the first pair', 'Check the rule on every pair', 'Then use the rule'],
+  pic: () => C.ioTable([[2, 5], [3, 6], [5, 8]], [7, 10]),
   gen(d, R) {
     let kind, k;
     if (d === 0) { kind = R.chance(.6) ? 'add' : 'sub'; k = R.i(2, 10); }
@@ -1031,7 +1073,8 @@ C.defs(polish([
         tp(kind === 'mul' ? out + k : out + 1, 'p_machine', kind === 'mul' ? 'Check your times fact: ' + x + ' × ' + k + '.' : 'Check the rule on the new number.'), tp(kind === 'mul' ? out - k : out - 1, 'p_machine', kind === 'mul' ? 'Check your times fact: ' + x + ' × ' + k + '.' : 'Check the rule on the new number.')]), key: 'pm' + rows.join(';') + '|' + x };
   } },
 { id: 'p_evenrules', s: 'pat', g: 4, title: 'Odd and even rules',
-  tip: 'Odd + odd = even, even + even = even, odd + even = odd. A product is odd only when every number in it is odd: odd × odd = odd.',
+  trick: ['Odd + odd = even', 'Even + even = even', 'Odd + even = odd', 'Multiply: odd only if all are odd', '#3 × 5 = 15'],
+  pic: () => C.table([['odd + odd', 'even'], ['even + even', 'even'], ['odd + even', 'odd'], ['odd × odd', 'odd']]),
   gen(d, R) {
     if (d === 2 && R.chance(.35)) {
       let list; do { list = [0, 0, 0, 0].map(() => R.i(11, 60)); } while (new Set(list).size < 4 || list.filter(x => x % 2).length !== 2);
@@ -1062,7 +1105,8 @@ C.defs(polish([
         tp(items.filter(x => isW(x.wrongP)).length, 'p_evenrules', 'Odd × odd is odd. Only an even number in a product makes it even.'), tp(ans + 1, 'p_oddeven', 'Check each answer\'s ones digit.')]), key: 'er' + want + items.map(x => x.txt).join('|') };
   } },
 { id: 'p_shapes', s: 'pat', g: 4, title: 'Growing shapes', pre: ['m_x2510'],
-  tip: 'Find what is added each step and what never changes. If each step adds 3 dots and 1 dot stays, step 10 has 3 × 10 + 1 = 31 dots.',
+  trick: ['Find what is added each step', 'Find what never changes', 'Each step adds 3 dots', '1 dot always stays', 'For step 10:', '#3 × 10 + 1 = 31'],
+  pic: () => shapeSVG(3, 1, [1, 2, 3]),
   gen(d, R) {
     const a = d === 0 ? R.i(1, 3) : R.i(2, 4), b = d === 0 ? R.i(0, 2) : R.i(0, 4); if (a + b < 2) return null;
     const f = n => a * n + b, pic = shapeSVG(a, b, [1, 2, 3]);
@@ -1079,7 +1123,8 @@ C.defs(polish([
       traps: traps([b ? tp(n * (a + b), 'p_shapes', 'Only the rows grow. The ' + b + ' dots on the left stay the same.') : null, b ? tp(a * n, 'p_shapes', 'Add the ' + b + ' ' + plural(b, 'dot') + ' that never change.') : null, tp(ans + a, 'p_rule', 'Count the jumps from step 1 to step ' + n + ' again.'), tp(ans - a, 'p_rule', 'Count the jumps from step 1 to step ' + n + ' again.')]) };
   } },
 { id: 'p_twostep', s: 'pat', g: 5, title: 'Two-step rules',
-  tip: 'Some rules have two steps, like × 2 then + 1. Do them in order. To go backwards, undo the last step first: ' + MINUS + ' 1, then ÷ 2.',
+  trick: ['Some rules have two steps', 'Do the steps in order', '#5 × 2 + 1 = 11', 'Going backwards?', 'Undo the last step first', '#(11 − 1) ÷ 2 = 5'],
+  pic: () => '<div style="display:grid;gap:8px">' + C.flowHTML('5', [['× 2', '10'], ['+ 1', '11']]) + C.flowHTML('11', [['− 1', '10'], ['÷ 2', '5']]) + '</div>',
   gen(d, R) {
     const k = R.i(2, d === 0 ? 5 : 9), c = R.pick([1, 2, 3, 4, 5, 10, -1, -2]), sg = c > 0 ? '+ ' + c : MINUS + ' ' + (-c), f = x => k * x + c, rule = '× ' + k + ', then ' + sg;
     if (d === 0) { const x = R.i(2, 10), kx = k * x, ans = f(x); if (ans < 0) return null;
@@ -1102,7 +1147,8 @@ C.defs(polish([
       traps: traps([tp(out % k === 0 ? out / k - c : null, 'p_twostep', 'Undo in reverse order: undo the ' + (c > 0 ? '+' : MINUS) + ' step first, then the ×.'), tp(f(out), 'p_twostep', 'This asks what went in. Work backwards.'), tp(out - c, 'p_twostep', 'Undo the × step too.'), tp(x + 1, 'm_divfam', 'Check: ' + k + ' × your answer ' + sg + ' should make ' + out + '.')]), key: 'ts2' + rule + out + table };
   } },
 { id: 'p_squares', s: 'pat', g: 5, title: 'Square numbers and odd jumps', pre: ['m_squares'],
-  tip: 'Square numbers are 1, 4, 9, 16, 25 (1 × 1, 2 × 2, 3 × 3...). The jumps are the odd numbers 3, 5, 7, 9. From 20 × 20 = 400, 21 × 21 = 400 + 20 + 21.',
+  trick: ['Square numbers: 1, 4, 9, 16, 25', 'Each is a number times itself', 'The jumps are the odd numbers', '#20 × 20 = 400', '21 × 21? Add 20 and 21', '#400 + 20 + 21 = 441'],
+  pic: () => C.hopsSVG(1, [3, 5, 7, 9]),
   gen(d, R) {
     if (d < 2) { const s0 = d === 0 ? R.i(1, 5) : R.i(4, 9), seq = [0, 1, 2, 3, 4].map(i => (s0 + i) * (s0 + i)), miss = d === 0 ? R.pick([3, 4]) : R.i(2, 4), prev = seq[miss - 1], jm = seq[miss] - prev, ans = seq[miss];
       return { text: 'What number goes in the box?', vis: seqHTML(seq.map((x, i) => i === miss ? null : x)), ans,
@@ -1116,7 +1162,8 @@ C.defs(polish([
       traps: traps([tp(up ? nn + m : nn - n, 'p_squares', 'The jump is both numbers added: ' + Math.min(n, m) + ' + ' + Math.max(n, m) + '.'), tp(up ? nn + 2 * n : nn - 2 * n, 'p_squares', 'The jump is ' + Math.min(n, m) + ' + ' + Math.max(n, m) + ', which is 1 more than ' + (2 * Math.min(n, m)) + '.'), tp(up ? nn + 1 : nn - 1, 'p_squares', 'The gap between squares grows: it is not just 1.'), tp(n * m, 'm_squares', 'That is ' + n + ' × ' + m + '. A square is a number times itself.')]) };
   } },
 { id: 'p_triangle', s: 'pat', g: 5, title: 'Triangle numbers',
-  tip: 'Triangle numbers are 1, 3, 6, 10, 15: the jumps are +2, +3, +4, +5. The 10th is 1 + 2 + ... + 10 = 10 × 11 ÷ 2 = 55.',
+  trick: ['Triangle numbers: 1, 3, 6, 10, 15', 'The jumps are +2, +3, +4, +5', 'The 10th: add 1 up to 10', '#1 + 2 + ... + 10', '#10 × 11 ÷ 2 = 55'],
+  pic: () => C.hopsSVG(1, [2, 3, 4, 5]),
   gen(d, R) {
     const T = n => n * (n + 1) / 2;
     if (d === 0 || (d === 1 && R.chance(.5))) { const k0 = d === 0 ? R.i(1, 5) : R.i(3, 8), seq = [0, 1, 2, 3, 4].map(i => T(k0 + i)), miss = d === 0 ? R.pick([3, 4]) : R.i(2, 4), prev = seq[miss - 1], jm = seq[miss] - prev, ans = seq[miss];
