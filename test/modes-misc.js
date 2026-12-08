@@ -198,7 +198,8 @@ const LAPTOP = { width: 1280, height: 720 }, PHONE = { width: 390, height: 664, 
     await tap(p, '#ldHelpBtn'); s = await ldState(p);
     check(s.lv === 1 && await p.evaluate(() => !!document.querySelector('#ldNote .ld-hint') && !!document.querySelector('#ldNote .ld-dia')), 'Help: another brings the hint and its picture');
     await tap(p, '#ldHelpBtn'); s = await ldState(p);
-    check(s.lv === 1 && await p.evaluate(a => { const f = document.querySelector('#ldNote .feedback'); return !!f && new RegExp('Type ' + a + '\\b|write 0').test(f.textContent); }, s.ans), 'Help: with lots of help already, it works the step out');
+    /* the words only (the box's first part): the picture of the hops that comes after them has numbers of its own */
+    check(s.lv === 1 && await p.evaluate(a => { const f = document.querySelector('#ldNote .feedback > div'); return !!f && new RegExp('Type ' + a + '\\b|write 0').test(f.textContent) && !document.querySelector('#ldNote .ld-hint'); }, s.ans), 'Help: with lots of help already, it works the step out, in one box');
     const dn = await ldSolve(p, 'tap'); check(dn && dn.phase === 'done' && dn.lv === 1 && await p.evaluate(() => /tricky/.test(document.querySelector('#ldNote').textContent)), 'Help: a problem done with Help does not count as no mistakes');
     await tap(p, '#ldStop');
     await start({ un: 4, lv: 3 });

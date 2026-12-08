@@ -544,6 +544,9 @@ sup{font-size:.62em;line-height:0}
 /* long division: a full-screen sheet that grows down as she works, with the keypad below it (beside it on a wide screen) */
 #ldPlayPane:not([hidden]){position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;max-width:1100px;margin:0 auto}
 #ldPlayPane .play-top{margin:0;flex-wrap:nowrap}
+#ldProg{display:grid;line-height:1.2}
+#ldProg small{font-size:.7rem;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+#ldProg b{font-size:1rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
 .ld-help{display:inline-flex;align-items:center;gap:2px;margin-left:auto;font-weight:700;font-size:.8rem;color:var(--ink-soft);white-space:nowrap}
 .ld-dots{display:inline-flex;gap:3px;margin-right:6px;vertical-align:middle}
 .ld-dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--accent-ink);box-sizing:border-box}
@@ -608,6 +611,8 @@ sup{font-size:.62em;line-height:0}
 .ld-fine{margin:0;text-align:center;font-size:.8rem;font-weight:400;color:var(--ink-soft)}
 /* a short phone: the note under the work is set a little tighter, so the hint and its picture stay in view */
 @media (max-height:620px){#ldPlayPane:not([hidden]){padding-top:6px;gap:6px}.ld-grid{gap:6px}.card.ld-panel{padding:8px;gap:6px}.ld-note{gap:6px;margin:2px auto 4px}.ld-q{font-size:1rem}.ld-hint,#ldNote .feedback{font-size:.85rem;padding:6px 8px;line-height:1.35}.ld-dia{margin-top:3px}}
+/* a phone up to 700px tall: the note sits a little tighter and the keys are a little shorter, so the lines a step works with stay on the screen with the hint and its picture */
+@media (max-height:700px) and (max-width:899px){.ld-note{gap:6px;margin:2px auto 4px}.ld-hint,#ldNote .feedback{padding:6px 8px}.ld-dia{margin-top:3px}#ldPlayPane .key{min-height:40px}}
 @media (max-height:640px){#ldPlayPane .key{min-height:38px}#ldPlayPane .kp,#ldPlayPane .kp-keys{gap:5px}}
 @media (max-width:480px){.ld-help span{display:none}}
 @media (max-width:400px){.ld-steps span b{display:none}.ld-steps span{font-size:.64rem}}
@@ -639,11 +644,13 @@ sup{font-size:.62em;line-height:0}
 .ld-dia .area{fill:color-mix(in srgb,var(--sky) 18%,transparent);stroke:var(--sky-ink);stroke-width:2}
 .ld-dia .area.b{fill:color-mix(in srgb,var(--accent) 14%,transparent);stroke:var(--accent-ink)}
 .ld-dia .in{font:700 11px var(--font);fill:var(--ink);text-anchor:middle}
-.ld-dia .hl2{font:700 11px var(--font);fill:var(--good-ink);text-anchor:middle}
+.ld-dia .hl2,.ld-dia .hn{font:700 11px var(--font);fill:var(--good-ink);text-anchor:middle}
+.ld-dia .hn.over{fill:var(--bad-ink)}
 .ld-cyc{max-width:420px}
 .ld-cyc .nd{fill:var(--surface-2);stroke:var(--accent-ink);stroke-width:2}
-.ld-cyc .ni{font:700 15px var(--display);fill:var(--accent-ink);text-anchor:middle}
-.ld-cyc .nt{font:400 9.5px var(--font);fill:var(--ink);text-anchor:middle}
+.ld-cyc .ni{font:700 16px var(--display);fill:var(--accent-ink)}
+.ld-cyc .nt{font:700 13.5px var(--font);fill:var(--ink);text-anchor:middle}
+.ld-cyc .nc{font:400 11.5px var(--font);fill:var(--ink);text-anchor:middle}
 .ld-cyc .cy{fill:none;stroke:var(--ink-soft);stroke-width:2}
 .ld-cyc .hd.cy{fill:var(--ink-soft);stroke:none}
 .ld-meter{display:grid;gap:4px}

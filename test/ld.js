@@ -71,7 +71,8 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
       return { keys, tgt: !!r && r.top >= W.top - 1 && r.bottom <= W.bottom + 1 && (sticky || r.top >= hd.bottom - 2), page: document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1,
         steps: !document.querySelector('#ldSteps').hidden, q: !!document.querySelector('#ldNote .ld-q'), hint: !!document.querySelector('#ldNote .ld-hint'), dia: document.querySelectorAll('#ldNote .ld-dia').length,
         arB: !!document.querySelector('.ld-ar .now'), arM: document.querySelectorAll('.ld-ar .mul').length, quiet: !!(t && t.classList.contains('quiet')), hl: document.querySelectorAll('.ld-c.hl').length,
-        fb: (document.querySelector('#ldNote .feedback') || {}).textContent || '', tag: document.querySelectorAll('.ld-tag').length, typed: t ? t.textContent.replace(/\s/g, '') : '' }; });
+        fb: (document.querySelector('#ldNote .feedback') || {}).textContent || '', tag: document.querySelectorAll('.ld-tag').length, typed: t ? t.textContent.replace(/\s/g, '') : '',
+        hn: document.querySelectorAll('#ldNote .ld-dia .hn').length, cu: document.querySelectorAll('#ldNote .ld-dia .hl2').length, qt: (document.querySelector('#ldNote .ld-q') || {}).textContent || '', prog: document.querySelector('#ldProg').textContent }; });
     let steps = 0, shot = 0, plan = 'miss2', helpDone = false, seen = { D: 0, M: 0, S: 0, B: 0, A: 0 }, results = 0;
     /* session 1: problem 1 has two misses in a row on its first Divide; problems 2-4 have none (help goes 1 → 2 → 3 → 4)
        session 2 (Keep going): on her own, one miss brings help back; then Help; then Stop */
@@ -105,7 +106,10 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
       seen[s.op]++;
       if (s.lv === 1 && !s.tries) {
         check(L.q && L.hint && (L.steps || s.op === 'A'), `${name}: lots of help: question, hint, step names (${s.op})`);
-        if (s.op === 'D') check(L.dia === 1, `${name}: lots of help: a hops picture for Divide (${L.dia})`);
+        if (s.op === 'D') check(L.dia === 1 && L.hn === s.ans, `${name}: lots of help: a hops picture for Divide, each hop that fits with its number (${L.dia} picture, ${L.hn} numbers for ${s.ans})`);
+        if (s.op === 'D' && s.si === 0) check(/Start on the left|so start with/.test(L.qt), `${name}: lots of help: the first Divide says where to start (${L.qt})`);
+        if (s.op === 'D') check(L.prog.includes(`${s.N.toLocaleString('en-US')} ÷ ${s.v}`), `${name}: the top bar names the problem (${L.prog})`);
+        if (s.op === 'S' && s.ans > 0 && s.ans <= 10 && s.prod > 0) check(L.cu === s.ans, `${name}: lots of help: Subtract counts up in numbered hops (${L.cu} for ${s.ans})`);
         if (s.op === 'M' && s.ans > 0) check(L.arM >= 2, `${name}: lots of help: arrows from the top digit and the divisor to the product (${L.arM})`);
         if (s.op === 'B') check(L.arB, `${name}: lots of help: an arrow brings the digit down`);
         if (s.op === 'A') check(L.tag === 2, `${name}: lots of help: the answer and what is left over are labelled`);
@@ -121,11 +125,11 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
       if (plan === 'miss2' && s.op === 'D' && s.i === 0) {
         await type(String(s.ans + 1)); await (await p.$('#ldCheck')).click(); await wait(200);
         let M = await look();
-        check(/past/.test(M.fb) && M.dia === 1, `${name}: a first miss explains with a picture of her hops (${M.fb} / ${M.dia})`);
+        check(/past/.test(M.fb) && M.dia === 1 && M.hn === s.ans + 1 && !M.hint, `${name}: a first miss explains with a picture of her hops, numbered, and the general hint steps aside (${M.fb} / ${M.dia} / ${M.hn} / ${M.hint})`);
         if (shots) await p.screenshot({ path: path.join(shots, name + '-ld-miss1.png') });
         await type(String(s.ans + 2)); await (await p.$('#ldCheck')).click(); await wait(200);
         M = await look(); const lv = (await st()).lv;
-        check(/together/.test(M.fb) && lv === 1, `${name}: a second miss in a row works the step out, with lots of help (${M.fb})`);
+        check(/together/.test(M.fb) && lv === 1 && M.dia === 1 && !M.hint, `${name}: a second miss in a row works the step out with the picture of the hops that fit, in one box (${M.fb} / ${M.dia} / ${M.hint})`);
         if (shots) await p.screenshot({ path: path.join(shots, name + '-ld-miss2.png') });
         plan = 'clean';
       }
@@ -198,8 +202,10 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
           tgt: !!r && r.top >= W.top - 1 && r.bottom <= W.bottom + 1 && (pinned || r.top >= hd.bottom - 2), page: document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1,
           wide: sh.left >= W.left - 1 && sh.right <= W.right + 1 && (!nr || (nr.left >= W.left - 1 && nr.right <= W.right + 1)), noteTop: !first || inView(first), noteFull: !nr || nr.bottom <= W.bottom + 1, fbTop: !fr || inView(fr), fbFull: !fr || fr.bottom <= W.bottom + 1,
           dia: document.querySelectorAll('#ldNote .ld-dia').length, cut: nr ? Math.round(nr.bottom - W.bottom) : 0, workH: Math.round(W.height),
+          lit: [...document.querySelectorAll('#ldSheet .ld-c.hl:not(.r1):not(.r2)')].every(c => { const b = c.getBoundingClientRect(); return b.top >= hd.bottom - 2 && b.bottom <= W.bottom + 1; }), arB: !!q('.ld-ar .now'), both: !!fb && !!q('#ldNote .ld-hint'),
+          small: (() => { const d = q('#ldNote .ld-dia'); if (!d) return 1; const b = d.getBoundingClientRect(), vb = d.viewBox.baseVal; return b.height / (vb.height * b.width / vb.width); })(),
           half: [...document.querySelectorAll('#ldSheet .ld-c:not(.r1):not(.r2), #ldSheet .ld-in:not(.r1)')].some(c => { const b = c.getBoundingClientRect(); return b.top < hd.bottom - 2 && b.bottom > hd.bottom + 2; }) }; });
-      const tally = { steps: 0, cut: {}, worst: 0, workH: 0 };
+      const tally = { steps: 0, cut: {}, worst: 0, workH: 0, small: 0, smallest: 1 }, smaller = L => { if (L.small < 0.99) { tally.small++; tally.smallest = Math.min(tally.smallest, L.small); } };
       for (let kind = 0; kind < 9; kind++) for (const lv0 of [1, 4]) {
         await p.evaluate((kind, lv) => { const m = window.__mw; m.saves[m.player].ld = { t: Date.now(), un: 8, lv, cs: 0, h: [] }; m.openLD(); document.querySelectorAll('#ldStages button')[kind].click(); document.querySelector('#ldGo').click(); }, kind, lv0);
         await wait(60);
@@ -215,6 +221,9 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
           check(L.wide, `the work is no wider than its card (${tag})`);
           check(L.noteTop, `the question is in view (${tag})`);
           check(!L.half, `no line of the work is half hidden under the pinned rows (${tag})`);
+          check(L.lit, `the numbers the step works with are in view (${tag})`);
+          if (s.lv === 1 && s.op === 'B') check(L.arB, `lots of help: the arrow that brings the digit down is drawn (${tag})`);
+          smaller(L);
           if (!L.noteFull) { const key = 'level ' + s.lv + ' ' + s.op; tally.cut[key] = (tally.cut[key] || 0) + 1; tally.worst = Math.max(tally.worst, L.cut); }
           if (shots && (kind === 8 || kind === 3) && s.lv === 1 && !shot[s.op] && (name === 'phoneS' || name === 'laptopS' || name === 'tabletP')) { shot[s.op] = 1; await p.screenshot({ path: path.join(shots, `sweep-${name}-k${kind + 1}-${s.op}.png`) }); }
           const right = s.op === 'A' ? (s.r ? `${s.q}r${s.r}` : String(s.q)) : String(s.ans);
@@ -223,6 +232,10 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
             await type(wrong); await (await p.$('#ldCheck')).click(); await wait(40);
             const M = await look(), s2 = await st();
             check(M.fbTop, `after a miss, what went wrong is in view (${tag})`);
+            check(M.lit, `after a miss, the numbers the step works with are in view (${tag})`);
+            check(!M.both, `after a miss, one box: what went wrong, without the general hint under it (${tag})`);
+            if (s.op === 'B') check(M.arB, `after a miss on Bring down, the arrow is drawn (${tag})`);
+            smaller(M);
             check(M.tgt && M.keys && M.page && M.wide, `after a miss, the place to type and the keys are still in view (${tag})`);
             check(s2.lv === Math.max(1, s.lv - 1), `a miss brings back one level of help (${tag}: ${s.lv} to ${s2.lv})`);
             if (!M.fbFull) { const key = 'after a miss, level ' + s2.lv + ' ' + s.op; tally.cut[key] = (tally.cut[key] || 0) + 1; tally.worst = Math.max(tally.worst, M.cut); }
@@ -237,7 +250,7 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
         await p.evaluate(() => document.querySelector('#ldStop').click()); await wait(30);
       }
       const cuts = Object.entries(tally.cut).map(([k, c]) => `${k}: ${c}`).join(', ');
-      console.log(`  ${name} (${vp.width}×${vp.height}, ${scheme}, work area ${tally.workH}px tall): ${tally.steps} steps; the end of the note was below the view on ${Object.values(tally.cut).reduce((a, b) => a + b, 0)}${cuts ? ' (' + cuts + '; worst ' + tally.worst + 'px)' : ''}`);
+      console.log(`  ${name} (${vp.width}×${vp.height}, ${scheme}, work area ${tally.workH}px tall): ${tally.steps} steps; the end of the note was below the view on ${Object.values(tally.cut).reduce((a, b) => a + b, 0)}${cuts ? ' (' + cuts + '; worst ' + tally.worst + 'px)' : ''}; the picture was made smaller on ${tally.small}${tally.small ? ' (smallest ' + Math.round(tally.smallest * 100) + '%)' : ''}`);
       await p.close();
     }
   }

@@ -270,29 +270,37 @@ the one before), and in kind 1 every problem is as likely as any other.
 The problem is written the way it is on paper and grows down the screen as she works: Divide (the digit on top),
 Multiply (written under), Subtract, Bring down, and round again, then the answer with its remainder and a check by
 multiplying. The divisor, the number and the answer so far stay pinned at the top while the work scrolls under them,
-and the keypad stays below (beside it from 900 px). Typing goes straight into the lit place on the paper. The start page
-shows the four steps going round (Dad, Mom, Sister, Brother) and the kinds of problems.
+and the keypad stays below (beside it from 900 px). Typing goes straight into the lit place on the paper. The top bar
+names the problem the way she knows it ("75 ÷ 4" under "Problem 1 of 4"), so the bracket on the paper reads as a
+division from the first step. The start page shows the four steps going round as a loop of four boxes, two to a row
+(Dad, Mom, Sister, Brother), and the kinds of problems.
 
 Four help levels for the whole problem (`p.ld.lv`):
 
-1. **Lots of help**: the question in words ("How many 4s fit in 15?"), a hint broken into short lines with a picture
+1. **Lots of help**: the question in words ("How many 4s fit in 15?"; the first one says where to begin, "Start on
+   the left." or "4 doesn't fit in 1, so start with 15."), a hint broken into short lines with a picture
    (Yan, 12/6/2026: "break that down and make it more clear": Divide is "Hop by 4s from 0", "Green hops stop at 15 or
-   before", "Count the green hops"; Multiply "The 3 on top means 3 groups of 4", "Skip count by 4s", "Write the last
-   one in the box"; Subtract "Take 12 away from 15", "Count the hops from 12 up to 15", "What is left is less than
-   4"), arrows on the paper, the
+   before", "The last number is how many fit"; Multiply "The 3 on top means 3 groups of 4", "Skip count by 4s", "Write the last
+   one in the box", and for 1 on top "The 1 on top means 1 group of 4", "Write how many that is in the box"; Subtract
+   has the sum as its question, "15 − 12 = ?", then "Count the hops from 12 up to 15", "What is left is less than 4";
+   Bring down "Follow the arrow down from 75", "Write that digit beside the 3", "Together they make the next
+   number"), arrows on the paper, the
    numbers being used lit up, the step names, and labels on the answer and on what is left over. The pictures: Divide,
-   hops of the divisor on a number line from 0, green while they land on the number or before it and red past it;
-   Multiply, that many groups of dots with the running total under each but the last (an area model split into tens
-   and ones for a 2-digit divisor); Subtract, counting up on an open number line (one hop at a time up to 10, else to
-   the next ten, the tens, then the ones, with each hop's size). The arrows: from the digit on top and from the divisor
-   to the product, and from the next digit down to its place.
+   hops of the divisor on a number line from 0, green while they land on the number or before it and red past it, each
+   green hop with its number (the last number is how many fit); Multiply, that many groups of dots with the running
+   total under each but the last (an area model split into tens and ones for a 2-digit divisor); Subtract, counting up
+   on an open number line (one numbered hop at a time up to 10, else to the next ten, the tens, then the ones, with
+   each hop's size). The arrows: from the digit on top and from the divisor to the product, and from the next digit
+   down to its place.
 2. **Some help**: the question in words, the numbers lit up, and the step names.
 3. **A little help**: the step names and the lit place to type.
 4. **On your own**: a dashed box where the next number goes, nothing else.
 
 A problem with no mistakes moves the help down one level. A miss moves it up one level at once and explains with a
-picture of her own answer ("3 hops of 3 reach 9, past 6"); a second miss in a row goes back to lots of help and works the
-step out to copy, in short lines ("3 × 4 = 12: fits in 15", "4 × 4 = 16: too big", "So 3 4s fit. Type 3"). Help (top right) moves it up one level too, or works the step out at level 1; a step left alone 40
+picture of her own answer, every hop of hers numbered ("3 hops of 3 reach 9, past 6"); a second miss in a row goes back
+to lots of help and works the step out to copy, in short lines ("3 × 4 = 12: fits in 15", "4 × 4 = 16: too big", "So 3
+4s fit. Type 3"), with the picture of the hops that fit for a Divide. One box at a time: while what went wrong or the
+worked step is showing, the general hint steps aside. Help (top right) moves it up one level too, or works the step out at level 1; a step left alone 40
 seconds on levels 3 and 4 makes Help pulse. Using Help or missing means the problem does not count as no mistakes.
 Two problems in a row with no mistakes at a little help or on her own move her to the next kind (`p.ld.un`; until
 12/6/2026 it took two on her own, and Riley went round kind 1 again and again), which starts with some help
@@ -309,11 +317,34 @@ Two problems in a row with no mistakes at a little help or on her own move her t
 9. Two-digit divisors (2,915 ÷ 37; at level 2 the question says to round 37 to 40 to guess)
 
 The work moves up a whole line at a time (`ldScroll`), so a line is in full view or out of it, never half under the
-pinned rows. As many of the last lines as fit stay in view with the note under them; on a short phone the line being
-written and the note come first. Hints are two lines at most on a phone and never point at a line that may have
-scrolled away ("Write it in the box"). Colored text and thin lines on these screens use `--accent-ink` and the
-`--sky-ink`, `--good-ink` and `--bad-ink` tints (the plain colors are button colors, too dark on a dark page), and
-sentences are regular weight like the rest of the game.
+pinned rows. As many of the last lines as fit stay in view with the note under them. The lines a step works with come
+before its picture: the number being divided down to the place to type (Divide, Multiply, Subtract), and for Bring down
+and the answer the line above too, so the arrow has room. On a phone up to 700 px tall the note sits a little tighter
+and the keys are 40 px, and when those lines and the note are still taller than the view the picture gets smaller (to
+three quarters at most) before a line is given up. Hints are two lines at most on a phone and never point at a line that
+may have scrolled away ("Write it in the box").
+
+**Clarity pass (Yan, 12/8/2026: "go over the long division tutorial and see if there's any way to make it more
+clear").** Every step was walked on a phone, with and without misses, and read as a kid sees it. What it found and
+changed:
+
+- On a phone, Subtract with lots of help showed a box hanging under the pinned rows: the two numbers to subtract had
+  scrolled away to make room for the hint (also the number being divided after a miss on Divide, and what is left over
+  after a miss on the answer). Now those lines stay (above). The Subtract hint lost its first line, which said the
+  question again, and its picture lost the empty band above the hops.
+- After a miss there were two boxes, what went wrong and under it the same general hint again, cut off at the bottom.
+  Now one box.
+- Counting chores: up to 9 hops to count for Divide and up to 10 for Subtract. Each hop now carries its number, and
+  the Divide hint ends "The last number is how many fit" where it said "Count the green hops".
+- "Follow the arrow" after a miss on Bring down pointed at an arrow that had no room to be drawn. It is drawn now.
+- Nothing said where to begin, or that the bracket is the division she was given: "Start on the left." on the first
+  Divide, and the problem named in the top bar.
+- With 1 on top, Multiply said to skip count and "write the last one". It now asks how many 1 group is.
+- The four steps on the start page were one row of four boxes with 9 px words. Now a loop, two to a row.
+
+Colored text and thin lines on these screens use `--accent-ink` and the `--sky-ink`, `--good-ink` and `--bad-ink`
+tints (the plain colors are button colors, too dark on a dark page), and sentences are regular weight like the rest
+of the game.
 
 Kinds already done can be practiced again from the start page; coming in from the map it opens on the kind she has
 reached. The save keeps `ld` = kinds unlocked, help level, problems in a row on her own, the last 30 sessions
@@ -326,10 +357,14 @@ deployed page):
 
 - `node test/ld.js ../index.html [folder] [--quick] [--views=phoneS,laptop]`: 300 problems of every kind (right
   answers, each kind what it says); a session with real taps on a phone and a laptop (every help level, two misses in
-  a row, a miss on her own, Help, moving to the next kind); then every kind at the most and the least help with a miss
-  in each, on the seven screen sizes, light and dark by turns: the keys and Check on the screen, the place to type,
-  the question and what went wrong in view, no line half hidden, the work no wider than its card, the page never
-  scrolling. It reports how often the end of the note was below the view (0 on every screen).
+  a row, a miss on her own, Help, moving to the next kind; the first Divide says where to begin, the top bar names the
+  problem, the numbered hops end on the answer for Divide and for Subtract, a miss shows one box with her own hops
+  numbered, a second miss the worked step with its picture); then every kind at the most and the least help with a
+  miss in each, on the seven screen sizes, light and dark by turns: the keys and Check on the screen, the place to
+  type, the question and what went wrong in view, the numbers the step works with in view before and after a miss, one
+  box at a time, the bring-down arrow drawn, no line half hidden, the work no wider than its card, the page never
+  scrolling. It reports how often the end of the note was below the view (0 on every screen) and how often the picture
+  was made smaller (only on the 360×600 phone, to about 86% at the smallest).
 - `node test/modes-misc.js ../index.html`: damaged times-table and long-division data in a save; keyboard only;
   two devices with one kid (a drill on one, long division on the other, a save arriving mid-drill); the parent's
   reset; a reload; fast and tricky facts on the chart; pyramids for every choice of tables; Help, the 40-second nudge,

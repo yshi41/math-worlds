@@ -1086,9 +1086,11 @@ function ttCard(k,p){const H=((p.tt&&p.tt.h)||[]).slice(-5).reverse();if(!H.leng
    The problem is written the way it is on paper and grows down the page as she works: Divide (the digit on top),
    Multiply (written under), Subtract, Bring down, and round again, then the answer with its remainder and a check by
    multiplying. The divisor, the number and the answer so far stay pinned at the top while the work scrolls under them,
-   and typing goes straight into the lit place on the paper. Four help levels for the whole problem:
-     1 Lots of help: the question in words, a picture (hops of the divisor on a number line for Divide; groups, or an
-       area model for a 2-digit divisor, for Multiply; counting up on an open number line for Subtract), arrows on the
+   and typing goes straight into the lit place on the paper. The top bar names the problem the way she knows it
+   ("75 ÷ 4"), so the bracket reads as a division from the first step. Four help levels for the whole problem:
+     1 Lots of help: the question in words (the first Divide says where to begin), a picture (hops of the divisor on
+       a number line for Divide, each hop that fits with its number; groups, or an area model for a 2-digit divisor,
+       for Multiply; counting up in numbered hops on an open number line for Subtract), arrows on the
        paper (from the digit on top and the divisor to the product; from the next digit down to its place), the
        numbers being used lit up, labels on the answer and the remainder, and the step names.
      2 Some help: the question in words, the numbers being used lit up, and the step names.
@@ -1096,7 +1098,9 @@ function ttCard(k,p){const H=((p.tt&&p.tt.h)||[]).slice(-5).reverse();if(!H.leng
      4 On your own: the place to type and nothing else.
    A problem with no mistakes moves the help down one level. A miss moves it up one level at once and explains with a
    picture of her own answer ("4 hops of 4 reach 16, past 15"); a second miss in a row goes back to level 1 and works
-   the step out to copy. The Help button moves it up one level too (at level 1 it works the step out), and a step left
+   the step out to copy. While that box is up the general hint steps aside, so there is one thing to read, and the
+   lines the step works with stay on the screen (ldScroll; Yan, 12/8/2026: "see if there's any way to make it more
+   clear"). The Help button moves it up one level too (at level 1 it works the step out), and a step left
    alone for 40 seconds makes Help pulse. Two problems in a row with no mistakes on her own move her on to the next
    kind of problem, which starts with some help again (lots for the first 2-digit divisors). Saved as p.ld: un (kinds
    unlocked), lv (help level), cs (problems in a row on her own with no mistakes), h (the last 30 sessions) and t (when
@@ -1138,47 +1142,55 @@ function ldData(p){if(!p.ld)p.ld={t:0,un:0,lv:1,cs:0,h:[]};return p.ld}
 let LD=null,LD_PICK=null;
 /* ---- pictures: arrowheads, hops on a number line, groups, the area model, counting up, the four steps ---- */
 function LDH(x,y,a,cls){const L=7,w=.5,f=n=>n.toFixed(1);return `<path class="hd${cls?' '+cls:''}" d="M${f(x)},${f(y)}L${f(x-L*Math.cos(a-w))},${f(y-L*Math.sin(a-w))}L${f(x-L*Math.cos(a+w))},${f(y-L*Math.sin(a+w))}Z"/>`}
-function ldHop(xa,xb,yL,cls){const mid=(xa+xb)/2,h=Math.min(20,(xb-xa)*.55+4);return `<path class="hop ${cls}" d="M${xa.toFixed(1)},${yL-1} Q${mid.toFixed(1)},${(yL-2*h).toFixed(1)} ${(xb-1).toFixed(1)},${yL-2}"/>`+LDH(xb,yL-1,Math.atan2(2*h,xb-mid),cls)}
+const ldHopH=(xa,xb)=>Math.min(20,(xb-xa)*.55+4);
+function ldHop(xa,xb,yL,cls){const mid=(xa+xb)/2,h=ldHopH(xa,xb);return `<path class="hop ${cls}" d="M${xa.toFixed(1)},${yL-1} Q${mid.toFixed(1)},${(yL-2*h).toFixed(1)} ${(xb-1).toFixed(1)},${yL-2}"/>`+LDH(xb,yL-1,Math.atan2(2*h,xb-mid),cls)}
 /* Divide: hops of the divisor from 0, green while they land on the number or before it, red past it. With g (her
-   answer) it draws her hops instead, and a dashed hop when another one would still fit. */
+   answer) it draws her hops instead, and a dashed hop when another one would still fit. Each hop that fits carries
+   its number (with g, every hop of hers does), so nobody counts arcs: the last number is how many (12/8/2026; a
+   number that would sit on the flag's line moves beside it). */
 function ldFitDia(cur,v,g){const fit=Math.floor(cur/v),m=g==null?fit+1:g,ghost=g!=null&&g*v<cur&&cur-g*v>=v,end=Math.max(cur,m*v,ghost?(g+1)*v:0,1);
-  const W=320,H=82,x0=16,x1=W-16,yL=56,X=val=>x0+(x1-x0)*val/end;let s=`<line class="ax" x1="${x0}" y1="${yL}" x2="${x1}" y2="${yL}"/>`;
+  const W=320,H=78,x0=16,x1=W-16,yL=52,X=val=>x0+(x1-x0)*val/end,xf=X(cur);let s=`<line class="ax" x1="${x0}" y1="${yL}" x2="${x1}" y2="${yL}"/>`;
   const T=new Set([0]);for(let i=1;i<=m;i++)T.add(i*v);if(ghost)T.add((g+1)*v);
   T.forEach(t=>{const x=X(t).toFixed(1);s+=`<line class="ax" x1="${x}" y1="${yL-4}" x2="${x}" y2="${yL+4}"/><text class="tk" x="${x}" y="${yL+17}">${t}</text>`});
-  for(let i=0;i<m;i++)s+=ldHop(X(i*v),X((i+1)*v),yL,(i+1)*v<=cur?'ok':'over');
+  for(let i=0;i<m;i++){const xa=X(i*v),xb=X((i+1)*v),ok=(i+1)*v<=cur;s+=ldHop(xa,xb,yL,ok?'ok':'over');
+    if(ok||g!=null){let x=(xa+xb)/2;if(Math.abs(x-xf)<9)x=xf+(x<xf?-9:9);s+=`<text class="hn${ok?'':' over'}" x="${x.toFixed(1)}" y="${(yL-ldHopH(xa,xb)-5).toFixed(1)}">${i+1}</text>`}}
   if(ghost)s+=ldHop(X(g*v),X((g+1)*v),yL,'ghost');
-  const xc=X(cur).toFixed(1);s+=`<line class="flag" x1="${xc}" y1="15" x2="${xc}" y2="${yL+5}"/><text class="fl" x="${xc}" y="12">${cur}</text>`;
+  const xc=xf.toFixed(1);s+=`<line class="flag" x1="${xc}" y1="14" x2="${xc}" y2="${yL+5}"/><text class="fl" x="${xc}" y="11">${cur}</text>`;
   return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" role="img" aria-label="Hops of ${v} on a number line, and ${cur}">${s}</svg>`}
 /* Multiply: that many groups of the divisor with the running total under each but the last; for a 2-digit divisor, an
    area model split into tens and ones */
 function ldMulDia(a,v){if(!a)return '';let s='';
-  if(v<10){const rows=Math.ceil(v/2),gw=26,sp=9,W=Math.max(120,a*gw+14),H=rows*sp+34;
+  if(v<10){const rows=Math.ceil(v/2),gw=26,sp=8,W=Math.max(120,a*gw+14),H=rows*sp+30;
     for(let i=0;i<a;i++){const gx=8+i*gw;s+=`<rect class="grp" x="${gx}" y="3" width="${gw-6}" height="${rows*sp+6}" rx="5"/>`;
       for(let j=0;j<v;j++)s+=`<circle class="dot" cx="${gx+6+(j%2)*8}" cy="${9+Math.floor(j/2)*sp}" r="3"/>`;
-      s+=`<text class="tk${i===a-1?' q':''}" x="${gx+(gw-6)/2}" y="${rows*sp+25}">${i<a-1?(i+1)*v:'?'}</text>`}
+      s+=`<text class="tk${i===a-1?' q':''}" x="${gx+(gw-6)/2}" y="${rows*sp+24}">${i<a-1?(i+1)*v:'?'}</text>`}
     return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W*1.1)}px" role="img" aria-label="${a} groups of ${v}">${s}</svg>`}
-  const t=Math.floor(v/10)*10,o=v%10,W=300,H=88,x0=30,x1=W-8,y0=22,y1=60,ym=(y0+y1)/2+4;
+  const t=Math.floor(v/10)*10,o=v%10,W=300,H=76,x0=30,x1=W-8,y0=20,y1=52,ym=(y0+y1)/2+4;
   s+=`<text class="tk" x="${x0-13}" y="${ym}">${a}</text>`;
   if(o){const xm=x0+(x1-x0)*.6;s+=`<rect class="area" x="${x0}" y="${y0}" width="${xm-x0}" height="${y1-y0}"/><rect class="area b" x="${xm}" y="${y0}" width="${x1-xm}" height="${y1-y0}"/>`
     +`<text class="tk" x="${(x0+xm)/2}" y="${y0-6}">${t}</text><text class="tk" x="${(xm+x1)/2}" y="${y0-6}">${o}</text>`
     +`<text class="in" x="${(x0+xm)/2}" y="${ym}">${a} × ${t} = ${a*t}</text><text class="in" x="${(xm+x1)/2}" y="${ym}">${a} × ${o} = ${a*o}</text>`
-    +`<text class="tk q" x="${(x0+x1)/2}" y="${y1+20}">${a*t} + ${a*o} = ?</text>`}
+    +`<text class="tk q" x="${(x0+x1)/2}" y="${y1+18}">${a*t} + ${a*o} = ?</text>`}
   else s+=`<rect class="area" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}"/><text class="tk" x="${(x0+x1)/2}" y="${y0-6}">${t}</text><text class="in" x="${(x0+x1)/2}" y="${ym}">${a} × ${t/10} tens = ? tens</text>`;
   return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" role="img" aria-label="${a} times ${v}, split into tens and ones">${s}</svg>`}
 /* Subtract: count up from the number taken away to the number on top, on an open number line: one hop at a time up
-   to 10, else to the next ten, the tens in one hop, then the ones, with each hop's size to add */
+   to 10, each hop with its number (the last number is what is left), else to the next ten, the tens in one hop, then
+   the ones, with each hop's size to add. No empty band above the hops: the picture is short, so the lines being
+   subtracted stay on a phone's screen with it. */
 function ldSubDia(from,to){const d=to-from;if(d<=0||!from)return '';let pts=[from];
   if(d<=10)for(let i=from+1;i<=to;i++)pts.push(i);else{const nt=Math.ceil(from/10)*10,ft=Math.floor(to/10)*10;if(nt>from&&nt<to)pts.push(nt);if(ft>pts[pts.length-1]&&ft<to)pts.push(ft);pts.push(to)}
-  const W=320,H=74,x0=18,x1=W-18,yL=50,n=pts.length-1,X=i=>x0+(x1-x0)*i/n;let s=`<line class="ax" x1="${x0}" y1="${yL}" x2="${x1}" y2="${yL}"/>`;
+  const W=320,H=62,x0=18,x1=W-18,yL=40,n=pts.length-1,X=i=>x0+(x1-x0)*i/n;let s=`<line class="ax" x1="${x0}" y1="${yL}" x2="${x1}" y2="${yL}"/>`;
   pts.forEach((p,i)=>{const x=X(i).toFixed(1);s+=`<line class="ax" x1="${x}" y1="${yL-4}" x2="${x}" y2="${yL+4}"/>`+(d>10||i===0||i===n?`<text class="tk" x="${x}" y="${yL+17}">${p}</text>`:'')});
-  for(let i=0;i<n;i++){const xa=X(i),xb=X(i+1);s+=ldHop(xa,xb,yL,'ok');if(d>10)s+=`<text class="hl2" x="${((xa+xb)/2).toFixed(1)}" y="${yL-Math.min(20,(xb-xa)*.55+4)-6}">+${pts[i+1]-pts[i]}</text>`}
+  for(let i=0;i<n;i++){const xa=X(i),xb=X(i+1);s+=ldHop(xa,xb,yL,'ok')+`<text class="hl2" x="${((xa+xb)/2).toFixed(1)}" y="${(yL-ldHopH(xa,xb)-5).toFixed(1)}">${d>10?'+'+(pts[i+1]-pts[i]):i+1}</text>`}
   return `<svg class="ld-dia" viewBox="0 0 ${W} ${H}" role="img" aria-label="Counting up from ${from} to ${to}">${s}</svg>`}
-/* the four steps going round, for the start page */
-function ldCycleSVG(){const W=320,H=84,bw=66,bh=36,gap=(W-4*bw)/3,y=4;let s='';
-  Object.entries(LD_OPS).forEach(([k,[t,ic]],i)=>{const x=i*(bw+gap);s+=`<rect class="nd" x="${x+1}" y="${y}" width="${bw-2}" height="${bh}" rx="9"/><text class="ni" x="${x+bw/2}" y="${y+16}">${ic}</text><text class="nt" x="${x+bw/2}" y="${y+30}">${t}</text>`;
-    if(i<3){const a=x+bw+1,b=x+bw+gap-2;s+=`<path class="cy" d="M${a},${y+bh/2}L${b-5},${y+bh/2}"/>`+LDH(b,y+bh/2,0,'cy')}});
-  const lx=3*(bw+gap)+bw/2,fx=bw/2,yb=y+bh+2,yd=y+bh+30;
-  s+=`<path class="cy" d="M${lx},${yb} L${lx},${yd-8} Q${lx},${yd} ${lx-8},${yd} L${fx+8},${yd} Q${fx},${yd} ${fx},${yd-8} L${fx},${yb+7}"/>`+LDH(fx,yb+1,-Math.PI/2,'cy')+`<text class="nt" x="${W/2}" y="${yd-6}">round again, until no digits are left</text>`;
+/* the four steps going round, for the start page: a loop of four boxes, two to a row, so the words are big enough to
+   read on a phone (in one row of four they were 9px) */
+function ldCycleSVG(){const W=320,H=134,bw=126,bh=38,xs=[8,W-8-bw],ys=[4,68],at=[[0,0],[1,0],[1,1],[0,1]];let s='';
+  Object.entries(LD_OPS).forEach(([k,[t,ic]],i)=>{const x=xs[at[i][0]],y=ys[at[i][1]];s+=`<rect class="nd" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="10"/><text class="nt" x="${x+bw/2}" y="${y+bh/2+5}"><tspan class="ni">${ic}</tspan> ${t}</text>`});
+  const xl=xs[0]+bw/2,xr=xs[1]+bw/2,yt=ys[0]+bh/2,yb=ys[1]+bh/2,a=xs[0]+bw+3,b=xs[1]-3,y1=ys[0]+bh+3,y2=ys[1]-3;
+  s+=`<path class="cy" d="M${a},${yt}L${b-6},${yt}"/>`+LDH(b,yt,0,'cy')+`<path class="cy" d="M${xr},${y1}L${xr},${y2-6}"/>`+LDH(xr,y2,Math.PI/2,'cy')
+    +`<path class="cy" d="M${b},${yb}L${a+6},${yb}"/>`+LDH(a,yb,Math.PI,'cy')+`<path class="cy" d="M${xl},${y2}L${xl},${y1+6}"/>`+LDH(xl,y1,-Math.PI/2,'cy');
+  s+=`<text class="nc" x="${W/2}" y="${H-5}">Round again, until no digits are left</text>`;
   return `<svg class="ld-dia ld-cyc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Divide, then multiply, then subtract, then bring down, and round again">${s}</svg>`}
 /* ---- the screens ---- */
 /* coming in from the map, the start page is on the kind she has reached (also when another device moved her on);
@@ -1211,14 +1223,14 @@ function ldUses(s,lv){const u=[],num=(row,c0,c1)=>{for(let c=c0;c<=c1;c++)u.push
 /* the words and the picture for a step */
 function ldWords(s,lv){const P=LD.P,v=P.v;
   switch(s.op){
-    case 'D':{const lead=s.first&&s.k>1?`${v} doesn’t fit in ${String(P.N).slice(0,s.k-1)}, so start with ${s.cur}. `:'';
+    case 'D':{const lead=!s.first?'':s.k>1?`${v} doesn’t fit in ${String(P.N).slice(0,s.k-1)}, so start with ${s.cur}. `:'Start on the left. ';
       return {q:(lv===1?lead:'')+`How many <b>${v}</b>s fit in <b>${s.cur}</b>?`+(lv===2&&v>=10&&v%10?` Round ${v} to ${Math.round(v/10)*10} to guess, then check.`:''),
-        h:s.cur<v?[`${v} is bigger than ${s.cur}`,`No ${v}s fit`,'Write 0 on top']:[`Hop by ${v}s from 0`,`Green hops stop at ${s.cur} or before`,'Count the green hops'],dia:ldFitDia(s.cur,v,null)}}
+        h:s.cur<v?[`${v} is bigger than ${s.cur}`,`No ${v}s fit`,'Write 0 on top']:[`Hop by ${v}s from 0`,`Green hops stop at ${s.cur} or before`,'The last number is how many fit'],dia:ldFitDia(s.cur,v,null)}}
     /* the hints are short (two lines on a phone) so the work, the hint and its picture stay in view together; they
        never point at a line of the work that may have scrolled under the pinned rows */
-    case 'M':return {q:`<b>${s.qd} × ${v} = ?</b>`,h:!s.qd?[`0 groups of ${v} is 0`,'Write 0 in the box']:v<10?[`The ${s.qd} on top means ${s.qd} ${s.qd===1?'group':'groups'} of ${v}`,`Skip count by ${v}s`,'Write the last one in the box']:v%10?[`Split ${v} into ${Math.floor(v/10)*10} and ${v%10}`,`Times each part by ${s.qd}`,'Add the two answers']:[`${v} is ${v/10} tens`,`${s.qd} × ${v/10} tens is how many tens?`],dia:ldMulDia(s.qd,v)};
-    case 'S':return {q:`<b>${s.cur} − ${s.prod} = ?</b>`,h:!s.prod?['Take away 0',`${s.cur} stays ${s.cur}`]:s.cur===s.prod?[`${s.cur} take away ${s.prod}`,'Nothing is left','Write 0']:[`Take ${s.prod} away from ${s.cur}`,s.cur-s.prod<=10?`Count the hops from ${s.prod} up to ${s.cur}`:`Count up from ${s.prod} to ${s.cur}, add the hops`,`What is left is less than ${v}`],dia:ldSubDia(s.prod,s.cur)};
-    case 'B':return {q:'Bring down the next digit. Which digit is it?',h:[`Follow the arrow down from ${ldNum(P.N)}`,`The next digit comes down`,`Write it beside the ${s.diff}`],dia:''};
+    case 'M':return {q:`<b>${s.qd} × ${v} = ?</b>`,h:!s.qd?[`0 groups of ${v} is 0`,'Write 0 in the box']:s.qd===1?[`The 1 on top means 1 group of ${v}`,'Write how many that is in the box']:v<10?[`The ${s.qd} on top means ${s.qd} groups of ${v}`,`Skip count by ${v}s`,'Write the last one in the box']:v%10?[`Split ${v} into ${Math.floor(v/10)*10} and ${v%10}`,`Times each part by ${s.qd}`,'Add the two answers']:[`${v} is ${v/10} tens`,`${s.qd} × ${v/10} tens is how many tens?`],dia:ldMulDia(s.qd,v)};
+    case 'S':return {q:`<b>${s.cur} − ${s.prod} = ?</b>`,h:!s.prod?['Take away 0',`${s.cur} stays ${s.cur}`]:s.cur===s.prod?[`${s.cur} take away ${s.prod}`,'Nothing is left','Write 0']:[s.cur-s.prod<=10?`Count the hops from ${s.prod} up to ${s.cur}`:`Count up from ${s.prod} to ${s.cur}, add the hops`,`What is left is less than ${v}`],dia:ldSubDia(s.prod,s.cur)};
+    case 'B':return {q:'Bring down the next digit. Which digit is it?',h:[`Follow the arrow down from ${ldNum(P.N)}`,`Write that digit beside the ${s.diff}`,'Together they make the next number'],dia:''};
     default:return {q:`Nothing left to bring down. What is <b>${ldNum(P.N)} ÷ ${v}</b>?`,h:s.r?['The answer is on top','What is left over is at the bottom','Type the top, then r, then the leftover']:['The answer is on top','Nothing is left over'],dia:''}}}
 /* the paper: every line written so far, the lit place for the next number, and the labels */
 function ldDraw(){const P=LD.P,lv=ldLv(),done=LD.phase==='done',s=ldCur(),uses=new Set(done?[]:ldUses(s,lv)),C=[],gc=c=>c+3;
@@ -1265,8 +1277,15 @@ function ldScroll(){const wk=$('#ldWork'),sh=$('#ldSheet'),note=$('#ldNote'),s=l
      comes first, right under the pinned rows, and the note follows as far as it fits; a place to type in the pinned
      top row (Divide) or in the note (the answer) is in sight anyway, so the note leads then. The space under the note
      grows just enough for the line to reach the top. */
-  const sp=$('#ldSpace'),H0=wk.scrollHeight-sp.offsetHeight;
-  const rowH=hh/2,top=r=>at(sh).t+(r-1)*rowH,view=wk.clientHeight,bot=note.hidden?at(sh).b:at(note).b+8,inSheet=!done&&s.op!=='D'&&s.op!=='A';
+  const rowH=hh/2,top=r=>at(sh).t+(r-1)*rowH,view=wk.clientHeight,botOf=()=>note.hidden?at(sh).b:at(note).b+8;
+  /* The lines a step works with come before its picture (12/8/2026: on a phone, Subtract showed a box hanging under
+     the pinned rows, with the two numbers to subtract scrolled away). Those lines are the number being divided (Divide,
+     Multiply, Subtract: its row down to the place to type), and for Bring down and the answer the line above too, so
+     the arrow has room. When they and the note are together taller than the view, the picture gets smaller, down to
+     three quarters, before any of those lines is given up. */
+  const need=done?0:Math.max(3,s.op==='B'||s.op==='A'?s.row-1:s.curRow),dia=note.hidden?null:note.querySelector('.ld-dia');
+  if(dia){dia.style.maxHeight='';if(need&&need<=LD.last){const over=botOf()-top(need)-(view-hh+1);if(over>0){const h0=dia.getBoundingClientRect().height;dia.style.maxHeight=Math.max(h0-over-1,h0*.75).toFixed(1)+'px'}}}
+  const sp=$('#ldSpace'),H0=wk.scrollHeight-sp.offsetHeight,bot=botOf(),inSheet=!done&&s.op!=='D'&&s.op!=='A';
   let y=0;
   if(bot>view){let k=3;while(k<=LD.last&&bot-top(k)>view-hh+1)k++;
     y=k<=LD.last?top(k)-hh:inSheet?top(s.row)-hh:note.hidden?bot-view:at(note).t-4-hh}
@@ -1280,9 +1299,9 @@ function ldShow(){const P=LD.P,s=ldCur(),lv=ldLv(),done=LD.phase==='done',W=ldWo
   else{if(s.op==='A')h+=`<p class="ld-q">${W.q}</p><div class="ld-eq">${ldNum(P.N)} ÷ ${P.v} = <span id="ldIn" class="ld-in ld-ansbox${lv>=4?' quiet':''}" data-op="A"></span></div>`+(lv>1?'<p class="ld-fine">If something is left over, tap r and then type it: 3 r 2</p>':'');
     else if(lv<=2)h+=`<p class="ld-q">${W.q}</p>`;
     if(LD.fb)h+=`<div class="feedback ${LD.fb.cls}"><div>${LD.fb.html}</div>${LD.fb.dia||''}</div>`;
-    if(lv===1)h+=`<div class="ld-hint"><ul class="ld-lines">${[].concat(W.h).map(x=>`<li>${x}</li>`).join('')}</ul>${LD.fb&&LD.fb.dia?'':W.dia||''}</div>`}
+    if(lv===1&&!LD.fb)h+=`<div class="ld-hint"><ul class="ld-lines">${[].concat(W.h).map(x=>`<li>${x}</li>`).join('')}</ul>${W.dia||''}</div>`}
   note.innerHTML=h;note.hidden=!h;
-  $('#ldProg').textContent=`Problem ${done?LD.i:LD.i+1} of ${LD_N}`;$('#ldHelp').innerHTML=ldDots(lv)+`<span>${LD_LV[lv]}</span>`;$('#ldHelp').title='Help level: '+LD_LV[lv];
+  $('#ldProg').innerHTML=`<small>Problem ${done?LD.i:LD.i+1} of ${LD_N}</small><b>${ldNum(P.N)} ÷ ${P.v}</b>`;$('#ldHelp').innerHTML=ldDots(lv)+`<span>${LD_LV[lv]}</span>`;$('#ldHelp').title='Help level: '+LD_LV[lv];
   $('#ldHelpBtn').hidden=done;$('#ldCheck').hidden=done;$('#ldNext').hidden=!done;$('#ldNext').textContent=LD.i>=LD_N?'See how you did':'Next problem'}
 function ldRender(){ldShow();ldDraw()}
 function ldStep(){const s=ldCur();LD.tries=0;LD.fb=null;LD.st0=Date.now();$('#ldHelpBtn').classList.remove('nudge');
@@ -1294,10 +1313,10 @@ function ldRight(s){LD.consec=0;LD.fb=null;Snd.right(Math.min(8,1+LD.si%6));mark
   if(s.op==='A'){ldDone(s);return}
   LD.phase='wait';LD.autoT=setTimeout(()=>{if(!LD||screen!=='ld'||LD.phase!=='wait')return;LD.si++;LD.phase='ask';ldStep()},window.__mwFast?15:LD.tries?700:350)}
 function ldWrong(s,raw){const P=LD.P,v=P.v,x=parseInt(raw,10);LD.tries++;LD.consec++;LD.pmiss=true;LD.miss[s.op]++;Snd.wrong();let html,dia='';
-  if(LD.consec>=2){ldSetLv(1);html='Let’s do this one together.'+ldWorked(s)}
+  if(LD.consec>=2){ldSetLv(1);html='Let’s do this one together.'+ldWorked(s);dia=ldWorkedDia(s)}
   else{ldSetLv(ldLv()-1);
     if(s.op==='D'){const hops=`${x} ${x===1?'hop':'hops'} of ${v} ${x===1?'reaches':'reach'} ${x*v}`;html=x*v>s.cur?`${hops}, past ${s.cur}. Try a smaller number.`:`${hops}. There is room for another ${v} before ${s.cur}: try a bigger number.`;if(x<=12)dia=ldFitDia(s.cur,v,x)}
-    else if(s.op==='M'){html=`Not quite. ${s.qd} ${s.qd===1?'group':'groups'} of ${v}: ${v<10?'skip count to the last one.':'add the two parts.'}`;dia=ldMulDia(s.qd,v)}
+    else if(s.op==='M'){html=s.qd===1?`Not quite. 1 group of ${v} is how many?`:`Not quite. ${s.qd} groups of ${v}: ${v<10?'skip count to the last one.':'add the two parts.'}`;dia=ldMulDia(s.qd,v)}
     else if(s.op==='S'){html=!s.prod?'Not quite. Taking away 0 changes nothing.':s.cur===s.prod?'Not quite. The two numbers are the same, so what is left?':(x>=v&&x<s.cur?`What is left has to be less than ${v}. `:'Not quite. ')+`Count up from ${s.prod} to ${s.cur}.`;dia=ldSubDia(s.prod,s.cur)}
     else if(s.op==='B')html=`Not quite. Follow the arrow: which digit of ${ldNum(P.N)} comes down next?`;
     else html=s.r&&raw===String(s.q)?'The top is right. Now tap r and type what is left over at the bottom.':'Look at the labels: the answer is on top, and what is left over is at the bottom.'}
@@ -1309,9 +1328,10 @@ function ldWorked(s){const P=LD.P,v=P.v;switch(s.op){
   case 'B':return ldL([`The next digit of ${ldNum(P.N)} is <b>${s.ans}</b>`,`Bring it down: type ${s.ans}`]);
   default:return s.r?ldL([`The top says ${s.q}`,`${s.r} is left over`,`So it is <b>${s.q} r ${s.r}</b>`,`Type ${s.q}, the r key, then ${s.r}`]):ldL([`The top says ${s.q}`,'Nothing is left over',`Type <b>${s.q}</b>`])}}
 const ldL=a=>`<ul class="ld-lines">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const ldWorkedDia=s=>s.op==='D'?ldFitDia(s.cur,LD.P.v,null):'';
 /* Help: one level more help now (at level 1, the step worked out); the problem no longer counts as no mistakes */
 function ldHelp(){if(!LD||LD.phase!=='ask')return;Snd.click();const lv=ldLv();LD.pmiss=true;$('#ldHelpBtn').classList.remove('nudge');
-  if(lv>1){ldSetLv(lv-1);LD.fb=null}else LD.fb={cls:'try',html:ldWorked(ldCur())};ldRender()}
+  if(lv>1){ldSetLv(lv-1);LD.fb=null}else LD.fb={cls:'try',html:ldWorked(ldCur()),dia:ldWorkedDia(ldCur())};ldRender()}
 /* a problem finished: no mistakes means less help next time; on her own twice in a row means the next kind */
 function ldDone(s){const p=P(),d=ldData(p),P0=LD.P,clean=!LD.pmiss,lv=d.lv;LD.phase='done';LD.i++;LD.done++;if(clean)LD.clean++;let note='';
   /* two in a row with no mistakes at "a little help" or "on your own" move her on (12/6/2026: on her own twice in a row
