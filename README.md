@@ -630,7 +630,11 @@ Sentences are regular weight; headings, numbers and buttons are bold. The layout
 - `src/engine.js`: the path, mastery, review, placement and diagnosis. `src/game.js`: the page.
 - `worker/`: the save service (Cloudflare Worker + D1, tables `mw_saves`, `mw_history` and `mw_blocks` in the Spelling Worlds
   database). Saves are online only; nothing is kept in the browser. Two devices' saves merge, and a mastered concept
-  is never lost. Every open page checks for other devices' progress every 15 seconds, and a page left open in the
+  is never lost: the service refuses a save that drops one. So a concept taken out of the game keeps its record in
+  the save, untouched (`normalize` in `src/game.js`). Removing the Hundred chart moves concept on 12/7/2026 deleted
+  Charlie's mastered record of it, and from then on every save of Charlie's was refused: a new block stopped after its
+  2-question memory check (Yan, 12/15/2026: "only generating two questions and isn't starting a new block").
+  Every open page checks for other devices' progress every 15 seconds, and a page left open in the
   middle of a round or an assessment picks up at the next unanswered question when the same kid has moved on elsewhere. Help lessons
   are saved step by step too (`hl` in the save): another device continues at the same step of the video or the lesson. Deploy from `worker/` with wrangler and `CLOUDFLARE_API_TOKEN` set.
 - `test/`:
