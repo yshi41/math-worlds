@@ -560,6 +560,8 @@ function nextQ(){let it=nextItem();while(it&&it.kind==='more'&&!it.p)it=tutMore(
   if(ask){RD.ready=1;$('#qReadyBtn').onclick=()=>{Snd.click();rdy.hidden=true;if(RD&&RD.cur===it&&RD.phase==='ask')RD.t0=Date.now()}}
   const fb=$('#feedback');fb.hidden=true;fb.className='feedback';fb.innerHTML='';
   $('#clueBtn').hidden=true;$('#nextQBtn').hidden=true;$('#skipBtn').hidden=it.kind!=='pre'&&it.kind!=='aud';$('#skipBtn').textContent=it.kind==='aud'?'I don’t remember':'I haven’t learned this yet';$('#hintBtn').hidden=it.kind==='pre'||it.kind==='aud'||RD.kind==='test'||!p.how||!p.how.length;$('#hintBtn').disabled=false;
+  /* right with a hint several times in a row: this one without, so she can move up (CO.record keeps hr) */
+  if(RD.kind==='learn'&&it.kind==='main'&&!CO.isMastered(P(),p.skill)&&(CO.cs(P(),p.skill).hr|0)>=CO.HINT_RUN){$('#hintBtn').hidden=true;bubble($('#playBubble'),'You got the last ones right with a hint. Try this one on your own!')}
   drawPart();$('#checkBtn').hidden=false;$('#checkBtn').disabled=false;
   if(it.kind==='tut'){showTut(it);renderDots();return}
   fitQ();

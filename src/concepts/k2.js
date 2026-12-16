@@ -557,7 +557,7 @@ const DEFS = [
   trick: ['MAD: average distance from the mean', 'Find the mean', 'Find each distance from the mean', 'A distance is never negative', 'Find the mean of the distances', '#(3 + 1 + 1 + 3) ÷ 4 = 2'],
   pic: () => table([['number', 2, 4, 6, 8], ['distance from 5', 3, 1, 1, 3]]),
   gen(d, R) {
-    const n = d === 0 ? 4 : d === 1 ? 5 : R.pick([5, 6]), m = d === 2 ? R.i(20, 90) : R.i(8, 30), dev = [];
+    const n = d === 0 ? 4 : 5, m = d === 2 ? R.i(20, 90) : R.i(8, 30), dev = [];
     for (let i = 0; i < n - 1; i++) dev.push(R.i(-7, 7));
     const last = -sum(dev); if (Math.abs(last) > 9) return null; dev.push(last);
     const vals = dev.map(v => m + v), dist = dev.map(Math.abs), T = sum(dist), mad = T / n, S = sum(vals);

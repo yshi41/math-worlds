@@ -6,7 +6,7 @@
 <title>Math Worlds</title>
 <meta name="theme-color" content="#9BDCE0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%239BDCE0%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Arial%20Rounded%20MT%20Bold%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2234%22%20text-anchor%3D%22middle%22%20fill%3D%22%23E8809B%22%3E%2B%E2%88%92%3C%2Ftext%3E%3C%2Fsvg%3E">
-<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-16 05:11';</script>
+<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-16 22:10';</script>
 <style>:root{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#CFF0F1;color:#173A42}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -3482,12 +3482,21 @@ C.defs(polish([
   trick: ['Adding a long list?', 'Pair numbers that make 10s or 100s', '#23 + 17 = 40', '#45 + 15 = 60', '#40 + 60 = 100'],
   pic: () => C.splitHTML('23 + 45 + 17 + 15', ['23 + 17', '45 + 15'], { op: '+' }),
   gen(d, R) {
+    /* never more than 4 numbers (Yan, 12/16/2026: no adding 5 or 6 numbers in her head; it is tedious, not
+       productive): the easy level is one friendly pair and one more number, the others are two friendly pairs */
     let p, q, e = 0;
-    if (d === 0) { const x = R.i(1, 9), y = R.i(1, 9); p = [x, 10 - x]; q = [y, 10 - y]; if (R.chance(.5)) e = R.i(2, 9); }
-    else if (d === 1) { const mk = () => { let x; do { x = R.i(11, 59); } while (x % 10 === 0); return [x, R.i(1, 4) * 10 + 10 - x % 10]; }; p = mk(); q = mk(); if (R.chance(.3)) e = R.i(11, 39); }
-    else if (R.chance(.5)) { const r = R.pick([25, 75, 50, 40, 60, 35, 65, 15, 85, 45]); p = [R.i(1, 4) * 100 + r, R.i(1, 3) * 100 + 100 - r]; const s = R.i(1, 9) * 10; q = [R.i(1, 5) * 100 + s, 100 - s]; if (R.chance(.3)) e = R.i(2, 9) * 10 + R.i(1, 9); }
-    else { const x = R.pick([35, 48, 26, 17, 64, 73, 52, 39]), y = R.pick([45, 28, 61, 19, 82, 54]); p = [x, 100 - x]; q = [y, 100 - y]; e = R.i(12, 89); }
-    const nums = e ? [p[0], q[0], e, p[1], q[1]] : [p[0], q[0], p[1], q[1]];
+    if (d === 0) { const x = R.i(1, 9); p = [x, 10 - x]; e = R.i(2, 9); q = null; }
+    else if (d === 1) { const mk = () => { let x; do { x = R.i(11, 59); } while (x % 10 === 0); return [x, R.i(1, 4) * 10 + 10 - x % 10]; }; p = mk(); q = mk(); }
+    else if (R.chance(.5)) { const r = R.pick([25, 75, 50, 40, 60, 35, 65, 15, 85, 45]); p = [R.i(1, 4) * 100 + r, R.i(1, 3) * 100 + 100 - r]; const s = R.i(1, 9) * 10; q = [R.i(1, 5) * 100 + s, 100 - s]; }
+    else { const x = R.pick([35, 48, 26, 17, 64, 73, 52, 39]), k = R.i(2, 4); let y; do { y = R.i(k * 50 - 39, k * 50 + 39); } while (y % 10 === 0 || y === k * 50); p = [x, 100 - x]; q = [y, k * 100 - y]; }
+    if (!q) { const nums = R.shuffle([p[0], p[1], e]), s1 = p[0] + p[1], ans = s1 + e;
+      if (new Set(nums).size < 3 || (nums[0] + nums[1]) % 10 === 0) return null;
+      return { text: qq(nums.map(N).join(' + ')), ans,
+        how: ['Find the friends first: ' + add(p[0], p[1]) + ' = ' + s1 + '.', add(s1, e) + ' = ' + B(ans) + '.'],
+        steps: [S('Which two numbers make 10? ' + qq(add(p[0], p[1])), s1), S(qq(add(s1, e)), ans)],
+        traps: traps([tp(ans - e, 'a_list', 'Use every number once. One was left out.'), tp(ans - 10, 'a_regroup', 'The friends make 10. Count all of it.'), tp(ans + 1, 'a_list', 'Check the last add.'), tp(ans - 1, 'a_list', 'Check the last add.')]) };
+    }
+    const nums = [p[0], q[0], p[1], q[1]];
     if (new Set(nums).size < nums.length) return null;
     const s1 = p[0] + p[1], s2 = q[0] + q[1], ans = sum(nums);
     return { text: qq(nums.map(N).join(' + ')), ans,
@@ -7964,7 +7973,8 @@ const DEFS = [
   trick: ['Guess a middle number: 85', 'Find each gap above or below', '#−3 + 2 + 5 + 0 = 4', 'Share the gaps out', '#4 ÷ 4 = 1', '#85 + 1 = 86'],
   pic: () => C.table([['', 82, 87, 90, 85], ['gap', '−3', '+2', '+5', '0']]),
   gen(d, R) {
-    const n = d === 0 ? R.i(3, 5) : d === 1 ? R.i(4, 5) : R.i(5, 7), m = d === 0 ? R.i(5, 20) : d === 1 ? R.i(40, 95) : R.pick([R.i(60, 99), R.i(150, 320)]), sp = d === 0 ? 4 : d === 1 ? 9 : 15;
+    /* at most 4 numbers in her head and 5 on paper (Yan, 12/16/2026: long adding is tedious, not productive) */
+    const n = d === 0 ? R.i(3, 4) : d === 1 ? R.i(4, 5) : 5, m = d === 0 ? R.i(5, 20) : d === 1 ? R.i(40, 95) : R.pick([R.i(60, 99), R.i(150, 320)]), sp = d === 0 ? 4 : d === 1 ? 9 : 15;
     const dev = []; for (let k = 0; k < n - 1; k++) dev.push(R.i(-sp, sp)); const last = -sum(dev); if (Math.abs(last) > sp + 3) return null; dev.push(last);
     const vals = R.shuffle(dev.map(v => m + v)); if (vals.some(v => v <= 0) || new Set(vals).size < n - 1) return null;
     const G = d === 0 ? m + R.pick([0, 1, -1, 2]) : Math.round(m / 10) * 10 === m ? m + R.pick([5, -5]) : Math.round(m / 10) * 10, diffs = vals.map(v => v - G), tot = sum(diffs), share = tot / n, S = sum(vals);
@@ -12767,8 +12777,9 @@ C.defs(ex([
     gen(d, R) {
       let T, k, w;
       if (d === 0) { T = 10 * R.i(2, 9); k = 3; w = 3; }
-      else if (d === 1) { T = R.chance(.7) ? 10 * R.i(2, 9) : R.pick([100, 200, 300]); k = 4; w = 5; }
-      else { T = R.pick([100, 200, 250, 300, 400, 500, 600, 700, 800, 900]); k = 5; w = 9; }
+      /* at most 4 numbers in her head (Yan, 12/16/2026: no adding 5 or 6 numbers in her head) */
+      else if (d === 1) { T = R.chance(.7) ? 10 * R.i(2, 9) : R.pick([100, 200, 300]); k = 4; w = 4; }
+      else { T = R.pick([100, 200, 250, 300, 400, 500, 600, 700, 800, 900]); k = 4; w = 6; }
       const offs = []; for (let i = 0; i < k; i++) offs.push(R.i(-w, w));
       const over = offs.filter(o => o > 0), under = offs.filter(o => o < 0).map(o => -o);
       if (offs.filter(o => o === 0).length > 1) return null;
@@ -17596,7 +17607,7 @@ const DEFS = [
   trick: ['MAD: average distance from the mean', 'Find the mean', 'Find each distance from the mean', 'A distance is never negative', 'Find the mean of the distances', '#(3 + 1 + 1 + 3) ÷ 4 = 2'],
   pic: () => table([['number', 2, 4, 6, 8], ['distance from 5', 3, 1, 1, 3]]),
   gen(d, R) {
-    const n = d === 0 ? 4 : d === 1 ? 5 : R.pick([5, 6]), m = d === 2 ? R.i(20, 90) : R.i(8, 30), dev = [];
+    const n = d === 0 ? 4 : 5, m = d === 2 ? R.i(20, 90) : R.i(8, 30), dev = [];
     for (let i = 0; i < n - 1; i++) dev.push(R.i(-7, 7));
     const last = -sum(dev); if (Math.abs(last) > 9) return null; dev.push(last);
     const vals = dev.map(v => m + v), dist = dev.map(Math.abs), T = sum(dist), mad = T / n, S = sum(vals);
@@ -19493,6 +19504,10 @@ function record(p, id, ok, first, hinted, now) {
   now = now || Date.now(); const s = cs(p, id), ev = {};
   if (ok) s.r++; else s.w++; s.t = now;
   if (live(s)) return ev; /* practising a mastered concept does not change its level */
+  /* hr: right first try with a hint, in a row. A hinted answer never moves her up, so a kid who taps Hint every time
+     stays on one level for good (Charlie, 12/6/2026: 54 medium "Add a list fast" problems in one block). After
+     HINT_RUN of them the game holds the hint back for one problem (nextQ in src/game.js). */
+  s.hr = ok && first && hinted ? (s.hr | 0) + 1 : 0;
   if (ok && first && !hinted) {
     s.st++;
     /* the streak to move up is 3, or 2 to 5 where her tailoring profile says so (upOf) */
@@ -19529,7 +19544,7 @@ function masteredCount(p) { let k = 0; for (const id in p.cs) if (S[id] && live(
    prev keeps the profile before the last change (Undo in the parent view) and undo the one a parent undid. The
    parent's settings (p.pset: bmin, the minutes a practice block is planned at, and off, which pauses tailoring) are
    the parent's alone. */
-const TUNE_DEF = { up: 3, iv: 1, weak: 0.35 }, FOCUS_MAX = 4, WARM_MAX = 6;
+const TUNE_DEF = { up: 3, iv: 1, weak: 0.35 }, FOCUS_MAX = 4, WARM_MAX = 6, HINT_RUN = 3;
 const numIn = (v, lo, hi, def) => { v = +v; return typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
 const txt = (s, n) => typeof s === 'string' ? s.slice(0, n || 300) : '';
 const isObjE = o => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -20100,7 +20115,7 @@ function history(p, grade, range, now) {
 
 const API = { init, tuneClean, tuneOf, upOf, waitFor, openLevel, reviewWeak, focusLive, warmPick, warmRows, FOCUS_MAX, WARM_MAX, bminOf, blockMs, goalMax, GOAL_MIN,asmQuestions, blockList, blockTotals, assumedList, earlyPick, EARLY_CAP, applyFloor, pretestFloor, rushed, strandReopen, resetToAssessment, asmNote, history, floorIdx, RUSH_MS, isExtra, strandOf, prereqs, cs, live, isMastered, isLapsed, struggling, auditPick, auditResult, blockNext, blockGoal, blockPace, blockLeft, blockStretch, blockRate, blockMin, calPace, GAP_MS, pracSec, SESSION_MS, AUDIT_CAP, isOpen, started, levelsDone, whyLocked, current, record, master, due, reviewResult,
   masteredCount, diagnose, generic, spotFor, fixSet, deeper, pretestStart, pretestNext, pretestRecord, pretestSkip, pretestProgress, pretestApply, pretestAdvance, pretestFix, planBlocks, BLOCK_MS,
-  capLen, DAY, STR, ORDER, DOMAINS, NORMS, gradeLevel, normAt, phi, percentileFor, schoolTime, dayKey, report };
+  capLen, DAY, HINT_RUN, STR, ORDER, DOMAINS, NORMS, gradeLevel, normAt, phi, percentileFor, schoolTime, dayKey, report };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.COACH = API;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -20937,6 +20952,8 @@ function nextQ(){let it=nextItem();while(it&&it.kind==='more'&&!it.p)it=tutMore(
   if(ask){RD.ready=1;$('#qReadyBtn').onclick=()=>{Snd.click();rdy.hidden=true;if(RD&&RD.cur===it&&RD.phase==='ask')RD.t0=Date.now()}}
   const fb=$('#feedback');fb.hidden=true;fb.className='feedback';fb.innerHTML='';
   $('#clueBtn').hidden=true;$('#nextQBtn').hidden=true;$('#skipBtn').hidden=it.kind!=='pre'&&it.kind!=='aud';$('#skipBtn').textContent=it.kind==='aud'?'I don’t remember':'I haven’t learned this yet';$('#hintBtn').hidden=it.kind==='pre'||it.kind==='aud'||RD.kind==='test'||!p.how||!p.how.length;$('#hintBtn').disabled=false;
+  /* right with a hint several times in a row: this one without, so she can move up (CO.record keeps hr) */
+  if(RD.kind==='learn'&&it.kind==='main'&&!CO.isMastered(P(),p.skill)&&(CO.cs(P(),p.skill).hr|0)>=CO.HINT_RUN){$('#hintBtn').hidden=true;bubble($('#playBubble'),'You got the last ones right with a hint. Try this one on your own!')}
   drawPart();$('#checkBtn').hidden=false;$('#checkBtn').disabled=false;
   if(it.kind==='tut'){showTut(it);renderDots();return}
   fitQ();

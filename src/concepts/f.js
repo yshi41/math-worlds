@@ -333,8 +333,9 @@ C.defs(ex([
     gen(d, R) {
       let T, k, w;
       if (d === 0) { T = 10 * R.i(2, 9); k = 3; w = 3; }
-      else if (d === 1) { T = R.chance(.7) ? 10 * R.i(2, 9) : R.pick([100, 200, 300]); k = 4; w = 5; }
-      else { T = R.pick([100, 200, 250, 300, 400, 500, 600, 700, 800, 900]); k = 5; w = 9; }
+      /* at most 4 numbers in her head (Yan, 12/16/2026: no adding 5 or 6 numbers in her head) */
+      else if (d === 1) { T = R.chance(.7) ? 10 * R.i(2, 9) : R.pick([100, 200, 300]); k = 4; w = 4; }
+      else { T = R.pick([100, 200, 250, 300, 400, 500, 600, 700, 800, 900]); k = 4; w = 6; }
       const offs = []; for (let i = 0; i < k; i++) offs.push(R.i(-w, w));
       const over = offs.filter(o => o > 0), under = offs.filter(o => o < 0).map(o => -o);
       if (offs.filter(o => o === 0).length > 1) return null;

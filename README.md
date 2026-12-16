@@ -169,6 +169,10 @@ mode too.
 The rule: in your head is a fact, a shortcut, or one step with numbers a child of that grade can hold (reading a
 picture, a clock or a graph counts). Pencil and paper is a written method, two or more steps to keep track of, a list
 to put in order, or numbers too big to hold; a word problem is always paper (draw it or write the number sentence).
+No long adding (Yan, 12/16/2026: "don't do too much super tedious problems like making her add 6 numbers in her
+head. These are not productive questions"): a problem never asks her to add more than 4 numbers in her head or 5 on
+paper. Add a list fast is one friendly pair and one more number at the easy level, then two friendly pairs; numbers
+close together, a mean and mean absolute deviation stop at 4 in her head and 5 on paper.
 A concept is one or the other (`paper: true` where it is defined) unless `src/concepts/z_modes.js` gives it a letter
 for each level: `t_ampm: 'hpp'` is in your head at the easy level and on paper at the medium and hard levels.
 
@@ -190,7 +194,9 @@ Common Core concept never waits on an extra, and the placement check only tests 
 
 Each concept has three levels: easy, medium and hard. Three first-try answers in a row with no hint move up a level.
 Three in a row at the hard level masters the concept, and the game moves on to the next concept on the path. Two misses
-at a level move back down one. A round is 10 problems on one concept. The path never moves past a concept until it is
+at a level move back down one. A hinted answer never counts toward moving up, so after 3 right with a hint in a row (`hr` on
+the concept, `HINT_RUN`) the next problem has no Hint button and says "Try this one on your own!" (Charlie, 12/6/2026,
+tapped Hint on almost every problem and did 54 medium Add a list fast problems in one block without moving up). A round is 10 problems on one concept. The path never moves past a concept until it is
 mastered. Tailoring (below) can make the streak 2 in a strand a kid is strong in, or 4 to 5 in one where mastery does
 not hold.
 

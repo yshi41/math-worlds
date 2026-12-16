@@ -922,12 +922,21 @@ C.defs(polish([
   trick: ['Adding a long list?', 'Pair numbers that make 10s or 100s', '#23 + 17 = 40', '#45 + 15 = 60', '#40 + 60 = 100'],
   pic: () => C.splitHTML('23 + 45 + 17 + 15', ['23 + 17', '45 + 15'], { op: '+' }),
   gen(d, R) {
+    /* never more than 4 numbers (Yan, 12/16/2026: no adding 5 or 6 numbers in her head; it is tedious, not
+       productive): the easy level is one friendly pair and one more number, the others are two friendly pairs */
     let p, q, e = 0;
-    if (d === 0) { const x = R.i(1, 9), y = R.i(1, 9); p = [x, 10 - x]; q = [y, 10 - y]; if (R.chance(.5)) e = R.i(2, 9); }
-    else if (d === 1) { const mk = () => { let x; do { x = R.i(11, 59); } while (x % 10 === 0); return [x, R.i(1, 4) * 10 + 10 - x % 10]; }; p = mk(); q = mk(); if (R.chance(.3)) e = R.i(11, 39); }
-    else if (R.chance(.5)) { const r = R.pick([25, 75, 50, 40, 60, 35, 65, 15, 85, 45]); p = [R.i(1, 4) * 100 + r, R.i(1, 3) * 100 + 100 - r]; const s = R.i(1, 9) * 10; q = [R.i(1, 5) * 100 + s, 100 - s]; if (R.chance(.3)) e = R.i(2, 9) * 10 + R.i(1, 9); }
-    else { const x = R.pick([35, 48, 26, 17, 64, 73, 52, 39]), y = R.pick([45, 28, 61, 19, 82, 54]); p = [x, 100 - x]; q = [y, 100 - y]; e = R.i(12, 89); }
-    const nums = e ? [p[0], q[0], e, p[1], q[1]] : [p[0], q[0], p[1], q[1]];
+    if (d === 0) { const x = R.i(1, 9); p = [x, 10 - x]; e = R.i(2, 9); q = null; }
+    else if (d === 1) { const mk = () => { let x; do { x = R.i(11, 59); } while (x % 10 === 0); return [x, R.i(1, 4) * 10 + 10 - x % 10]; }; p = mk(); q = mk(); }
+    else if (R.chance(.5)) { const r = R.pick([25, 75, 50, 40, 60, 35, 65, 15, 85, 45]); p = [R.i(1, 4) * 100 + r, R.i(1, 3) * 100 + 100 - r]; const s = R.i(1, 9) * 10; q = [R.i(1, 5) * 100 + s, 100 - s]; }
+    else { const x = R.pick([35, 48, 26, 17, 64, 73, 52, 39]), k = R.i(2, 4); let y; do { y = R.i(k * 50 - 39, k * 50 + 39); } while (y % 10 === 0 || y === k * 50); p = [x, 100 - x]; q = [y, k * 100 - y]; }
+    if (!q) { const nums = R.shuffle([p[0], p[1], e]), s1 = p[0] + p[1], ans = s1 + e;
+      if (new Set(nums).size < 3 || (nums[0] + nums[1]) % 10 === 0) return null;
+      return { text: qq(nums.map(N).join(' + ')), ans,
+        how: ['Find the friends first: ' + add(p[0], p[1]) + ' = ' + s1 + '.', add(s1, e) + ' = ' + B(ans) + '.'],
+        steps: [S('Which two numbers make 10? ' + qq(add(p[0], p[1])), s1), S(qq(add(s1, e)), ans)],
+        traps: traps([tp(ans - e, 'a_list', 'Use every number once. One was left out.'), tp(ans - 10, 'a_regroup', 'The friends make 10. Count all of it.'), tp(ans + 1, 'a_list', 'Check the last add.'), tp(ans - 1, 'a_list', 'Check the last add.')]) };
+    }
+    const nums = [p[0], q[0], p[1], q[1]];
     if (new Set(nums).size < nums.length) return null;
     const s1 = p[0] + p[1], s2 = q[0] + q[1], ans = sum(nums);
     return { text: qq(nums.map(N).join(' + ')), ans,

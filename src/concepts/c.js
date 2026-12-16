@@ -1110,7 +1110,8 @@ const DEFS = [
   trick: ['Guess a middle number: 85', 'Find each gap above or below', '#−3 + 2 + 5 + 0 = 4', 'Share the gaps out', '#4 ÷ 4 = 1', '#85 + 1 = 86'],
   pic: () => C.table([['', 82, 87, 90, 85], ['gap', '−3', '+2', '+5', '0']]),
   gen(d, R) {
-    const n = d === 0 ? R.i(3, 5) : d === 1 ? R.i(4, 5) : R.i(5, 7), m = d === 0 ? R.i(5, 20) : d === 1 ? R.i(40, 95) : R.pick([R.i(60, 99), R.i(150, 320)]), sp = d === 0 ? 4 : d === 1 ? 9 : 15;
+    /* at most 4 numbers in her head and 5 on paper (Yan, 12/16/2026: long adding is tedious, not productive) */
+    const n = d === 0 ? R.i(3, 4) : d === 1 ? R.i(4, 5) : 5, m = d === 0 ? R.i(5, 20) : d === 1 ? R.i(40, 95) : R.pick([R.i(60, 99), R.i(150, 320)]), sp = d === 0 ? 4 : d === 1 ? 9 : 15;
     const dev = []; for (let k = 0; k < n - 1; k++) dev.push(R.i(-sp, sp)); const last = -sum(dev); if (Math.abs(last) > sp + 3) return null; dev.push(last);
     const vals = R.shuffle(dev.map(v => m + v)); if (vals.some(v => v <= 0) || new Set(vals).size < n - 1) return null;
     const G = d === 0 ? m + R.pick([0, 1, -1, 2]) : Math.round(m / 10) * 10 === m ? m + R.pick([5, -5]) : Math.round(m / 10) * 10, diffs = vals.map(v => v - G), tot = sum(diffs), share = tot / n, S = sum(vals);

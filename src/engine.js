@@ -51,6 +51,10 @@ function record(p, id, ok, first, hinted, now) {
   now = now || Date.now(); const s = cs(p, id), ev = {};
   if (ok) s.r++; else s.w++; s.t = now;
   if (live(s)) return ev; /* practising a mastered concept does not change its level */
+  /* hr: right first try with a hint, in a row. A hinted answer never moves her up, so a kid who taps Hint every time
+     stays on one level for good (Charlie, 12/6/2026: 54 medium "Add a list fast" problems in one block). After
+     HINT_RUN of them the game holds the hint back for one problem (nextQ in src/game.js). */
+  s.hr = ok && first && hinted ? (s.hr | 0) + 1 : 0;
   if (ok && first && !hinted) {
     s.st++;
     /* the streak to move up is 3, or 2 to 5 where her tailoring profile says so (upOf) */
@@ -87,7 +91,7 @@ function masteredCount(p) { let k = 0; for (const id in p.cs) if (S[id] && live(
    prev keeps the profile before the last change (Undo in the parent view) and undo the one a parent undid. The
    parent's settings (p.pset: bmin, the minutes a practice block is planned at, and off, which pauses tailoring) are
    the parent's alone. */
-const TUNE_DEF = { up: 3, iv: 1, weak: 0.35 }, FOCUS_MAX = 4, WARM_MAX = 6;
+const TUNE_DEF = { up: 3, iv: 1, weak: 0.35 }, FOCUS_MAX = 4, WARM_MAX = 6, HINT_RUN = 3;
 const numIn = (v, lo, hi, def) => { v = +v; return typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
 const txt = (s, n) => typeof s === 'string' ? s.slice(0, n || 300) : '';
 const isObjE = o => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -658,6 +662,6 @@ function history(p, grade, range, now) {
 
 const API = { init, tuneClean, tuneOf, upOf, waitFor, openLevel, reviewWeak, focusLive, warmPick, warmRows, FOCUS_MAX, WARM_MAX, bminOf, blockMs, goalMax, GOAL_MIN,asmQuestions, blockList, blockTotals, assumedList, earlyPick, EARLY_CAP, applyFloor, pretestFloor, rushed, strandReopen, resetToAssessment, asmNote, history, floorIdx, RUSH_MS, isExtra, strandOf, prereqs, cs, live, isMastered, isLapsed, struggling, auditPick, auditResult, blockNext, blockGoal, blockPace, blockLeft, blockStretch, blockRate, blockMin, calPace, GAP_MS, pracSec, SESSION_MS, AUDIT_CAP, isOpen, started, levelsDone, whyLocked, current, record, master, due, reviewResult,
   masteredCount, diagnose, generic, spotFor, fixSet, deeper, pretestStart, pretestNext, pretestRecord, pretestSkip, pretestProgress, pretestApply, pretestAdvance, pretestFix, planBlocks, BLOCK_MS,
-  capLen, DAY, STR, ORDER, DOMAINS, NORMS, gradeLevel, normAt, phi, percentileFor, schoolTime, dayKey, report };
+  capLen, DAY, HINT_RUN, STR, ORDER, DOMAINS, NORMS, gradeLevel, normAt, phi, percentileFor, schoolTime, dayKey, report };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.COACH = API;
 })(typeof window !== 'undefined' ? window : this);
