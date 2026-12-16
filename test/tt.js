@@ -56,7 +56,7 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
       const shown = await p.evaluate(() => document.querySelector('#ttAns .kp-display').textContent);
       check(shown.startsWith(ans), name + ': what is typed shows in the box (' + shown + ')');
       if (shots && steps === 1) await p.screenshot({ path: path.join(shots, name + '-play.png') });
-      await tap('#ttCheck'); await wait(120);
+      await tap('#ttCheck'); await tap('#ttCheck'); await wait(120);
       if (ans !== String(st.a * st.b)) {
         check(await p.evaluate(() => document.querySelector('#ttFb').classList.contains('bad') && /to go on/.test(document.querySelector('#ttFb').textContent)), name + ': a miss shows the fact');
         if (shots) await p.screenshot({ path: path.join(shots, name + '-miss.png') });

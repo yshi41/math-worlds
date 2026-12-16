@@ -261,7 +261,7 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
   await ev(p, () => document.querySelector('#hfBtns [data-f="some"]').click()); await wait(50);
   let tasks = 0, xd = 0;
   const stepOn = async d => { const s = await ev(d, () => ({ check: !document.querySelector('#hlCheck').hidden, next: !document.querySelector('#hlNext').hidden }));
-    if (s.check) await ev(d, () => { const H = window.__mw.HL; window.__mw.type(window.__mw.MW.rawFor(H.task.p)); document.querySelector('#hlCheck').click(); });
+    if (s.check) await ev(d, () => { const H = window.__mw.HL; window.__mw.type(window.__mw.MW.rawFor(H.task.p)); document.querySelector('#hlCheck').click(); document.querySelector('#hlCheck').click(); });
     else if (s.next) await ev(d, () => document.querySelector('#hlNext').click()); await wait(60); };
   for (let i = 0; i < 20; i++) {
     if (tasks === 2 && !xd) { xd = 1; await until(() => ev(p, () => window.__mw.net.idle()));
@@ -282,7 +282,7 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
       await dB.close(); }
     const st = await ev(p, () => ({ lesson: !document.querySelector('#hlLesson').hidden, feel: !document.querySelector('#hlFeel').hidden, check: !document.querySelector('#hlCheck').hidden, next: !document.querySelector('#hlNext').hidden }));
     if (st.feel) break; if (!st.lesson) break;
-    if (st.check) { tasks++; await ev(p, () => { const H = window.__mw.HL; window.__mw.type(window.__mw.MW.rawFor(H.task.p)); document.querySelector('#hlCheck').click(); }); await wait(30); }
+    if (st.check) { tasks++; await ev(p, () => { const H = window.__mw.HL; window.__mw.type(window.__mw.MW.rawFor(H.task.p)); document.querySelector('#hlCheck').click(); document.querySelector('#hlCheck').click(); }); await wait(30); }
     else if (st.next) { await ev(p, () => document.querySelector('#hlNext').click()); await wait(30); }
   }
   check(tasks >= 3, 'the lesson has a quick check, the simpler parts and the steps, each typed (' + tasks + ' typed)');
@@ -703,7 +703,7 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
   check(l17.lesson && !l17.feel && /^read,(step,)+whole$/.test(l17.kinds) && /step by step/i.test(l17.title), 'after the video comes a similar problem taken step by step, each step typed (' + JSON.stringify(l17) + ')');
   for (let i = 0; i < 12; i++) { const s = await ev(p, () => ({ check: !document.querySelector('#hlCheck').hidden && !document.querySelector('#hlLesson').hidden, next: !document.querySelector('#hlNext').hidden && !document.querySelector('#hlLesson').hidden, feel: !document.querySelector('#hlFeel').hidden }));
     if (s.feel) break;
-    if (s.check) await ev(p, () => { const H = window.__mw.HL; window.__mw.type(window.__mw.MW.rawFor(H.task.p)); document.querySelector('#hlCheck').click(); }); else if (s.next) await ev(p, () => document.querySelector('#hlNext').click()); await wait(70); }
+    if (s.check) await ev(p, () => { const H = window.__mw.HL; window.__mw.type(window.__mw.MW.rawFor(H.task.p)); document.querySelector('#hlCheck').click(); document.querySelector('#hlCheck').click(); }); else if (s.next) await ev(p, () => document.querySelector('#hlNext').click()); await wait(70); }
   await ev(p, () => document.querySelector('#hfBtns [data-f="yes"]').click()); await wait(80);
   check(await ev(p, () => !document.querySelector('#hlDone').hidden && document.querySelector('#hdBtn').textContent === 'Back to my problem'), 'the tutorial ends with “Back to my problem”');
   await ev(p, () => { window.__mwClueMs = 1e9; document.querySelector('#hdBtn').click(); }); await wait(700);

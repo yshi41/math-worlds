@@ -123,7 +123,7 @@ const fails = [], tally = { answered: 0, right: 0, wrong: 0, hints: 0, clues: 0,
       else if (s.btn['#hlCheck'] && s.hl.ask && s.hl.raw != null) {
         if (rnd() < 0.08) { tally.left++; did = await press('#hlBack', s); }
         else { tally.lessonSteps++; if (!s.pad) await fail('a lesson step is asked but there are no keys on screen', s);
-          if (await type(rnd() < 0.75 ? s.hl.raw : wrongOf(s.hl.raw), s)) did = await press('#hlCheck', s); else did = false; }
+          if (await type(rnd() < 0.75 ? s.hl.raw : wrongOf(s.hl.raw), s)) did = (await press('#hlCheck', s)) && (await press('#hlCheck', s)); else did = false; }
       }
       else if (s.btn['#hlNext']) did = await press('#hlNext', s);
       else if (s.btn['#hvDone']) did = await press('#hvDone', s);

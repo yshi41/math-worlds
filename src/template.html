@@ -348,6 +348,13 @@ sup{font-size:.62em;line-height:0}
 @keyframes dotPop{0%{transform:scale(.3)}55%{transform:scale(1.9)}100%{transform:scale(1)}}
 .action-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .action-row .btn{min-width:120px}
+/* Check sits well away from the keys, so a finger going for 0 or ⌫ does not land on it (Yan, 12/15/2026) */
+:root{--chk-gap:clamp(20px,4.5vh,44px)}
+.chk-row{margin-top:var(--chk-gap)}
+#ldPlayPane .chk-row,#ttPlayPane.pyr .chk-row{margin-top:clamp(14px,2.6vh,28px)}
+#ldPlayPane .ld-btns .btn{min-height:44px}
+@media (max-height:780px) and (max-width:899px){#ldPlayPane .ld-steps{display:none}#ldPlayPane .key{min-height:34px!important;height:36px;padding:0;font-size:1.3rem}#ldPlayPane .kp,#ldPlayPane .kp-keys{gap:5px!important}#ldPlayPane .chk-row{margin-top:14px}#ldPlayPane .ld-btns .btn{min-height:42px}}
+@media (max-height:640px){#ldPlayPane .chk-row{margin-top:10px}#ldPlayPane .ld-btns .btn{min-height:38px}#ldPlayPane .key{min-height:31px!important;height:32px}#ldPlayPane .kp,#ldPlayPane .kp-keys{gap:4px!important}}
 #backBtn{min-width:0}
 /* the first press of Check or "I haven't learned this yet" asks for a second press */
 .btn.armed{outline:3px solid var(--accent);outline-offset:2px;animation:armPulse .9s ease-in-out infinite}
@@ -402,6 +409,7 @@ sup{font-size:.62em;line-height:0}
 .qcard.fit2 .q-mode{padding:3px 10px}
 .qcard.fit2 .q-mode small{display:none}
 .qcard.fit2 .action-row .btn{min-height:44px;padding-block:6px}
+.qcard.fit2 .chk-row{margin-top:16px}
 .qcard.fit2 .kp-hint{font-size:.72rem}
 .qcard.fit2 .key.key-fr small{display:none}
 .qcard.fit2 .kp-chip{height:1.45em;min-width:1.45em;border-radius:5px}
@@ -413,6 +421,7 @@ sup{font-size:.62em;line-height:0}
 .qcard.fit3 .key{min-height:34px;font-size:1.15rem}
 .qcard.fit3 .kp-display{min-height:40px}
 .qcard.fit3 .action-row .btn{min-height:40px}
+.qcard.fit3 .chk-row{margin-top:12px}
 .qcard.fit3 .q-badge{display:none}
 .streak{font-weight:900;color:var(--ink-soft)}
 /* drawings from the curriculum */
@@ -533,6 +542,7 @@ sup{font-size:.62em;line-height:0}
 .tt-key i.fast{background:var(--good);border-color:var(--good)}.tt-key i.learn{background:var(--sky);border-color:var(--sky)}.tt-key i.tricky{background:var(--bad);border-color:var(--bad)}
 .tt-play{max-width:460px;margin:0 auto;display:grid;gap:12px;justify-items:stretch}
 .tt-play .bar{margin:0}
+#ttCheck{justify-self:center;min-width:180px}
 .tt-play .feedback{padding:8px 12px;text-align:center}
 .tt-q{text-align:center;font:700 clamp(2.4rem,10vw,3.4rem) var(--display),sans-serif;font-variant-numeric:tabular-nums;line-height:1.1}
 .tt-q .again{display:block;font-size:.85rem;color:var(--ink-soft);font-weight:700;margin-bottom:4px}
@@ -601,9 +611,9 @@ sup{font-size:.62em;line-height:0}
 .ld-steps span{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;border:2px solid var(--line);border-radius:99px;padding:3px 5px;font:700 .66rem var(--font);color:var(--ink-soft);white-space:nowrap;overflow:hidden}
 .ld-steps span b{font-size:.95rem}
 .ld-steps span.on{border-color:var(--accent);background:var(--accent);color:#fff}
-.ld-pad{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:8px;align-items:stretch}
-.ld-btns{display:grid}
-.ld-btns .btn{height:100%;min-height:0;padding:0 6px;border-radius:16px;white-space:normal}
+.ld-pad{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.ld-btns{display:flex;justify-content:center}
+.ld-btns .btn{min-width:180px;min-height:50px;padding:0 22px;white-space:normal}
 #ldPlayPane .kp{max-width:none}
 #ldPlayPane .kp-display{display:none}
 #ldPlayPane .key{min-height:44px}
@@ -978,7 +988,7 @@ g[data-tip]:hover .pv-bar{opacity:.8}
         <div id="hlTask" class="hl-task"></div>
         <div id="hlAns" class="answer-area"></div>
         <div id="hlFb" class="feedback" hidden></div>
-        <div class="action-row"><button id="hlCheck" class="btn btn-good btn-big" type="button">Check</button><button id="hlNext" class="btn btn-big" type="button" hidden>Next</button></div>
+        <div class="action-row chk-row"><button id="hlCheck" class="btn btn-good btn-big" type="button">Check</button><button id="hlNext" class="btn btn-big" type="button" hidden>Next</button></div>
       </div>
       <div id="hlDone" hidden><p id="hdText" class="hl-q"></p><button id="hdBtn" class="btn btn-good btn-big" type="button">Back to practice</button></div>
     </div>
@@ -1015,7 +1025,7 @@ g[data-tip]:hover .pv-bar{opacity:.8}
         <div class="q-ans">
         <div id="answerArea" class="answer-area"></div>
         <div id="feedback" class="feedback" hidden></div>
-        <div class="action-row">
+        <div class="action-row chk-row">
           <button id="backBtn" class="btn btn-ghost" type="button" hidden>← Back</button>
           <button id="skipBtn" class="btn btn-ghost" type="button" hidden>I haven't learned this yet</button>
           <button id="hintBtn" class="btn btn-ghost" type="button">Hint</button>
@@ -1075,7 +1085,7 @@ g[data-tip]:hover .pv-bar{opacity:.8}
         <div id="ldWrap" class="ld-wrap"><div id="ldWork" class="card ld-work"><div id="ldSheet" class="ld-sheet"></div><div id="ldNote" class="ld-note" aria-live="polite" hidden></div><div id="ldSpace" aria-hidden="true"></div></div></div>
         <div class="card ld-panel">
           <div id="ldSteps" class="ld-steps" aria-hidden="true"></div>
-          <div class="ld-pad"><div id="ldAns" class="answer-area"></div><div class="ld-btns"><button id="ldCheck" class="btn btn-good" type="button">Check</button><button id="ldNext" class="btn btn-good" type="button" hidden>Next problem</button></div></div>
+          <div class="ld-pad"><div id="ldAns" class="answer-area"></div><div class="ld-btns chk-row"><button id="ldCheck" class="btn btn-good" type="button">Check</button><button id="ldNext" class="btn btn-good" type="button" hidden>Next problem</button></div></div>
         </div>
       </div>
     </div>
@@ -1125,7 +1135,7 @@ g[data-tip]:hover .pv-bar{opacity:.8}
         <div id="ttQ" class="tt-q" aria-live="polite"></div>
         <div id="ttAns" class="answer-area"></div>
         <div id="ttFb" class="feedback" hidden></div>
-        <button id="ttCheck" class="btn btn-good btn-big" type="button">Check</button>
+        <button id="ttCheck" class="btn btn-good btn-big chk-row" type="button">Check</button>
       </div>
     </div>
     <div id="ttDonePane" hidden>

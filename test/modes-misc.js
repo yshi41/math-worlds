@@ -40,13 +40,13 @@ const LAPTOP = { width: 1280, height: 720 }, PHONE = { width: 390, height: 664, 
   const ldRight = s => s.op === 'A' ? (s.r ? `${s.q}r${s.r}` : String(s.q)) : String(s.ans);
   /* plays the long-division problem on screen to its end with no mistakes, by taps or by the keyboard */
   const ldSolve = async (p, how) => { for (let k = 0; k < 600; k++) { const s = await ldState(p); if (!s) return null; if (s.phase === 'done' || s.phase === 'end') return s; if (s.phase !== 'ask') { await wait(25); continue; }
-    const a = ldRight(s); if (how === 'keys') { await p.keyboard.type(a); await p.keyboard.press('Enter'); } else { for (const d of a) await tap(p, `#ldAns .key[data-k="${d}"]`); await tap(p, '#ldCheck'); } await wait(30); } return null; };
+    const a = ldRight(s); if (how === 'keys') { await p.keyboard.type(a); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); } else { for (const d of a) await tap(p, `#ldAns .key[data-k="${d}"]`); await tap(p, '#ldCheck'); await tap(p, '#ldCheck'); } await wait(30); } return null; };
   /* plays the facts drill on screen to its end; miss(k) says whether to miss that fact on its first try */
   const ttSolve = async (p, how, miss) => { for (let k = 0; k < 900; k++) { const s = await ttState(p); if (!s || s.phase === 'end') return true; if (s.phase !== 'ask') { if (how === 'keys' && s.phase === 'done') await p.keyboard.press('Enter'); else await wait(40); continue; }
     const right = String(s.a * s.b), a = miss && miss(s) && !s.tries ? String(s.a * s.b + 1) : right;
-    if (how === 'keys') { await p.keyboard.type(a); await p.keyboard.press('Enter'); } else { for (const d of a) await tap(p, `#ttAns .key[data-k="${d}"]`); await tap(p, '#ttCheck'); } await wait(30); } return false; };
+    if (how === 'keys') { await p.keyboard.type(a); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); } else { for (const d of a) await tap(p, `#ttAns .key[data-k="${d}"]`); await tap(p, '#ttCheck'); await tap(p, '#ttCheck'); } await wait(30); } return false; };
   const pyrSolve = async (p, how) => { for (let k = 0; k < 900; k++) { const s = await ttState(p); if (!s || s.phase === 'end') return true; if (s.phase !== 'ask') { await wait(40); continue; }
-    const a = String(s.pyr.v[s.pyr.sel]); if (how === 'keys') { await p.keyboard.type(a); await p.keyboard.press('Enter'); } else { for (const d of a) await tap(p, `#ttAns .key[data-k="${d}"]`); await tap(p, '#ttCheck'); } await wait(30); } return false; };
+    const a = String(s.pyr.v[s.pyr.sel]); if (how === 'keys') { await p.keyboard.type(a); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); } else { for (const d of a) await tap(p, `#ttAns .key[data-k="${d}"]`); await tap(p, '#ttCheck'); await tap(p, '#ttCheck'); } await wait(30); } return false; };
   const setLd = (p, o) => p.evaluate(o => { const m = window.__mw; m.saves[m.player].ld = Object.assign({ t: Date.now(), un: 0, lv: 1, cs: 0, h: [] }, o); }, o);
 
   /* a. damaged data */
@@ -130,7 +130,7 @@ const LAPTOP = { width: 1280, height: 720 }, PHONE = { width: 390, height: 664, 
     await p1.bringToFront(); await p1.evaluate(() => window.__mw.net.refresh()); await wait(400);
     check(await p1.evaluate(() => { const s = window.__mw.saves.charlie; return !!s.ld && s.ld.lv === 2 && s.tt.h.length === 1; }), 'two devices: device 1 picks up the long division');
     await tap(p1, '#ttAgain'); await wait(100);
-    for (let i = 0; i < 3; i++) { const s = await ttState(p1); await p1.keyboard.type(String(s.a * s.b)); await p1.keyboard.press('Enter'); await until(async () => { const t = await ttState(p1); return t && t.phase === 'ask' && t.k !== s.k; }, 3000); }
+    for (let i = 0; i < 3; i++) { const s = await ttState(p1); await p1.keyboard.type(String(s.a * s.b)); await p1.keyboard.press('Enter'); await p1.keyboard.press('Enter'); await until(async () => { const t = await ttState(p1); return t && t.phase === 'ask' && t.k !== s.k; }, 3000); }
     await idle(p1);
     await p2.bringToFront(); await tap(p2, '#ldNext'); await wait(100); const d2 = await ldSolve(p2, 'tap'); check(d2 && d2.lv === 3, 'two devices: another long-division problem on device 2'); await idle(p2);
     await p1.bringToFront(); await p1.evaluate(() => window.__mw.net.refresh()); await wait(400);

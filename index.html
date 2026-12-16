@@ -6,11 +6,10 @@
 <title>Math Worlds</title>
 <meta name="theme-color" content="#9BDCE0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%239BDCE0%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Arial%20Rounded%20MT%20Bold%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2234%22%20text-anchor%3D%22middle%22%20fill%3D%22%23E8809B%22%3E%2B%E2%88%92%3C%2Ftext%3E%3C%2Fsvg%3E">
-<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-15 22:39';</script>
+<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-16 01:21';</script>
 <style>:root{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#CFF0F1;color:#173A42}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>Math Worlds</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
@@ -755,6 +754,13 @@ sup{font-size:.62em;line-height:0}
 @keyframes dotPop{0%{transform:scale(.3)}55%{transform:scale(1.9)}100%{transform:scale(1)}}
 .action-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .action-row .btn{min-width:120px}
+/* Check sits well away from the keys, so a finger going for 0 or ⌫ does not land on it (Yan, 12/15/2026) */
+:root{--chk-gap:clamp(20px,4.5vh,44px)}
+.chk-row{margin-top:var(--chk-gap)}
+#ldPlayPane .chk-row,#ttPlayPane.pyr .chk-row{margin-top:clamp(14px,2.6vh,28px)}
+#ldPlayPane .ld-btns .btn{min-height:44px}
+@media (max-height:780px) and (max-width:899px){#ldPlayPane .ld-steps{display:none}#ldPlayPane .key{min-height:34px!important;height:36px;padding:0;font-size:1.3rem}#ldPlayPane .kp,#ldPlayPane .kp-keys{gap:5px!important}#ldPlayPane .chk-row{margin-top:14px}#ldPlayPane .ld-btns .btn{min-height:42px}}
+@media (max-height:640px){#ldPlayPane .chk-row{margin-top:10px}#ldPlayPane .ld-btns .btn{min-height:38px}#ldPlayPane .key{min-height:31px!important;height:32px}#ldPlayPane .kp,#ldPlayPane .kp-keys{gap:4px!important}}
 #backBtn{min-width:0}
 /* the first press of Check or "I haven't learned this yet" asks for a second press */
 .btn.armed{outline:3px solid var(--accent);outline-offset:2px;animation:armPulse .9s ease-in-out infinite}
@@ -809,6 +815,7 @@ sup{font-size:.62em;line-height:0}
 .qcard.fit2 .q-mode{padding:3px 10px}
 .qcard.fit2 .q-mode small{display:none}
 .qcard.fit2 .action-row .btn{min-height:44px;padding-block:6px}
+.qcard.fit2 .chk-row{margin-top:16px}
 .qcard.fit2 .kp-hint{font-size:.72rem}
 .qcard.fit2 .key.key-fr small{display:none}
 .qcard.fit2 .kp-chip{height:1.45em;min-width:1.45em;border-radius:5px}
@@ -820,6 +827,7 @@ sup{font-size:.62em;line-height:0}
 .qcard.fit3 .key{min-height:34px;font-size:1.15rem}
 .qcard.fit3 .kp-display{min-height:40px}
 .qcard.fit3 .action-row .btn{min-height:40px}
+.qcard.fit3 .chk-row{margin-top:12px}
 .qcard.fit3 .q-badge{display:none}
 .streak{font-weight:900;color:var(--ink-soft)}
 /* drawings from the curriculum */
@@ -940,6 +948,7 @@ sup{font-size:.62em;line-height:0}
 .tt-key i.fast{background:var(--good);border-color:var(--good)}.tt-key i.learn{background:var(--sky);border-color:var(--sky)}.tt-key i.tricky{background:var(--bad);border-color:var(--bad)}
 .tt-play{max-width:460px;margin:0 auto;display:grid;gap:12px;justify-items:stretch}
 .tt-play .bar{margin:0}
+#ttCheck{justify-self:center;min-width:180px}
 .tt-play .feedback{padding:8px 12px;text-align:center}
 .tt-q{text-align:center;font:700 clamp(2.4rem,10vw,3.4rem) var(--display),sans-serif;font-variant-numeric:tabular-nums;line-height:1.1}
 .tt-q .again{display:block;font-size:.85rem;color:var(--ink-soft);font-weight:700;margin-bottom:4px}
@@ -1008,9 +1017,9 @@ sup{font-size:.62em;line-height:0}
 .ld-steps span{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;border:2px solid var(--line);border-radius:99px;padding:3px 5px;font:700 .66rem var(--font);color:var(--ink-soft);white-space:nowrap;overflow:hidden}
 .ld-steps span b{font-size:.95rem}
 .ld-steps span.on{border-color:var(--accent);background:var(--accent);color:#fff}
-.ld-pad{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:8px;align-items:stretch}
-.ld-btns{display:grid}
-.ld-btns .btn{height:100%;min-height:0;padding:0 6px;border-radius:16px;white-space:normal}
+.ld-pad{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.ld-btns{display:flex;justify-content:center}
+.ld-btns .btn{min-width:180px;min-height:50px;padding:0 22px;white-space:normal}
 #ldPlayPane .kp{max-width:none}
 #ldPlayPane .kp-display{display:none}
 #ldPlayPane .key{min-height:44px}
@@ -20148,7 +20157,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
         <div id="hlTask" class="hl-task"></div>
         <div id="hlAns" class="answer-area"></div>
         <div id="hlFb" class="feedback" hidden></div>
-        <div class="action-row"><button id="hlCheck" class="btn btn-good btn-big" type="button">Check</button><button id="hlNext" class="btn btn-big" type="button" hidden>Next</button></div>
+        <div class="action-row chk-row"><button id="hlCheck" class="btn btn-good btn-big" type="button">Check</button><button id="hlNext" class="btn btn-big" type="button" hidden>Next</button></div>
       </div>
       <div id="hlDone" hidden><p id="hdText" class="hl-q"></p><button id="hdBtn" class="btn btn-good btn-big" type="button">Back to practice</button></div>
     </div>
@@ -20185,7 +20194,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
         <div class="q-ans">
         <div id="answerArea" class="answer-area"></div>
         <div id="feedback" class="feedback" hidden></div>
-        <div class="action-row">
+        <div class="action-row chk-row">
           <button id="backBtn" class="btn btn-ghost" type="button" hidden>← Back</button>
           <button id="skipBtn" class="btn btn-ghost" type="button" hidden>I haven't learned this yet</button>
           <button id="hintBtn" class="btn btn-ghost" type="button">Hint</button>
@@ -20245,7 +20254,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
         <div id="ldWrap" class="ld-wrap"><div id="ldWork" class="card ld-work"><div id="ldSheet" class="ld-sheet"></div><div id="ldNote" class="ld-note" aria-live="polite" hidden></div><div id="ldSpace" aria-hidden="true"></div></div></div>
         <div class="card ld-panel">
           <div id="ldSteps" class="ld-steps" aria-hidden="true"></div>
-          <div class="ld-pad"><div id="ldAns" class="answer-area"></div><div class="ld-btns"><button id="ldCheck" class="btn btn-good" type="button">Check</button><button id="ldNext" class="btn btn-good" type="button" hidden>Next problem</button></div></div>
+          <div class="ld-pad"><div id="ldAns" class="answer-area"></div><div class="ld-btns chk-row"><button id="ldCheck" class="btn btn-good" type="button">Check</button><button id="ldNext" class="btn btn-good" type="button" hidden>Next problem</button></div></div>
         </div>
       </div>
     </div>
@@ -20295,7 +20304,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
         <div id="ttQ" class="tt-q" aria-live="polite"></div>
         <div id="ttAns" class="answer-area"></div>
         <div id="ttFb" class="feedback" hidden></div>
-        <button id="ttCheck" class="btn btn-good btn-big" type="button">Check</button>
+        <button id="ttCheck" class="btn btn-good btn-big chk-row" type="button">Check</button>
       </div>
     </div>
     <div id="ttDonePane" hidden>
@@ -20627,7 +20636,7 @@ function stdLine(id){const c=S[id],cc=(c.cc||[]).filter(x=>MW.STD[x]);if(!cc.len
 const pips=n=>`<span class="pips" aria-label="${n} of 3 levels">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 
 /* ---------- screens ---------- */
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);screen=id;window.scrollTo(0,0);if(window.speechSynthesis)speechSynthesis.cancel()}
+function show(id){disarm();document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);screen=id;window.scrollTo(0,0);if(window.speechSynthesis)speechSynthesis.cancel()}
 let toastT=null;
 function toast(msg){document.querySelectorAll('.toast2').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast2';t.textContent=msg;document.body.append(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2600)}
 function bubble(el,text){el.textContent=text;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
@@ -20998,12 +21007,12 @@ function kpPress(k){if(!KP||!k)return;if(screen==='help'){if(!HL||!HL.ask)return
   else return;
   KP.raw=r;Snd.key();kpRender();const box=kpBox();if(box)box.classList.remove('bad')}
 function currentValue(){if(!ANS||!KP)return null;return MW.parse(KP.p,KP.raw)}
-/* Check and "I haven't learned this yet" take two presses: the first lights the button up and says "Tap again";
+/* Every Check (practice, help-lesson steps, Times tables, Long division) and "I haven't learned this yet" take two presses: the first lights the button up and says "Tap again";
    a second press within 4 seconds goes ahead. Enter works the same way. */
 let ARM=null;
 function disarm(){if(!ARM)return;clearTimeout(ARM.timer);const b=$('#'+ARM.id);if(b){b.classList.remove('armed');b.textContent=ARM.label}ARM=null}
-function armed(id,again){const b=$('#'+id);if(ARM&&ARM.id===id&&RD&&ARM.it===RD.cur&&Date.now()-ARM.t<4000){disarm();return true}
-  disarm();ARM={id,it:RD&&RD.cur,t:Date.now(),label:b.textContent,timer:setTimeout(disarm,4000)};b.textContent=again;b.classList.add('armed');Snd.click();return false}
+function armed(id,again,cur){const b=$('#'+id);if(cur===undefined)cur=RD&&RD.cur;if(ARM&&ARM.id===id&&cur&&ARM.it===cur&&Date.now()-ARM.t<4000){disarm();return true}
+  disarm();ARM={id,it:cur,t:Date.now(),label:b.textContent,timer:setTimeout(disarm,4000)};b.textContent=again;b.classList.add('armed');Snd.click();return false}
 $('#checkBtn').onclick=()=>{if(!RD||RD.phase!=='ask')return;Snd.init();const v=currentValue();
   if(v==null){disarm();const d=kpBox();if(d){d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad')}toast(KP&&KP.raw?'That isn’t a whole answer yet.':'Type your answer first.');return}
   if(!armed('checkBtn','Tap again to check'))return;
@@ -21296,7 +21305,7 @@ function ttStart(){const tabs=[...TT_PICK.tabs].sort((a,b)=>a-b);if(!tabs.length
   for(const a of tabs)for(let b=1;b<=10;b++){const k=ttKey(a,b);if(!pool[k])pool[k]={k,a:Math.min(a,b),b:Math.max(a,b)}}
   TT={tabs,n:TT_PICK.n,pool:Object.values(pool),done:0,right:0,streak:0,miss:{},again:[],recent:[],t0:Date.now(),cur:null,phase:'ask'};ttPane('ttPlayPane');ttNext()}
 function ttPickFact(){const f=ttData(P()).f,L=TT.pool.length>5?TT.pool.filter(x=>!TT.recent.includes(x.k)):TT.pool;return pickWeighted(L,x=>TT_W[ttState(f[x.k])])}
-function ttNext(){if(!TT||screen!=='tt')return;clearTimeout(TT.autoT);let it=null;const ai=TT.again.findIndex(x=>x.at<=TT.done||TT.done>=TT.n);
+function ttNext(){if(!TT||screen!=='tt')return;disarm();clearTimeout(TT.autoT);let it=null;const ai=TT.again.findIndex(x=>x.at<=TT.done||TT.done>=TT.n);
   if(ai>=0)it=TT.again.splice(ai,1)[0];else if(TT.done<TT.n){const x=ttPickFact(),sw=Math.random()<.5;it={k:x.k,a:sw?x.b:x.a,b:sw?x.a:x.b,rep:0,again:false}}else{ttFinish();return}
   TT.recent.push(it.k);if(TT.recent.length>4)TT.recent.shift();TT.cur=Object.assign(it,{tries:0,t:Date.now()});TT.phase='ask';
   $('#ttQ').innerHTML=(it.again?'<span class="again">One more time</span>':'')+`${it.a} × ${it.b} =`;
@@ -21304,6 +21313,7 @@ function ttNext(){if(!TT||screen!=='tt')return;clearTimeout(TT.autoT);let it=nul
   $('#ttFb').hidden=true;$('#ttCheck').hidden=false;buildKeypad($('#ttAns'),{type:'num',ans:it.a*it.b});ttTick()}
 function ttFb(cls,html){const f=$('#ttFb');f.hidden=false;f.className='feedback '+cls;f.innerHTML='<div>'+html+'</div>'}
 function ttCheck(){if(!TT||TT.phase!=='ask'||!KP||screen!=='tt')return;if(TT.kind==='pyr')return pyrCheck();const raw=KP.raw;if(!/^\d+$/.test(raw)){toast('Type your answer first.');return}
+  if(!armed('ttCheck','Tap again to check',TT.cur))return;
   const it=TT.cur,ans=it.a*it.b,f=ttData(P()).f,e=f[it.k]||(f[it.k]={r:0,w:0,s:0,t:0,ms:0}),ms=Date.now()-it.t;
   if(+raw===ans){TT.phase='done';$('#ttCheck').hidden=true;
     if(!it.tries){e.r++;e.s++;e.ms=ms;e.t=Date.now();if(!it.again)TT.right++;TT.streak++;Snd.right(Math.max(1,Math.min(TT.streak,8)));markAnswer(true);fxStars(kpBox(),ms<=TT_FAST?24:12);
@@ -21364,7 +21374,7 @@ function pyrNew(){if(!TT||screen!=='tt')return;clearTimeout(TT.autoT);if(TT.i>=T
   const Y=TT.pyr=pyrMake(TT.tabs,TT.pk,TT.pyr&&TT.pyr.v.slice(0,3));TT.bricks+=6-Y.given.size;TT.phase='ask';$('#ttFb').hidden=true;$('#ttCheck').hidden=false;
   buildKeypad($('#ttAns'),{type:'num',ans:0});pyrSel(pyrNextSel(Y),true)}
 function pyrSel(i,quiet){const Y=TT&&TT.pyr;if(!Y||TT.phase!=='ask')return;if(!pyrHow(Y,i)){if(!quiet)toast('Fill in a brick next to it first.');return}
-  if(!quiet&&i!==Y.sel)Snd.click();if(i!==Y.sel){Y.sel=i;Y.tries=0;Y.t=Date.now();$('#ttFb').hidden=true}pyrDraw()}
+  if(!quiet&&i!==Y.sel)Snd.click();if(i!==Y.sel){disarm();Y.sel=i;Y.tries=0;Y.t=Date.now();$('#ttFb').hidden=true}pyrDraw()}
 function pyrDraw(){const Y=TT.pyr,how=pyrHow(Y,Y.sel),use=how?how.use:[];
   $('#ttQ').innerHTML=`<div class="pyr" role="group" aria-label="Multiplication pyramid">${PYR_ROWS.map(r=>`<div class="pyr-row">${r.map(i=>{const k=Y.known.has(i);
     return `<button type="button" class="tt-brick${Y.given.has(i)?' given':k?' filled':' empty'}${i===Y.sel?' sel':''}${use.includes(i)?' rel':''}" data-i="${i}"${k?' tabindex="-1"':''} aria-label="${k?Y.v[i]:'empty brick'}">${k?Y.v[i]:''}</button>`}).join('')}</div>`).join('')}</div>`+
@@ -21373,6 +21383,7 @@ function pyrDraw(){const Y=TT.pyr,how=pyrHow(Y,Y.sel),use=how?how.use:[];
   const bx=$('#ttQ').querySelector('.tt-brick.sel');if(KP&&bx){KP.raw='';KP.box=bx;kpRender()}
   const tot=TT.n,frac=(TT.i+Y.known.size/6)/tot;$('#ttProg').textContent=`Pyramid ${Math.min(TT.i+1,tot)} of ${tot}`;$('#ttBar').style.width=(frac*100)+'%';ttTick()}
 function pyrCheck(){const Y=TT.pyr,i=Y.sel,how=pyrHow(Y,i),raw=KP.raw;if(!how)return;if(!/^\d+$/.test(raw)){toast('Type your answer first.');return}
+  if(!armed('ttCheck','Tap again to check',Y))return;
   const ans=Y.v[i],f=ttData(P()).f,e=f[how.k]||(f[how.k]={r:0,w:0,s:0,t:0,ms:0}),ms=Date.now()-Y.t;
   if(+raw===ans){TT.phase='done';
     if(!Y.tries){e.r++;e.s++;e.ms=ms;e.t=Date.now();TT.right++;TT.streak++;Snd.right(Math.max(1,Math.min(TT.streak,8)));fxStars(kpBox(),14)}else Snd.right(1);
@@ -21628,9 +21639,10 @@ function ldShow(){const P=LD.P,s=ldCur(),lv=ldLv(),done=LD.phase==='done',W=ldWo
   $('#ldProg').innerHTML=`<small>Problem ${done?LD.i:LD.i+1} of ${LD_N}</small><b>${ldNum(P.N)} ÷ ${P.v}</b>`;$('#ldHelp').innerHTML=ldDots(lv)+`<span>${LD_LV[lv]}</span>`;$('#ldHelp').title='Help level: '+LD_LV[lv];
   $('#ldHelpBtn').hidden=done;$('#ldCheck').hidden=done;$('#ldNext').hidden=!done;$('#ldNext').textContent=LD.i>=LD_N?'See how you did':'Next problem'}
 function ldRender(){ldShow();ldDraw()}
-function ldStep(){const s=ldCur();LD.tries=0;LD.fb=null;LD.st0=Date.now();$('#ldHelpBtn').classList.remove('nudge');
+function ldStep(){disarm();const s=ldCur();LD.tries=0;LD.fb=null;LD.st0=Date.now();$('#ldHelpBtn').classList.remove('nudge');
   buildKeypad($('#ldAns'),s.op==='A'?{type:'rem',ans:{q:s.q,r:s.r}}:{type:'num',ans:s.ans});ldRender()}
 function ldCheck(){if(!LD||LD.phase!=='ask'||!KP||screen!=='ld')return;const s=ldCur(),raw=KP.raw;if(!raw){toast('Type your answer first.');return}
+  if(!armed('ldCheck','Tap again to check',s))return;
   const ok=s.op==='A'?(raw===(s.r?`${s.q}r${s.r}`:String(s.q))||(!s.r&&raw===`${s.q}r0`)):/^\d+$/.test(raw)&&+raw===s.ans;
   if(ok)ldRight(s);else ldWrong(s,raw)}
 function ldRight(s){LD.consec=0;LD.fb=null;Snd.right(Math.min(8,1+LD.si%6));markAnswer(true);$('#ldHelpBtn').classList.remove('nudge');
@@ -21797,7 +21809,7 @@ function startLesson(){const id=HL.id,clue=!!HL.clue,parts=clue?[]:CO.prereqs(id
   if(!clue||!(p.steps&&p.steps.length))T.push(lessonTask('try',mk(id,lvl),clue?'Now try one like it.':'Your turn: one on your own. Use your paper.'));
   HL.tasks=T;HL.ti=-1;HL.adone=null;HL.afterTasks=finishLesson;HL.stage='lesson';HL.rec.parts=parts;HL.rec.right=0;HL.rec.total=T.filter(t=>t.kind!=='read').length;
   $('#hlLessonTitle').textContent='Step by step';nextTask()}
-function nextTask(){HL.ti++;const t=HL.tasks[HL.ti];if(!t){HL.afterTasks();return}HL.task=t;HL.tries=0;
+function nextTask(){disarm();HL.ti++;const t=HL.tasks[HL.ti];if(!t){HL.afterTasks();return}HL.task=t;HL.tries=0;
   const n=HL.tasks.length,box=$('#hlTask');$('#hlTaskN').textContent=`${HL.ti+1} of ${n}`;
   /* a step, or putting the steps together: the problem stays in view with its picture, and each finished step is a
      line of work under it */
@@ -21809,6 +21821,7 @@ function nextTask(){HL.ti++;const t=HL.tasks[HL.ti];if(!t){HL.afterTasks();retur
   else{HL.ask=true;area.hidden=false;buildKeypad(area,t.p);$('#hlCheck').hidden=false;$('#hlNext').hidden=true;Narr.speak(strip2(t.intro)+'. '+(t.kind==='whole'?'':(t.p.say||strip2(t.p.text))))}
   hlSave()}
 function taskAnswer(){if(!HL||!HL.ask||!KP)return;const v=MW.parse(KP.p,KP.raw);if(v==null){toast(KP.raw?'That isn’t a whole answer yet.':'Type your answer first.');return}
+  if(!armed('hlCheck','Tap again to check',HL.task))return;
   const t=HL.task,p=t.p,ok=MW.eqAns(p,v);HL.tries++;logAnsHelp(ok&&HL.tries===1);
   if(ok){HL.ask=false;if(HL.tries===1&&t.kind!=='check')HL.rec.right++;if(t.kind==='check')HL.rec.check=HL.tries===1;if(HL.tries===1)Snd.right(1);else Snd.again();cheer(HL.tries===1,0,true);
     const say=t.kind==='step'&&t.how?strip2(t.how):p.how[p.how.length-1]?strip2(p.how[p.how.length-1]):'';

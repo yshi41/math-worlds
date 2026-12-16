@@ -123,11 +123,11 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
       const right = s.op === 'A' ? (s.r ? `${s.q}r${s.r}` : String(s.q)) : String(s.ans);
       /* problem 1: two misses in a row on the first Divide */
       if (plan === 'miss2' && s.op === 'D' && s.i === 0) {
-        await type(String(s.ans + 1)); await (await p.$('#ldCheck')).click(); await wait(200);
+        await type(String(s.ans + 1)); await (await p.$('#ldCheck')).click(); await (await p.$('#ldCheck')).click(); await wait(200);
         let M = await look();
         check(/past/.test(M.fb) && M.dia === 1 && M.hn === s.ans + 1 && !M.hint, `${name}: a first miss explains with a picture of her hops, numbered, and the general hint steps aside (${M.fb} / ${M.dia} / ${M.hn} / ${M.hint})`);
         if (shots) await p.screenshot({ path: path.join(shots, name + '-ld-miss1.png') });
-        await type(String(s.ans + 2)); await (await p.$('#ldCheck')).click(); await wait(200);
+        await type(String(s.ans + 2)); await (await p.$('#ldCheck')).click(); await (await p.$('#ldCheck')).click(); await wait(200);
         M = await look(); const lv = (await st()).lv;
         check(/together/.test(M.fb) && lv === 1 && M.dia === 1 && !M.hint, `${name}: a second miss in a row works the step out with the picture of the hops that fit, in one box (${M.fb} / ${M.dia} / ${M.hint})`);
         if (shots) await p.screenshot({ path: path.join(shots, name + '-ld-miss2.png') });
@@ -135,7 +135,7 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
       }
       /* session 2, on her own: one miss brings back a little help, then Help brings back some */
       if (plan === 'own' && s.lv === 4 && s.op === 'D') {
-        await type(String(s.ans + 1)); await (await p.$('#ldCheck')).click(); await wait(250);
+        await type(String(s.ans + 1)); await (await p.$('#ldCheck')).click(); await (await p.$('#ldCheck')).click(); await wait(250);
         const M = await look(), lv = (await st()).lv;
         check(lv === 3 && M.steps && M.dia === 1, `${name}: a miss on her own brings help back with a picture (level ${lv})`);
         await (await p.$('#ldHelpBtn')).click(); await wait(250);
@@ -146,7 +146,7 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
       if (!(await type(right))) { check(false, name + ': a key is missing for ' + right); break; }
       const typed = (await look()).typed;
       check(typed === right.replace('r', 'r') || typed === right, `${name}: what is typed shows on the paper (${typed} for ${right})`);
-      await (await p.$('#ldCheck')).click(); await wait(120);
+      await (await p.$('#ldCheck')).click(); await (await p.$('#ldCheck')).click(); await wait(120);
       if (plan === 'stop' && s.op === 'D') { await (await p.$('#ldStop')).click(); await wait(200); break; }
     }
     check(seen.D && seen.M && seen.S && seen.B && seen.A, `${name}: every step came up (${JSON.stringify(seen)})`);
@@ -161,7 +161,7 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
       if (s.phase === 'done') break;
       if (s.phase !== 'ask') { await wait(100); continue; }
       const right = s.op === 'A' ? (s.r ? `${s.q}r${s.r}` : String(s.q)) : String(s.ans);
-      await type(right); await (await p.$('#ldCheck')).click(); await wait(150);
+      await type(right); await (await p.$('#ldCheck')).click(); await (await p.$('#ldCheck')).click(); await wait(150);
     }
     const d = await p.evaluate(() => window.__mw.saves[window.__mw.player].ld);
     check(d.un === 1 && d.lv === 2 && d.cs === 0, `${name}: two with no mistakes at a little help move her to kind 2 with some help (${JSON.stringify({ un: d.un, lv: d.lv, cs: d.cs })})`);
@@ -229,7 +229,7 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
           const right = s.op === 'A' ? (s.r ? `${s.q}r${s.r}` : String(s.q)) : String(s.ans);
           if (!missed && s.op === missOp) { missed = true;
             const wrong = s.op === 'A' ? String(s.q + 1) : s.op === 'D' || s.op === 'B' ? String(s.ans === 9 ? 8 : s.ans + 1) : String(s.ans + 1);
-            await type(wrong); await (await p.$('#ldCheck')).click(); await wait(40);
+            await type(wrong); await (await p.$('#ldCheck')).click(); await (await p.$('#ldCheck')).click(); await wait(40);
             const M = await look(), s2 = await st();
             check(M.fbTop, `after a miss, what went wrong is in view (${tag})`);
             check(M.lit, `after a miss, the numbers the step works with are in view (${tag})`);
@@ -242,7 +242,7 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
             if (shots && (kind === 8 || kind === 5) && (name === 'phoneS' || name === 'laptopS')) await p.screenshot({ path: path.join(shots, `sweep-${name}-k${kind + 1}-L${lv0}-miss-${s.op}.png`) });
           }
           if (!(await type(right))) { check(false, 'a key is missing for ' + right + ' (' + tag + ')'); break; }
-          await (await p.$('#ldCheck')).click(); await wait(30);
+          await (await p.$('#ldCheck')).click(); await (await p.$('#ldCheck')).click(); await wait(30);
         }
         const fin = await p.evaluate(() => { const L = window.__mw.LD, d = document.querySelector('#ldNote .ld-done'), W = document.querySelector('#ldWork').getBoundingClientRect(); return { done: !!L && L.phase === 'done', seen: !!d && d.getBoundingClientRect().top <= W.bottom - 24 && d.getBoundingClientRect().bottom <= W.bottom + 1, next: (() => { const b = document.querySelector('#ldNext').getBoundingClientRect(); return b.width > 0 && b.bottom <= innerHeight + 1; })() }; });
         check(fin.done && fin.seen && fin.next, `the problem finishes with its answer and Next in view (${name}, kind ${kind + 1}, level ${lv0}: ${JSON.stringify(fin)})`);

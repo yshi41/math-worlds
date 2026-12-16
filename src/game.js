@@ -305,7 +305,7 @@ function stdLine(id){const c=S[id],cc=(c.cc||[]).filter(x=>MW.STD[x]);if(!cc.len
 const pips=n=>`<span class="pips" aria-label="${n} of 3 levels">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 
 /* ---------- screens ---------- */
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);screen=id;window.scrollTo(0,0);if(window.speechSynthesis)speechSynthesis.cancel()}
+function show(id){disarm();document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);screen=id;window.scrollTo(0,0);if(window.speechSynthesis)speechSynthesis.cancel()}
 let toastT=null;
 function toast(msg){document.querySelectorAll('.toast2').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast2';t.textContent=msg;document.body.append(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2600)}
 function bubble(el,text){el.textContent=text;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
@@ -676,12 +676,12 @@ function kpPress(k){if(!KP||!k)return;if(screen==='help'){if(!HL||!HL.ask)return
   else return;
   KP.raw=r;Snd.key();kpRender();const box=kpBox();if(box)box.classList.remove('bad')}
 function currentValue(){if(!ANS||!KP)return null;return MW.parse(KP.p,KP.raw)}
-/* Check and "I haven't learned this yet" take two presses: the first lights the button up and says "Tap again";
+/* Every Check (practice, help-lesson steps, Times tables, Long division) and "I haven't learned this yet" take two presses: the first lights the button up and says "Tap again";
    a second press within 4 seconds goes ahead. Enter works the same way. */
 let ARM=null;
 function disarm(){if(!ARM)return;clearTimeout(ARM.timer);const b=$('#'+ARM.id);if(b){b.classList.remove('armed');b.textContent=ARM.label}ARM=null}
-function armed(id,again){const b=$('#'+id);if(ARM&&ARM.id===id&&RD&&ARM.it===RD.cur&&Date.now()-ARM.t<4000){disarm();return true}
-  disarm();ARM={id,it:RD&&RD.cur,t:Date.now(),label:b.textContent,timer:setTimeout(disarm,4000)};b.textContent=again;b.classList.add('armed');Snd.click();return false}
+function armed(id,again,cur){const b=$('#'+id);if(cur===undefined)cur=RD&&RD.cur;if(ARM&&ARM.id===id&&cur&&ARM.it===cur&&Date.now()-ARM.t<4000){disarm();return true}
+  disarm();ARM={id,it:cur,t:Date.now(),label:b.textContent,timer:setTimeout(disarm,4000)};b.textContent=again;b.classList.add('armed');Snd.click();return false}
 $('#checkBtn').onclick=()=>{if(!RD||RD.phase!=='ask')return;Snd.init();const v=currentValue();
   if(v==null){disarm();const d=kpBox();if(d){d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad')}toast(KP&&KP.raw?'That isn’t a whole answer yet.':'Type your answer first.');return}
   if(!armed('checkBtn','Tap again to check'))return;
@@ -974,7 +974,7 @@ function ttStart(){const tabs=[...TT_PICK.tabs].sort((a,b)=>a-b);if(!tabs.length
   for(const a of tabs)for(let b=1;b<=10;b++){const k=ttKey(a,b);if(!pool[k])pool[k]={k,a:Math.min(a,b),b:Math.max(a,b)}}
   TT={tabs,n:TT_PICK.n,pool:Object.values(pool),done:0,right:0,streak:0,miss:{},again:[],recent:[],t0:Date.now(),cur:null,phase:'ask'};ttPane('ttPlayPane');ttNext()}
 function ttPickFact(){const f=ttData(P()).f,L=TT.pool.length>5?TT.pool.filter(x=>!TT.recent.includes(x.k)):TT.pool;return pickWeighted(L,x=>TT_W[ttState(f[x.k])])}
-function ttNext(){if(!TT||screen!=='tt')return;clearTimeout(TT.autoT);let it=null;const ai=TT.again.findIndex(x=>x.at<=TT.done||TT.done>=TT.n);
+function ttNext(){if(!TT||screen!=='tt')return;disarm();clearTimeout(TT.autoT);let it=null;const ai=TT.again.findIndex(x=>x.at<=TT.done||TT.done>=TT.n);
   if(ai>=0)it=TT.again.splice(ai,1)[0];else if(TT.done<TT.n){const x=ttPickFact(),sw=Math.random()<.5;it={k:x.k,a:sw?x.b:x.a,b:sw?x.a:x.b,rep:0,again:false}}else{ttFinish();return}
   TT.recent.push(it.k);if(TT.recent.length>4)TT.recent.shift();TT.cur=Object.assign(it,{tries:0,t:Date.now()});TT.phase='ask';
   $('#ttQ').innerHTML=(it.again?'<span class="again">One more time</span>':'')+`${it.a} × ${it.b} =`;
@@ -982,6 +982,7 @@ function ttNext(){if(!TT||screen!=='tt')return;clearTimeout(TT.autoT);let it=nul
   $('#ttFb').hidden=true;$('#ttCheck').hidden=false;buildKeypad($('#ttAns'),{type:'num',ans:it.a*it.b});ttTick()}
 function ttFb(cls,html){const f=$('#ttFb');f.hidden=false;f.className='feedback '+cls;f.innerHTML='<div>'+html+'</div>'}
 function ttCheck(){if(!TT||TT.phase!=='ask'||!KP||screen!=='tt')return;if(TT.kind==='pyr')return pyrCheck();const raw=KP.raw;if(!/^\d+$/.test(raw)){toast('Type your answer first.');return}
+  if(!armed('ttCheck','Tap again to check',TT.cur))return;
   const it=TT.cur,ans=it.a*it.b,f=ttData(P()).f,e=f[it.k]||(f[it.k]={r:0,w:0,s:0,t:0,ms:0}),ms=Date.now()-it.t;
   if(+raw===ans){TT.phase='done';$('#ttCheck').hidden=true;
     if(!it.tries){e.r++;e.s++;e.ms=ms;e.t=Date.now();if(!it.again)TT.right++;TT.streak++;Snd.right(Math.max(1,Math.min(TT.streak,8)));markAnswer(true);fxStars(kpBox(),ms<=TT_FAST?24:12);
@@ -1042,7 +1043,7 @@ function pyrNew(){if(!TT||screen!=='tt')return;clearTimeout(TT.autoT);if(TT.i>=T
   const Y=TT.pyr=pyrMake(TT.tabs,TT.pk,TT.pyr&&TT.pyr.v.slice(0,3));TT.bricks+=6-Y.given.size;TT.phase='ask';$('#ttFb').hidden=true;$('#ttCheck').hidden=false;
   buildKeypad($('#ttAns'),{type:'num',ans:0});pyrSel(pyrNextSel(Y),true)}
 function pyrSel(i,quiet){const Y=TT&&TT.pyr;if(!Y||TT.phase!=='ask')return;if(!pyrHow(Y,i)){if(!quiet)toast('Fill in a brick next to it first.');return}
-  if(!quiet&&i!==Y.sel)Snd.click();if(i!==Y.sel){Y.sel=i;Y.tries=0;Y.t=Date.now();$('#ttFb').hidden=true}pyrDraw()}
+  if(!quiet&&i!==Y.sel)Snd.click();if(i!==Y.sel){disarm();Y.sel=i;Y.tries=0;Y.t=Date.now();$('#ttFb').hidden=true}pyrDraw()}
 function pyrDraw(){const Y=TT.pyr,how=pyrHow(Y,Y.sel),use=how?how.use:[];
   $('#ttQ').innerHTML=`<div class="pyr" role="group" aria-label="Multiplication pyramid">${PYR_ROWS.map(r=>`<div class="pyr-row">${r.map(i=>{const k=Y.known.has(i);
     return `<button type="button" class="tt-brick${Y.given.has(i)?' given':k?' filled':' empty'}${i===Y.sel?' sel':''}${use.includes(i)?' rel':''}" data-i="${i}"${k?' tabindex="-1"':''} aria-label="${k?Y.v[i]:'empty brick'}">${k?Y.v[i]:''}</button>`}).join('')}</div>`).join('')}</div>`+
@@ -1051,6 +1052,7 @@ function pyrDraw(){const Y=TT.pyr,how=pyrHow(Y,Y.sel),use=how?how.use:[];
   const bx=$('#ttQ').querySelector('.tt-brick.sel');if(KP&&bx){KP.raw='';KP.box=bx;kpRender()}
   const tot=TT.n,frac=(TT.i+Y.known.size/6)/tot;$('#ttProg').textContent=`Pyramid ${Math.min(TT.i+1,tot)} of ${tot}`;$('#ttBar').style.width=(frac*100)+'%';ttTick()}
 function pyrCheck(){const Y=TT.pyr,i=Y.sel,how=pyrHow(Y,i),raw=KP.raw;if(!how)return;if(!/^\d+$/.test(raw)){toast('Type your answer first.');return}
+  if(!armed('ttCheck','Tap again to check',Y))return;
   const ans=Y.v[i],f=ttData(P()).f,e=f[how.k]||(f[how.k]={r:0,w:0,s:0,t:0,ms:0}),ms=Date.now()-Y.t;
   if(+raw===ans){TT.phase='done';
     if(!Y.tries){e.r++;e.s++;e.ms=ms;e.t=Date.now();TT.right++;TT.streak++;Snd.right(Math.max(1,Math.min(TT.streak,8)));fxStars(kpBox(),14)}else Snd.right(1);
@@ -1306,9 +1308,10 @@ function ldShow(){const P=LD.P,s=ldCur(),lv=ldLv(),done=LD.phase==='done',W=ldWo
   $('#ldProg').innerHTML=`<small>Problem ${done?LD.i:LD.i+1} of ${LD_N}</small><b>${ldNum(P.N)} ÷ ${P.v}</b>`;$('#ldHelp').innerHTML=ldDots(lv)+`<span>${LD_LV[lv]}</span>`;$('#ldHelp').title='Help level: '+LD_LV[lv];
   $('#ldHelpBtn').hidden=done;$('#ldCheck').hidden=done;$('#ldNext').hidden=!done;$('#ldNext').textContent=LD.i>=LD_N?'See how you did':'Next problem'}
 function ldRender(){ldShow();ldDraw()}
-function ldStep(){const s=ldCur();LD.tries=0;LD.fb=null;LD.st0=Date.now();$('#ldHelpBtn').classList.remove('nudge');
+function ldStep(){disarm();const s=ldCur();LD.tries=0;LD.fb=null;LD.st0=Date.now();$('#ldHelpBtn').classList.remove('nudge');
   buildKeypad($('#ldAns'),s.op==='A'?{type:'rem',ans:{q:s.q,r:s.r}}:{type:'num',ans:s.ans});ldRender()}
 function ldCheck(){if(!LD||LD.phase!=='ask'||!KP||screen!=='ld')return;const s=ldCur(),raw=KP.raw;if(!raw){toast('Type your answer first.');return}
+  if(!armed('ldCheck','Tap again to check',s))return;
   const ok=s.op==='A'?(raw===(s.r?`${s.q}r${s.r}`:String(s.q))||(!s.r&&raw===`${s.q}r0`)):/^\d+$/.test(raw)&&+raw===s.ans;
   if(ok)ldRight(s);else ldWrong(s,raw)}
 function ldRight(s){LD.consec=0;LD.fb=null;Snd.right(Math.min(8,1+LD.si%6));markAnswer(true);$('#ldHelpBtn').classList.remove('nudge');
@@ -1475,7 +1478,7 @@ function startLesson(){const id=HL.id,clue=!!HL.clue,parts=clue?[]:CO.prereqs(id
   if(!clue||!(p.steps&&p.steps.length))T.push(lessonTask('try',mk(id,lvl),clue?'Now try one like it.':'Your turn: one on your own. Use your paper.'));
   HL.tasks=T;HL.ti=-1;HL.adone=null;HL.afterTasks=finishLesson;HL.stage='lesson';HL.rec.parts=parts;HL.rec.right=0;HL.rec.total=T.filter(t=>t.kind!=='read').length;
   $('#hlLessonTitle').textContent='Step by step';nextTask()}
-function nextTask(){HL.ti++;const t=HL.tasks[HL.ti];if(!t){HL.afterTasks();return}HL.task=t;HL.tries=0;
+function nextTask(){disarm();HL.ti++;const t=HL.tasks[HL.ti];if(!t){HL.afterTasks();return}HL.task=t;HL.tries=0;
   const n=HL.tasks.length,box=$('#hlTask');$('#hlTaskN').textContent=`${HL.ti+1} of ${n}`;
   /* a step, or putting the steps together: the problem stays in view with its picture, and each finished step is a
      line of work under it */
@@ -1487,6 +1490,7 @@ function nextTask(){HL.ti++;const t=HL.tasks[HL.ti];if(!t){HL.afterTasks();retur
   else{HL.ask=true;area.hidden=false;buildKeypad(area,t.p);$('#hlCheck').hidden=false;$('#hlNext').hidden=true;Narr.speak(strip2(t.intro)+'. '+(t.kind==='whole'?'':(t.p.say||strip2(t.p.text))))}
   hlSave()}
 function taskAnswer(){if(!HL||!HL.ask||!KP)return;const v=MW.parse(KP.p,KP.raw);if(v==null){toast(KP.raw?'That isn’t a whole answer yet.':'Type your answer first.');return}
+  if(!armed('hlCheck','Tap again to check',HL.task))return;
   const t=HL.task,p=t.p,ok=MW.eqAns(p,v);HL.tries++;logAnsHelp(ok&&HL.tries===1);
   if(ok){HL.ask=false;if(HL.tries===1&&t.kind!=='check')HL.rec.right++;if(t.kind==='check')HL.rec.check=HL.tries===1;if(HL.tries===1)Snd.right(1);else Snd.again();cheer(HL.tries===1,0,true);
     const say=t.kind==='step'&&t.how?strip2(t.how):p.how[p.how.length-1]?strip2(p.how[p.how.length-1]):'';

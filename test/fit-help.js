@@ -26,7 +26,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
         try { M.openHelp(id, true, null, { clue: true, d, back: 'map' }); document.querySelector('#hvDone').click(); } catch (e) { out.push([id, d, 'open', -1]); continue; }
         for (let n = 0; n < 12 && M.HL && M.HL.task; n++) { await sleep(); let v = o(); const k = M.HL.task.kind; seen.n++; if (!document.querySelector('#hlLesson').hidden) seen.lesson++; { const z = parseFloat(document.querySelector('#help .hl-card').style.zoom) || 1; if (z < 1) seen.zoomed++; if (z < seen.min) { seen.min = z; seen.minAt = id + '/' + d + '/' + k; } }
           if (v > 1) out.push([id, d, k + ':ask', v]);
-          if (M.HL.ask) { for (let w = 0; w < 2; w++) { M.type('9999'); document.querySelector('#hlCheck').click(); await sleep(); v = o(); if (v > 1) out.push([id, d, k + (w ? ':shown' : ':wrong'), v]); if (!M.HL.ask) break; } }
+          if (M.HL.ask) { for (let w = 0; w < 2; w++) { M.type('9999'); document.querySelector('#hlCheck').click(); document.querySelector('#hlCheck').click(); await sleep(); v = o(); if (v > 1) out.push([id, d, k + (w ? ':shown' : ':wrong'), v]); if (!M.HL.ask) break; } }
           const nx = document.querySelector('#hlNext'); if (nx.hidden) break; const ti = M.HL.ti; nx.click(); if (!M.HL || M.HL.ti === ti) break; }
       }
       out.seen = seen; return [out, seen];

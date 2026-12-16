@@ -54,7 +54,7 @@ Every problem is laid out the same way (`layout` in `src/core.js`), so a child t
   then the text, keys and gaps shrink, and last the whole card scales down until it fits. `fitHL` scales the lesson card.
   `node test/fit-states.js ../index.html` checks every grade 2-8 concept at every level in all five states on seven
   screens (360×600 and 390×664 and 430×740 phones, 820×1050 and 1180×740 tablets, 1366×657 and 1280×600 laptops): 0
-  scroll; it also lists cards scaled under 75% (16, all on the 360×600 phone, smallest 66%). `node test/fit-help.js
+  scroll; it also lists cards scaled under 75% (22, all on the 360×600 phone, smallest 65%, since Check moved away from the keys on 12/15/2026). `node test/fit-help.js
   ../index.html` walks every lesson. `node test/fit-shot.js ../index.html <folder> id/level ...` takes screenshots.
 
 `test/concepts.test.js` holds every concept in grades 2 to 8 to reading limits, over 200 problems a level:
@@ -496,7 +496,16 @@ right but whose hard problem was missed starts at level 2. The check saves as it
 
 **Two presses, and Back.** Check and "I haven't learned this yet" (or "I don't remember" in a memory check) take two
 presses: the first lights the button up and says "Tap again", and a second press within 4 seconds goes ahead (Enter
-works the same way). In an assessment or a memory check, **← Back** undoes the last answer and asks that question
+works the same way). Every Check in the game works this way (Yan, 12/15/2026: "always do double tap to enter an
+answer"): practice, memory checks, assessments, going over mistakes, help-lesson and "I have no clue" steps, Times
+tables (facts and pyramid bricks) and Long division. The second press only counts for the same question
+(`armed(id, label, question)` in `src/game.js`), and the lit button goes out when the question or screen changes.
+Check also sits well away from the keys (Yan, 12/15/2026: "move the check button away from the keypad"): below the
+keypad with a gap of about one key (`--chk-gap`, `.chk-row`; smaller when `fitQ` has to shrink the card), never
+beside or right under 0 and ⌫. In Long division it is no longer the tall column beside the keys, and in Times tables
+it is no longer the full width. Long division and the pyramids have a smaller gap, and on a phone Long division
+hides the Divide/Multiply/Subtract/Bring down chips (the work already shows the step) and has shorter keys, so the
+work above keeps its room. In an assessment or a memory check, **← Back** undoes the last answer and asks that question
 again, as many questions back as the round has gone (`goBack` in `src/game.js`; the undo restores the assessment's
 search, the concept's record, the daily log, the block and the treats). Practice rounds show right or wrong at once,
 so they have no Back.

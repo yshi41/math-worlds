@@ -65,7 +65,7 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
       const s = await p.evaluate(() => { const q = s => document.querySelector(s), on = s => !q(s).hidden; return { les: on('#hlLesson'), check: on('#hlCheck'), next: on('#hlNext'), feel: on('#hlFeel'), done: on('#hlDone') }; });
       if (s.done) return 'done';
       if (s.feel) { await p.evaluate(() => document.querySelector('#hfBtns [data-f="yes"]').click()); await wait(80); continue; }
-      if (s.les && s.check) { if (stopAtTask) return 'task'; await p.evaluate(() => { const H = window.__mw.HL; window.__mw.type(window.__mw.MW.rawFor(H.task.p)); document.querySelector('#hlCheck').click(); }); }
+      if (s.les && s.check) { if (stopAtTask) return 'task'; await p.evaluate(() => { const H = window.__mw.HL; window.__mw.type(window.__mw.MW.rawFor(H.task.p)); document.querySelector('#hlCheck').click(); document.querySelector('#hlCheck').click(); }); }
       else if (s.les && s.next) await p.evaluate(() => document.querySelector('#hlNext').click());
       await wait(70);
     }

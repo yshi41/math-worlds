@@ -28,16 +28,16 @@ const w = ms => new Promise(r => setTimeout(r, ms));
   await tap('#ttGo');
   let first = true;
   for (let i = 0; i < 400; i++) { const s = await p.evaluate(() => { const T = window.__mw.TT; return T && T.cur ? { phase: T.phase, a: T.cur.a, b: T.cur.b } : null; }); if (!s || s.phase === 'end') break; if (s.phase !== 'ask') { await w(120); continue; }
-    if (first) { await keys('#ttAns', String(s.a * s.b).slice(0, 1)); await shot('3-tt-fact'); await tap('#ttAns .key[data-k="⌫"]'); await keys('#ttAns', String(s.a * s.b + 1)); await tap('#ttCheck'); await shot('4-tt-miss'); first = false; continue; }
-    await keys('#ttAns', String(s.a * s.b)); await tap('#ttCheck'); await w(150); }
+    if (first) { await keys('#ttAns', String(s.a * s.b).slice(0, 1)); await shot('3-tt-fact'); await tap('#ttAns .key[data-k="⌫"]'); await keys('#ttAns', String(s.a * s.b + 1)); await tap('#ttCheck'); await tap('#ttCheck'); await shot('4-tt-miss'); first = false; continue; }
+    await keys('#ttAns', String(s.a * s.b)); await tap('#ttCheck'); await tap('#ttCheck'); await w(150); }
   await shot('5-tt-done', true);
 
   /* pyramids */
   await tap('#ttChange'); await p.evaluate(() => { [...document.querySelectorAll('#ttModes button')][1].click(); [...document.querySelectorAll('#ttPks button')][1].click(); [...document.querySelectorAll('#ttNs button')][0].click(); });
   await shot('6-pyr-pick', true); await tap('#ttGo'); first = true;
   for (let i = 0; i < 400; i++) { const s = await p.evaluate(() => { const T = window.__mw.TT; return T && T.pyr ? { phase: T.phase, v: T.pyr.v, sel: T.pyr.sel } : null; }); if (!s || s.phase === 'end') break; if (s.phase !== 'ask') { await w(120); continue; }
-    if (first) { await shot('7-pyr-brick'); await keys('#ttAns', String(s.v[s.sel] + 1)); await tap('#ttCheck'); await shot('8-pyr-miss'); first = false; continue; }
-    await keys('#ttAns', String(s.v[s.sel])); await tap('#ttCheck'); await w(120); }
+    if (first) { await shot('7-pyr-brick'); await keys('#ttAns', String(s.v[s.sel] + 1)); await tap('#ttCheck'); await tap('#ttCheck'); await shot('8-pyr-miss'); first = false; continue; }
+    await keys('#ttAns', String(s.v[s.sel])); await tap('#ttCheck'); await tap('#ttCheck'); await w(120); }
   await shot('9-pyr-done', true);
   await tap('#ttMap');
 
@@ -48,7 +48,7 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     await w(200);
     /* answer up to the second Divide, so there is work on the page */
     for (let i = 0; i < 30; i++) { const s = await p.evaluate(() => { const L = window.__mw.LD; if (!L || !L.P) return null; const s = L.P.steps[L.si]; return { phase: L.phase, op: s.op, ans: s.ans, si: L.si }; }); if (!s) break; if (s.phase !== 'ask') { await w(100); continue; }
-      if (s.si >= 5) break; await keys('#ldAns', String(s.ans)); await tap('#ldCheck'); await w(450); }
+      if (s.si >= 5) break; await keys('#ldAns', String(s.ans)); await tap('#ldCheck'); await tap('#ldCheck'); await w(450); }
     await shot('11-ld-level' + lv);
     await tap('#ldStop');
   }

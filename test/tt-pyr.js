@@ -68,11 +68,11 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
         const rel = await p.evaluate(() => document.querySelectorAll('#ttQ .tt-brick.rel').length);
         check(rel === 2, `${name}/${kind}: the two bricks it comes from are outlined`);
         if (shots && kind === 'mix' && shot++ === 0) await p.screenshot({ path: path.join(shots, name + '-pyr-play.png') });
-        await (await p.$('#ttCheck')).click(); await wait(80);
+        await (await p.$('#ttCheck')).click(); await (await p.$('#ttCheck')).click(); await wait(80);
         if (!missedOnce) {
           check(await p.evaluate(() => /Not quite/.test(document.querySelector('#ttFb').textContent)), `${name}/${kind}: a first miss says how to find the brick`);
           for (const d of String(want + 2)) await (await p.$(`#ttAns .key[data-k="${d}"]`)).click();
-          await (await p.$('#ttCheck')).click(); await wait(80);
+          await (await p.$('#ttCheck')).click(); await (await p.$('#ttCheck')).click(); await wait(80);
           check(await p.evaluate(w => new RegExp('Type ' + w + ' to go on').test(document.querySelector('#ttFb').textContent), want), `${name}/${kind}: a second miss gives the answer`);
           if (shots && kind === 'mix') await p.screenshot({ path: path.join(shots, name + '-pyr-miss.png') });
           missedOnce = true; continue;
