@@ -404,7 +404,7 @@ function openLesson(id){const p=P(),c=S[id],open=CO.isOpen(p,id),dn=CO.isMastere
   $('#printBtn').onclick=()=>{Snd.click();printSheet(id)};$('#videoBtn').onclick=()=>{Snd.init();Snd.click();openHelp(id,false)};
   const ls=$('#lsStd'),sd=stdLine(id);ls.className='ls-std'+(isExtra(id)?' extra':'');ls.textContent=sd.short;ls.title=sd.long;
   const ex=MW.gen(id,0,MW.makeR(hashStr(id)));$('#lsExQ').innerHTML=ex.text;$('#lsExVis').innerHTML=ex.vis||'';
-  const ol=$('#lsExSteps');ol.innerHTML=ex.how.map((h,i)=>`<li class="${i?'hide':''}">${stepHTML(h)}</li>`).join('')+`<li class="hide">Answer: <b>${MW.ansText(ex)}</b></li>`;
+  const ol=$('#lsExSteps');ol.innerHTML=ex.how.map((h,i)=>`<li class="${i?'hide':''}">${stepHTML(h)}</li>`).join('')+`<li class="hide">Answer: <b>${MW.ansShow(ex)}</b></li>`;
   LS_EXVIS=ex.howVis||'';
   const sb=$('#lsStepBtn');sb.hidden=false;sb.textContent='Next step';
   sb.onclick=()=>{Snd.click();const h=ol.querySelector('li.hide');if(h)h.classList.remove('hide');if(!ol.querySelector('li.hide')&&!sb.hidden){sb.hidden=true;if(LS_EXVIS)$('#lsExVis').insertAdjacentHTML('beforeend',LS_EXVIS)}fitWide($('#lesson'))};
@@ -428,7 +428,7 @@ h1{font:700 1.6rem var(--display),sans-serif;margin:0 0 4px}.ws-tip{margin:0 0 4
 <h1>${esc(c.title)}</h1><div class="ws-tip">${trickHTML(c)}</div><p class="ws-name">Name: ${esc(kid(player).name)} · ${ord(c.g)} grade · ${esc(stdLine(id).short)} · ${pp?'Show your work.':'Do it in your head, or jot notes.'}</p>
 <button class="noprint btn" onclick="print()">Print</button>
 ${probs.map((q,i)=>`<div class="ws-q"><b>${i+1}.</b> ${q.text}${q.vis?`<div>${q.vis}</div>`:''}<div class="ws-a">Answer: ______________</div></div>`).join('')}
-<div class="ws-key"><h1>Answer key</h1>${probs.map((q,i)=>`<div><b>${i+1}. ${MW.ansText(q)}</b><ol>${q.how.map(h=>`<li>${h}</li>`).join('')}</ol></div>`).join('')}</div></body></html>`);
+<div class="ws-key"><h1>Answer key</h1>${probs.map((q,i)=>`<div><b>${i+1}. ${MW.ansShow(q)}</b><ol>${q.how.map(h=>`<li>${h}</li>`).join('')}</ol></div>`).join('')}</div></body></html>`);
   w.document.close()}
 $('#lessonBack').onclick=()=>{Snd.click();openHub()};
 
@@ -510,7 +510,7 @@ function showTut(it){const p=it.p,x=it.x,T=P().tut,n=T.items.length;T.i=it.ti;T.
   $('#answerArea').hidden=true;$('#checkBtn').hidden=true;$('#hintBtn').hidden=true;$('#skipBtn').hidden=true;$('#backBtn').hidden=true;
   let her='';if(x.sk)her=x.mc?'You said you didn’t remember this one.':'You skipped this one.';else if(x.typed!=null){let v=null;try{v=MW.parse(p,x.typed)}catch(e){}her=`You answered <b>${v!=null?MW.ansText(p,v):esc(x.typed)}</b>.`}else her='You missed this one.';
   const more=(p.steps||[]).length;
-  showFb('try',`<div class="fb-h">Mistake ${it.ti+1} of ${n}</div><div>${her} The answer is <b>${MW.ansText(p)}</b>.</div><div>Here is how it works:</div><ol class="steps">${p.how.map(h=>`<li>${h}</li>`).join('')}</ol>${p.howVis?`<div class="vis-wrap">${p.howVis}</div>`:''}${more?`<div>Now you try it, one small step at a time.${it.ex?' Then two more like it.':''}</div>`:it.ex?'<div>Now you try two more like it.</div>':''}`);
+  showFb('try',`<div class="fb-h">Mistake ${it.ti+1} of ${n}</div><div>${her} The answer is <b>${MW.ansShow(p)}</b>.</div><div>Here is how it works:</div><ol class="steps">${p.how.map(h=>`<li>${h}</li>`).join('')}</ol>${p.howVis?`<div class="vis-wrap">${p.howVis}</div>`:''}${more?`<div>Now you try it, one small step at a time.${it.ex?' Then two more like it.':''}</div>`:it.ex?'<div>Now you try two more like it.</div>':''}`);
   $('#nextQBtn').hidden=false;$('#nextQBtn').textContent=more?'Step by step':it.ex?'Try one like it':it.ti+1<n?'Next mistake':'Done';RD.phase='done';
   bubble($('#playBubble'),'Mistakes help you learn!');persist()}
 const quiet=()=>!!RD&&(RD.kind==='pre'||RD.kind==='audit');
@@ -566,40 +566,78 @@ function nextQ(){let it=nextItem();while(it&&it.kind==='more'&&!it.p)it=tutMore(
   renderDots();$('#playCur').innerHTML=`${CUR_ICON[lookOf(player)]} ${P().cur}`;
   $('#streak').textContent=RD.streak>=2?`${RD.streak} in a row!`:'';
   setMood('neutral');persist()}
-/* one problem, one screen: if the page is taller than the window, shrink the picture (down to half size), then the
-   text, then the keys and gaps, and last of all text, keys and picture a little more, until the question, the picture, the keys and Check are all in view without scrolling.
-   It runs when a problem is shown and when the window changes size. */
+/* one problem, one screen: if the page is taller than the window, shrink the picture, then the text, then the keys and
+   gaps, and last of all text, keys and picture a little more, until the question, the picture, the keys and Check are
+   all in view without scrolling. It runs when a problem is shown and when the window changes size.
+   The picture is part of the question, so it only shrinks while its words can still be read: the smallest label that
+   is readable at full size stays at 9.5 px or more. Until 12/8/2026 the picture went to half size before anything else
+   was tried, and stayed there: on a phone the numbers of a clock came out at 6 px, of a coordinate grid at 5 px, the
+   sides of a net at 6 px, in 52 of the 283 concepts up to 7th grade. Now the text and the keys get compact first, the
+   picture goes under its readable size only after that, and when a later step makes room the picture grows back into it. */
 /* The whole problem stays on one screen in every state, not only when it is asked: after a hint, a wrong answer, the
    answer shown, a right answer, part 2. After the steps above, a long message box shrinks a little; if it is still too
    tall, its worked steps fold under "Show the steps" (opening them fits the screen again); last of all the whole card is
    scaled down until it fits. fitQ runs again whenever anything in the card appears, disappears or changes. */
 let FITTING=false,fitObs=null;
 function fitQ(){if(screen!=='play')return;FITTING=true;try{fitRun()}finally{FITTING=false;if(fitObs)fitObs.takeRecords()}}
+/* the smallest scale at which the words of a picture can still be read (never under min): measured at full size */
+function readFloor(el,min){const READ=9.5;let m=1e9;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  for(let n;(n=w.nextNode());){if(!n.nodeValue.trim())continue;const e=n.parentElement;let px=parseFloat(getComputedStyle(e).fontSize);if(!px)continue;
+    const tx=e.closest('text');if(tx){const c=tx.getScreenCTM&&tx.getScreenCTM();if(!c)continue;px*=Math.sqrt(Math.abs(c.a*c.d-c.b*c.c))}
+    if(px>=READ&&px<m)m=px}
+  return m>1e8?min:Math.min(1,Math.max(min,READ/m))}
 function fitRun(){const qc=$('#play .qcard'),vis=$('#qVis'),fb=$('#feedback'),de=document.documentElement;
-  qc.classList.remove('fit1','fit2','fit3');vis.style.setProperty('--vz','1');qc.style.zoom='';fb.style.zoom='';let zmin=.5;
+  qc.classList.remove('fit1','fit2','fit3');vis.style.setProperty('--vz','1');qc.style.zoom='';fb.style.zoom='';
   const over=()=>de.scrollHeight-innerHeight,fbOn=()=>!fb.hidden&&fb.innerHTML;
+  if(over()<=0)return;
+  const zr=vis.innerHTML?readFloor(vis,.5):.5;let zmin=zr;
   const shrinkVis=()=>{const o=over();if(o<=0||!vis.innerHTML)return;const h=vis.getBoundingClientRect().height;if(h<40)return;
-    const z0=parseFloat(vis.style.getPropertyValue('--vz'))||1,z=Math.max(zmin,z0*(h-o-2)/h);vis.style.setProperty('--vz',z.toFixed(3))};
+    const z0=parseFloat(vis.style.getPropertyValue('--vz'))||1,z=Math.max(zmin,z0*(h-o-2)/h);if(z<z0)vis.style.setProperty('--vz',z.toFixed(3))};
+  /* the picture takes back the room a later step made */
+  const grow=()=>{if(!vis.innerHTML)return;let lo=parseFloat(vis.style.getPropertyValue('--vz'))||1,hi=1;if(lo>=1)return;
+    for(let k=0;k<6&&hi-lo>.02;k++){const m=(lo+hi)/2;vis.style.setProperty('--vz',m.toFixed(3));if(over()<=0)lo=m;else hi=m}vis.style.setProperty('--vz',lo.toFixed(3))};
   const zoomTo=(el,min)=>{for(let k=0;k<4;k++){const o=over();if(o<=0)return;const h=el.getBoundingClientRect().height;if(h<20)return;
     const z0=parseFloat(el.style.zoom)||1,z=Math.max(min,z0*(h-o-1)/h);if(z>=z0-.004){if(z0<=min)return;el.style.zoom=String(Math.max(min,z0-.02));continue}el.style.zoom=z.toFixed(3)}};
-  if(over()<=0)return;
-  /* a long message first gets a little smaller, then the picture up to half size; if the worked steps still don't fit
-     they fold away and everything starts over with the picture full size */
-  if(fbOn()){zoomTo(fb,.75);if(over()<=0)return;shrinkVis();if(over()<=0)return;
+  /* a long message first gets a little smaller (a picture in it keeps its words readable), then the picture; if the
+     worked steps still don't fit they fold away and everything starts over with the picture full size */
+  if(fbOn()){const fz=()=>{const pics=[...fb.querySelectorAll('.vis-wrap')];return pics.length?Math.max(.75,...pics.map(p=>readFloor(p,.75))):.75};
+    zoomTo(fb,fz());if(over()<=0)return;shrinkVis();if(over()<=0)return;
     const long=[...fb.children].filter(c=>c.matches('ol.steps,.vis-wrap'));
     if(long.length&&!fb.querySelector('.fb-more')){const d=document.createElement('details');d.className='fb-more';d.innerHTML='<summary>Show the steps</summary>';
-      long[0].before(d);long.forEach(c=>d.appendChild(c));d.addEventListener('toggle',()=>fitQ());fb.style.zoom='';vis.style.setProperty('--vz','1');if(over()<=0)return;zoomTo(fb,.75);if(over()<=0)return}}
+      long[0].before(d);long.forEach(c=>d.appendChild(c));d.addEventListener('toggle',()=>fitQ());fb.style.zoom='';vis.style.setProperty('--vz','1');if(over()<=0)return;zoomTo(fb,fz());if(over()<=0)return}}
   shrinkVis();if(over()<=0)return;
-  qc.classList.add('fit1');shrinkVis();if(over()<=0)return;
-  qc.classList.add('fit2');shrinkVis();if(over()<=0)return;
-  qc.classList.add('fit3');zmin=.4;shrinkVis();if(over()<=0)return;
+  qc.classList.add('fit1');if(over()<=0){grow();return}
+  qc.classList.add('fit2');if(over()<=0){grow();return}
+  qc.classList.add('fit3');if(over()<=0){grow();return}
+  if(fbOn()){zoomTo(fb,.75);if(over()<=0){grow();return}}
+  zmin=Math.min(zr,.5);shrinkVis();if(over()<=0)return;
+  zmin=.4;shrinkVis();if(over()<=0)return;
   zoomTo(qc,.3)}
-/* the step-by-step lesson (help lessons and "I have no clue") is answered the same way, so its card fits the screen too */
+/* the step-by-step lesson (help lessons and "I have no clue") is answered the same way, so its card fits the screen too.
+   Until 12/8/2026 the only tool was scaling the whole card, and on a phone a step with its problem above it came out
+   at 57 to 74% in 180 of the 283 concepts up to 7th grade: every word small. Now, in order: tighter gaps and keys
+   (hf1), smaller keys (hf2), the picture smaller while its words can still be read (readFloor, as on a problem), then
+   the words of the problem fold under their heading while a step is asked (the step says its own numbers and the
+   picture stays; a tap opens them, and they stay as she left them), then the picture down to half, and only then the
+   card scales. Smaller words wrap less, so the first guess at the scale is too small: it grows back as far as still
+   fits, and so does the picture when a later step made room. */
 let hlObs=null;
 function fitHL(){if(screen!=='help')return;const c=$('#help .hl-card'),de=document.documentElement;FITTING=true;
-  try{c.style.zoom='';if($('#hlLesson').hidden)return;const over=()=>de.scrollHeight-innerHeight;
+  try{c.style.zoom='';c.classList.remove('hf1','hf2');const pt=c.querySelector('.hl-pt'),auto=pt&&!pt.dataset.user;if(auto){pt.open=true;pt.classList.remove('fold')}
+    const pics=[...c.querySelectorAll('#hlLesson .hv-vis')];pics.forEach(v=>{v.style.zoom=''});
+    if($('#hlLesson').hidden)return;const over=()=>de.scrollHeight-innerHeight;
+    if(over()<=0)return;c.classList.add('hf1');if(over()<=0)return;c.classList.add('hf2');if(over()<=0)return;
+    const zr=pics.map(v=>readFloor(v,.5));
+    const shrink=min=>pics.forEach((v,i)=>{const o=over();if(o<=0)return;const h=v.getBoundingClientRect().height;if(h<40)return;
+      const z0=parseFloat(v.style.zoom)||1,z=Math.max(min||zr[i],z0*(h-o-2)/h);if(z<z0)v.style.zoom=z.toFixed(3)});
+    const grow=()=>pics.forEach(v=>{let lo=parseFloat(v.style.zoom)||1,hi=1;if(lo>=1)return;
+      for(let k=0;k<6&&hi-lo>.02;k++){const m=(lo+hi)/2;v.style.zoom=m.toFixed(3);if(over()<=0)lo=m;else hi=m}v.style.zoom=lo.toFixed(3)});
+    shrink();if(over()<=0)return;
+    if(auto&&HL&&HL.task&&HL.task.kind==='step'){pt.classList.add('fold');pt.open=false;if(over()<=0){grow();return}}
+    shrink(.5);if(over()<=0)return;
     for(let k=0;k<5;k++){const o=over();if(o<=0)break;const h=c.getBoundingClientRect().height;if(h<20)break;const z0=parseFloat(c.style.zoom)||1,z=Math.max(.3,z0*(h-o-1)/h);
-      if(z>=z0-.004){if(z0<=.3)break;c.style.zoom=String(Math.max(.3,z0-.02));continue}c.style.zoom=z.toFixed(3)}}
+      if(z>=z0-.004){if(z0<=.3)break;c.style.zoom=String(Math.max(.3,z0-.02));continue}c.style.zoom=z.toFixed(3)}
+    if(over()<=0){let lo=parseFloat(c.style.zoom)||1,hi=1;for(let k=0;k<6&&hi-lo>.012;k++){const m=(lo+hi)/2;c.style.zoom=m.toFixed(3);if(over()<=0)lo=m;else hi=m}c.style.zoom=lo.toFixed(3)}}
   finally{FITTING=false;if(hlObs)hlObs.takeRecords()}}
 {let raf=0;hlObs=new MutationObserver(()=>{if(FITTING||screen!=='help')return;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>fitHL())});
   hlObs.observe($('#help .hl-card'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})}
@@ -796,7 +834,7 @@ function onWrong(v,el){const it=RD.cur,p=it.p,pl=P();if(it.kind==='pre'||it.kind
   if(it.kind==='more')moreDone(it,false);
   $('#answerArea').hidden=true;
   const sp=it.spot&&it.spot!==p.skill?it.spot:null;
-  showFb('bad',`<div class="fb-h">The answer is ${MW.ansText(p)}</div><div>${p.paper&&it.kind!=='step'?'Compare your paper with these lines. Find the first line where your work is different: that is the step to fix.':'Here is the shortcut:'}</div><ol class="steps">${p.how.map(h=>`<li>${h}</li>`).join('')}</ol>${p.howVis?`<div class="vis-wrap">${p.howVis}</div>`:''}${sp?`<div><span class="fb-spot">Tricky spot: ${esc(conceptName(sp))}</span> We'll practice that idea too.</div>`:''}`);
+  showFb('bad',`<div class="fb-h">The answer is ${MW.ansShow(p)}</div><div>${p.paper&&it.kind!=='step'?'Compare your paper with these lines. Find the first line where your work is different: that is the step to fix.':'Here is the shortcut:'}</div><ol class="steps">${p.how.map(h=>`<li>${h}</li>`).join('')}</ol>${p.howVis?`<div class="vis-wrap">${p.howVis}</div>`:''}${sp?`<div><span class="fb-spot">Tricky spot: ${esc(conceptName(sp))}</span> We'll practice that idea too.</div>`:''}`);
   let label='Next';
   /* not getting it: the second shown answer in a round (or under half right after six tries) brings a help lesson */
   if(RD.kind==='learn'&&it.kind==='main'){RD.reveals=(RD.reveals||0)+1;if(!RD.helped&&helpTrigger(pl,p.skill)){RD.helped=1;RD.queue.unshift({kind:'help',p:{skill:p.skill}});label='Watch a short lesson'}}
@@ -1437,7 +1475,7 @@ function buildVideo(){const c=S[HL.id],ex=HL.ex,F=[];
   F.push({cap:'Watch one',say:"Let's try one. "+(ex.say||strip2(ex.text)),html:`<div class="hv-card"><div class="hv-k">Watch one</div><div class="hv-q">${ex.html||ex.text}</div>${ex.vis?`<div class="hv-vis">${ex.vis}</div>`:''}</div>`});
   ex.how.forEach((h,i)=>F.push({cap:'Step '+(i+1),say:strip2(h),html:`<div class="hv-line"><span class="hv-n">${i+1}</span><span>${stepHTML(h)}</span></div>`,step:true}));
   if(ex.howVis)F.push({cap:'The picture',say:'Here is a picture of it.',html:`<div class="hv-vis">${ex.howVis}</div>`});
-  F.push({cap:'The answer',say:'So the answer is '+strip2(MW.ansText(ex))+'.',html:`<div class="hv-ans">Answer: <b>${MW.ansText(ex)}</b></div>`});
+  F.push({cap:'The answer',say:'So the answer is '+strip2(MW.ansShow(ex))+'.',html:`<div class="hv-ans">Answer: <b>${MW.ansShow(ex)}</b></div>`});
   HL.frames=F;$('#hvStage').innerHTML='';$('#hvBar').innerHTML=F.map(()=>'<i></i>').join('');
   ['#hlVideo','#hlFeel','#hlLesson','#hlDone'].forEach(s=>$(s).hidden=s!=='#hlVideo');$('#hvAfter').hidden=true}
 function showFrame(i){const F=HL.frames,st=$('#hvStage');HL.frame=i;
@@ -1484,7 +1522,8 @@ function nextTask(){disarm();HL.ti++;const t=HL.tasks[HL.ti];if(!t){HL.afterTask
      line of work under it */
   const ri=t.kind==='step'||t.kind==='whole'?HL.tasks.slice(0,HL.ti).map(x=>x.kind).lastIndexOf('read'):-1,par=ri>=0?HL.tasks[ri].p:null,
     work=par?HL.tasks.slice(ri+1,HL.ti).filter(x=>x.kind==='step').map(x=>stepLine(x.p)):[];
-  box.innerHTML=(par?`<div class="hl-prob"><div class="hl-k">The problem</div><div class="hv-q">${par.html||par.text}</div>${par.vis?`<div class="hv-vis">${par.vis}</div>`:''}${work.length?`<div class="hl-k">Your work so far</div><ol class="hl-work">${work.map((h,i)=>`<li${i===work.length-1?' class="new"':''}>${h}</li>`).join('')}</ol>`:''}</div>`:'')+`<div class="hl-intro">${t.intro}</div>${t.kind==='read'?'':`<div class="hv-q">${t.kind==='whole'?'':(t.p.html||t.p.text)}</div>${t.kind!=='whole'&&t.p.vis&&t.kind!=='step'?`<div class="hv-vis">${t.p.vis}</div>`:''}`}`;
+  box.innerHTML=(par?`<div class="hl-prob"><details class="hl-pt" open><summary class="hl-k">The problem</summary><div class="hv-q">${par.html||par.text}</div></details>${par.vis?`<div class="hv-vis">${par.vis}</div>`:''}${work.length?`<div class="hl-k">Your work so far</div><ol class="hl-work">${work.map((h,i)=>`<li${i===work.length-1?' class="new"':''}>${h}</li>`).join('')}</ol>`:''}</div>`:'')+`<div class="hl-intro">${t.intro}</div>${t.kind==='read'?'':`<div class="hv-q">${t.kind==='whole'?'':(t.p.html||t.p.text)}</div>${t.kind!=='whole'&&t.p.vis&&t.kind!=='step'?`<div class="hv-vis">${t.p.vis}</div>`:''}`}`;
+  {const pt=box.querySelector('.hl-pt');if(pt)pt.firstElementChild.onclick=e=>{if(!pt.classList.contains('fold')){e.preventDefault();return}pt.dataset.user='1';requestAnimationFrame(()=>fitHL())}}
   $('#hlFb').hidden=true;$('#hlFb').innerHTML='';const area=$('#hlAns');area.innerHTML='';$('#answerArea').innerHTML='';
   if(t.kind==='read'){HL.ask=false;KP=null;area.hidden=true;$('#hlCheck').hidden=true;$('#hlNext').hidden=false;$('#hlNext').textContent='Got it, next';Narr.speak(strip2(t.intro))}
   else{HL.ask=true;area.hidden=false;buildKeypad(area,t.p);$('#hlCheck').hidden=false;$('#hlNext').hidden=true;Narr.speak(strip2(t.intro)+'. '+(t.kind==='whole'?'':(t.p.say||strip2(t.p.text))))}
@@ -1496,7 +1535,7 @@ function taskAnswer(){if(!HL||!HL.ask||!KP)return;const v=MW.parse(KP.p,KP.raw);
     const say=t.kind==='step'&&t.how?strip2(t.how):p.how[p.how.length-1]?strip2(p.how[p.how.length-1]):'';
     hlFb('good',`<div class="fb-top"><div class="fb-h"><span class="fb-ck">${CHECK_SVG}</span><span>${pickOne(['Yes!','Right!','Nice!'])}</span></div></div>${t.kind==='step'&&t.how?`<div>${t.how}</div>`:t.kind==='part'||t.kind==='check'||t.kind==='try'?`<div>${p.how[p.how.length-1]}</div>`:t.kind==='whole'?`<div>${p.how[p.how.length-1]}</div>${p.howVis?`<div class="hv-vis">${p.howVis}</div>`:''}`:''}`);Narr.speak(pickOne(['Yes!','Right!','Nice!'])+' '+say);toNext()}
   else if(HL.tries===1){Snd.wrong();const d=CO.diagnose(p,v);hlFb('try',`<div class="fb-h">Not quite. Try again!</div><div>${d.why||'Hint: '+(p.hint||p.how[0])}</div>`);Narr.speak('Not quite. '+strip2(d.why||p.hint||p.how[0]));KP.raw='';kpRender();markAnswer(false)}
-  else{HL.ask=false;if(t.kind==='check')HL.rec.check=false;Snd.wrong();hlFb('bad',`<div class="fb-h">The answer is ${MW.ansText(p)}</div><ol class="steps">${p.how.map(h=>`<li>${stepHTML(h)}</li>`).join('')}</ol>`);Narr.speak('The answer is '+strip2(MW.ansText(p))+'. '+p.how.map(strip2).join(' '));toNext()}}
+  else{HL.ask=false;if(t.kind==='check')HL.rec.check=false;Snd.wrong();hlFb('bad',`<div class="fb-h">The answer is ${MW.ansShow(p)}</div><ol class="steps">${p.how.map(h=>`<li>${stepHTML(h)}</li>`).join('')}</ol>`);Narr.speak('The answer is '+strip2(MW.ansShow(p))+'. '+p.how.map(strip2).join(' '));toNext()}}
 function hlFb(cls,html){const f=$('#hlFb');f.hidden=false;f.className='feedback '+cls;f.innerHTML=html}
 function toNext(){HL.adone=HL.ti;hlSave();$('#hlCheck').hidden=true;$('#hlNext').hidden=false;$('#hlNext').textContent=HL.ti>=HL.tasks.length-1?'Finish':'Next'}
 function logAnsHelp(ok){const p=P(),k=CO.dayKey(Date.now()),e=p.log[k]||(p.log[k]={n:0,ok:0,ms:0});e.hq=(e.hq|0)+1;if(ok)e.hok=(e.hok|0)+1}

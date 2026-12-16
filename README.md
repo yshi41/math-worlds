@@ -50,8 +50,14 @@ Every problem is laid out the same way (`layout` in `src/core.js`), so a child t
   a right answer, in part 2, and in every step of a help lesson or "I have no clue" tutorial. On a wide screen (900 px
   and up) the keys sit beside the problem; below 900 px the character panel is hidden. `fitQ` in `src/game.js` runs on
   every change in the card (a MutationObserver) and on resize: a long message gets a little smaller (75%), then the
-  picture (to half size); if worked steps still don't fit they fold under "Show the steps" (opening them fits again);
-  then the text, keys and gaps shrink, and last the whole card scales down until it fits. `fitHL` scales the lesson card.
+  picture; if worked steps still don't fit they fold under "Show the steps" (opening them fits again); then the text,
+  keys and gaps shrink, and last the whole card scales down until it fits. The picture is part of the question, so it
+  only shrinks while its words stay readable (`readFloor`: the smallest label stays 9.5 px or more) until the text and
+  keys are already compact, and it grows back into any room a later step makes (12/8/2026: before, a picture went to
+  half size first, and on a phone clock numbers came out at 6 px and grid numbers at 5 px in 52 concepts). `fitHL` does
+  the same for a help-lesson step: tighter gaps and keys (`hf1`), smaller keys (`hf2`), the picture down to its readable
+  size, then the words of the problem fold under "The problem" while a step is asked (a tap opens them), then the
+  picture to half, and only then the card scales (before 12/8/2026 it only scaled, to 57-74% in 180 concepts on a phone).
   `node test/fit-states.js ../index.html` checks every grade 2-8 concept at every level in all five states on seven
   screens (360×600 and 390×664 and 430×740 phones, 820×1050 and 1180×740 tablets, 1366×657 and 1280×600 laptops): 0
   scroll; it also lists cards scaled under 75% (22, all on the 360×600 phone, smallest 65%, since Check moved away from the keys on 12/15/2026). `node test/fit-help.js
@@ -142,6 +148,11 @@ sentences into easy to follow phrases"):
 - The worked steps of "Watch one", of the video lesson and of the help lessons are cut into lines as they are shown
   (`stepHTML` in `src/game.js`): one sentence to a line, and "Add the hops: 2 + 30 + 6 = 38." becomes the phrase, then
   the sum on a line of its own. The problems and practice feedback are not changed.
+- The answer line above or below worked steps ("The answer is …", "Answer: …", the worksheet key) writes a fraction
+  the way the steps end with it (`ansShow` in `src/core.js`): 4/6 + 5/6 shows 9/6, not 3/2, when the steps reach 9/6.
+  A fraction that must be in lowest terms, a whole number, or steps that name none of the forms show as `ansText`
+  does; any form is right when typed. Up to 7th grade for now (Yan, 12/8/2026: "leave the existing stuff, but only
+  update to 7th grade").
 - The video lesson shows the trick's picture, then says and shows one line at a time.
 - `node test/concepts.test.js --trick` (on with `--strict`) fails a concept with no trick lines or picture, a phrase
   over 8 words or joining two ideas, a math line over 30 characters, or a picture that does not draw.
@@ -623,6 +634,9 @@ on, and the Sounds setting turns them off.
 Everything is set in Verdana (built into Windows, Mac, iPhone and iPad), with Atkinson Hyperlegible on Android.
 Two worlds remain, the axolotl lagoon and the candy sweetshop, each with a plain high-contrast color scheme (text about
 15:1, secondary text about 7:1, buttons 5:1 or better) and soft dark versions; no moving scenery behind the page.
+Words and thin lines drawn in a world color (carries, hop arcs and labels, arrows) use `--sky-ink`, `--good-ink`,
+`--bad-ink` and `--accent-ink`, the color mixed with the ink, since the button colors are too dark to read as text in
+the dark look; a label on a filled bar is white (12/8/2026).
 Sentences are regular weight; headings, numbers and buttons are bold. The layout is checked at phone width.
 
 ## Layout

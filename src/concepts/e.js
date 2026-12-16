@@ -201,7 +201,7 @@ function tallySVG(v) {
 function rulerSVG(max, unit, objs) {
   const x = v => 22 + v * (296 / max), top = 10 + objs.length * 32, H = top + 60;
   let s = '<svg class="fig" viewBox="0 0 340 ' + H + '" style="max-width:420px" aria-hidden="true">';
-  objs.forEach((o, k) => { const y = 8 + k * 32; s += '<rect x="' + x(o.a) + '" y="' + y + '" width="' + (x(o.b) - x(o.a)) + '" height="20" rx="7" class="' + (k ? 'fig-bar alt' : 'fig-on') + '"/><text x="' + ((x(o.a) + x(o.b)) / 2) + '" y="' + (y + 15) + '" class="fig-small" style="fill:var(--ink)">' + o.t + '</text>';
+  objs.forEach((o, k) => { const y = 8 + k * 32; s += '<rect x="' + x(o.a) + '" y="' + y + '" width="' + (x(o.b) - x(o.a)) + '" height="20" rx="7" class="' + (k ? 'fig-bar alt' : 'fig-on') + '"/><text x="' + ((x(o.a) + x(o.b)) / 2) + '" y="' + (y + 15) + '" class="fig-small" style="fill:#fff">' + o.t + '</text>';
     s += '<line x1="' + x(o.a) + '" y1="' + (y + 20) + '" x2="' + x(o.a) + '" y2="' + top + '" class="fig-grid"/><line x1="' + x(o.b) + '" y1="' + (y + 20) + '" x2="' + x(o.b) + '" y2="' + top + '" class="fig-grid"/>'; });
   s += '<rect x="10" y="' + top + '" width="320" height="54" rx="4" class="fig-cell"/>';
   for (let v = 0; v <= max; v++) s += '<line x1="' + x(v) + '" y1="' + top + '" x2="' + x(v) + '" y2="' + (top + 14) + '" class="fig-thin"/><text x="' + x(v) + '" y="' + (top + 32) + '" class="fig-small">' + v + '</text>';

@@ -119,7 +119,7 @@ function cubesSVG(cells) {
 function ruler4SVG(maxIn, objs, halves) {
   const q = maxIn * 4, x = v => 22 + v * (296 / q), top = 10 + objs.length * 32, H = top + 62;
   let s = SVG(340, H, 440);
-  objs.forEach((o, k) => { const y = 8 + k * 32; s += '<rect x="' + x(o.a).toFixed(1) + '" y="' + y + '" width="' + (x(o.b) - x(o.a)).toFixed(1) + '" height="20" rx="7" class="' + (k ? 'fig-bar alt' : 'fig-on') + '"/><text x="' + ((x(o.a) + x(o.b)) / 2).toFixed(1) + '" y="' + (y + 15) + '" class="fig-small" style="fill:var(--ink)">' + o.t + '</text>';
+  objs.forEach((o, k) => { const y = 8 + k * 32; s += '<rect x="' + x(o.a).toFixed(1) + '" y="' + y + '" width="' + (x(o.b) - x(o.a)).toFixed(1) + '" height="20" rx="7" class="' + (k ? 'fig-bar alt' : 'fig-on') + '"/><text x="' + ((x(o.a) + x(o.b)) / 2).toFixed(1) + '" y="' + (y + 15) + '" class="fig-small" style="fill:#fff">' + o.t + '</text>';
     s += '<line x1="' + x(o.a).toFixed(1) + '" y1="' + (y + 20) + '" x2="' + x(o.a).toFixed(1) + '" y2="' + top + '" class="fig-grid"/><line x1="' + x(o.b).toFixed(1) + '" y1="' + (y + 20) + '" x2="' + x(o.b).toFixed(1) + '" y2="' + top + '" class="fig-grid"/>'; });
   s += '<rect x="10" y="' + top + '" width="320" height="56" rx="4" class="fig-cell"/>';
   for (let v = 0; v <= q; v++) { if (halves && v % 2) continue; const len = v % 4 === 0 ? 18 : v % 2 === 0 ? 12 : 7; s += '<line x1="' + x(v).toFixed(1) + '" y1="' + top + '" x2="' + x(v).toFixed(1) + '" y2="' + (top + len) + '" class="fig-thin"/>'; if (v % 4 === 0) s += '<text x="' + x(v).toFixed(1) + '" y="' + (top + 36) + '" class="fig-small">' + v / 4 + '</text>'; }

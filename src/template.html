@@ -122,13 +122,16 @@ sup{font-size:.62em;line-height:0}
 .fig-dot{fill:var(--accent)}
 .fig-lab{font:800 17px Nunito,sans-serif;fill:var(--ink)}
 .fig-small{font:800 13px Nunito,sans-serif;fill:var(--ink-soft)}
+/* a label that sits on a filled cell (a bar of the tape picture, a filled table cell) is white: the dark ink on the
+   world color was 2.2 to 1 */
+.fig-on+.fig-lab{fill:#fff}
 .fig text:not([text-anchor]){text-anchor:middle}
 .stack{border-collapse:collapse;font:700 1.7rem var(--display),sans-serif;font-variant-numeric:tabular-nums;margin:4px auto}
 .stack td{width:.8em;text-align:center;padding:0 .06em;height:1.25em}
-.stack .sk-carry td{font-size:.6em;color:var(--sky);height:1em;vertical-align:bottom}
+.stack .sk-carry td{font-size:.6em;color:var(--sky-ink);height:1em;vertical-align:bottom}
 .stack .sk-last td{border-bottom:3px solid var(--ink)}
 .stack .sk-op{color:var(--ink-soft)}
-.sk-q{color:var(--line)}
+.sk-q{color:color-mix(in srgb,var(--ink-soft) 70%,var(--surface))}
 .q-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 /* the mode strip: in your head (blue, thought bubble) or pencil and paper (warm paper, pencil). Same words, color
    and picture on every problem, lesson page and worksheet, so a child knows at a glance whether to pick up the pencil */
@@ -218,7 +221,7 @@ sup{font-size:.62em;line-height:0}
 .fl-step{display:inline-flex;align-items:center;gap:2px}
 .fl-box{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 11px;font-weight:800;font-size:1.15rem;white-space:nowrap;color:var(--ink)}
 .fl-box.end{border-color:var(--good);background:var(--good-soft,var(--surface))}
-.fl-go{display:inline-grid;justify-items:center;line-height:1.05;color:var(--accent);font-weight:800;padding:0 3px}
+.fl-go{display:inline-grid;justify-items:center;line-height:1.05;color:var(--accent-ink);font-weight:800;padding:0 3px}
 .fl-go small{font-size:.78rem;color:var(--ink-soft);white-space:nowrap}
 .fl-go i{font-style:normal;font-size:1.35rem}
 .split{display:inline-grid;justify-items:center;width:min(100%,320px)}
@@ -228,7 +231,7 @@ sup{font-size:.62em;line-height:0}
 .sp-lines line{stroke:var(--ink-soft);stroke-width:2;vector-effect:non-scaling-stroke}
 .sp-parts{display:grid;width:100%;justify-items:center}
 .sp-cell{position:relative;display:flex;justify-content:center;width:100%}
-.sp-cell>i{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);font-style:normal;font-weight:800;color:var(--accent)}
+.sp-cell>i{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);font-style:normal;font-weight:800;color:var(--accent-ink)}
 .sp-box{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:5px 10px;font-weight:800;font-size:1.1rem;white-space:nowrap}
 .ex-q{font-size:1.3rem;font-weight:700;margin:4px 0 6px}
 .steps{margin:6px 0 0;padding-left:1.4em;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-weight:700;line-height:1.45}
@@ -432,14 +435,14 @@ sup{font-size:.62em;line-height:0}
 .hp-line{stroke:var(--ink-soft);stroke-width:2.5}
 .hp-tick{stroke:var(--ink-soft);stroke-width:2.5}
 .hp-num{font:700 15px Nunito,sans-serif;fill:var(--ink);text-anchor:middle}
-.hp-num.end{fill:var(--good);font-size:17px}
+.hp-num.end{fill:var(--good-ink);font-size:17px}
 .hp-num.mid{fill:var(--ink-soft)}
 .hp-arc{fill:none;stroke-width:3}
-.hp-arc.pos,.hp-head.pos{stroke:var(--sky)}
-.hp-arc.neg,.hp-head.neg{stroke:var(--bad)}
+.hp-arc.pos,.hp-head.pos{stroke:var(--sky-ink)}
+.hp-arc.neg,.hp-head.neg{stroke:var(--bad-ink)}
 .hp-head{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .hp-lab{font:800 14px Nunito,sans-serif;text-anchor:middle}
-.hp-lab.pos{fill:var(--sky)}.hp-lab.neg{fill:var(--bad)}
+.hp-lab.pos{fill:var(--sky-ink)}.hp-lab.neg{fill:var(--bad-ink)}
 .rline{width:min(360px,100%)}
 .rl-pt{fill:var(--accent)}
 .tenframe{width:min(230px,70vw)}
@@ -519,7 +522,9 @@ sup{font-size:.62em;line-height:0}
 .res-block .rb-h{font-weight:700;font-size:1.15rem;color:var(--good)}
 .chip.lapsed{border-color:var(--accent);border-style:dashed}
 /* times tables */
-#tt,#ld,#parent{--sky-ink:color-mix(in srgb,var(--sky) 60%,var(--ink));--good-ink:color-mix(in srgb,var(--good) 60%,var(--ink));--bad-ink:color-mix(in srgb,var(--bad) 60%,var(--ink))}
+/* colors for words and thin lines drawn in a world color: the button colors are made for white text on them, and in the
+   dark look they are too dark to read as text (2 to 1), so each is mixed with the ink */
+body,#tt,#ld,#parent{--sky-ink:color-mix(in srgb,var(--sky) 60%,var(--ink));--good-ink:color-mix(in srgb,var(--good) 60%,var(--ink));--bad-ink:color-mix(in srgb,var(--bad) 60%,var(--ink))}
 .tt-card{max-width:720px;margin:0 auto 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #ttGo{white-space:normal}
 #ttDonePane .sbox b{font-size:1.3rem}
@@ -780,6 +785,27 @@ body{background:var(--bg)!important}
 .hl-prob .hv-q{font-size:1.02rem;font-weight:400;margin:0}
 .hl-prob .hv-vis svg{max-height:150px}
 .hl-k{font-size:.72rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+/* a step screen too tall for the phone gets tighter before it gets smaller (fitHL): gaps and keys, then smaller keys
+   and picture, then the words of the problem fold under their heading (the step says its own numbers; the picture
+   stays; a tap opens them), and only then the card scales down */
+.hl-pt>summary{list-style:none;cursor:default}
+.hl-pt>summary::-webkit-details-marker{display:none}
+.hl-pt.fold>summary{cursor:pointer;color:var(--accent-ink);padding:2px 0}
+.hl-pt.fold>summary::after{content:" \25B8  show"}
+.hl-pt.fold[open]>summary::after{content:" \25BE  hide"}
+.hl-card.hf1{gap:8px}
+.hl-card.hf1 #hlKicker{display:none}
+.hl-card.hf1 .hl-task,.hl-card.hf1 .answer-area,.hl-card.hf1 .kp,.hl-card.hf1 .kp-keys{gap:6px}
+.hl-card.hf1 .key{min-height:40px;font-size:1.3rem}
+.hl-card.hf1 .kp-display{min-height:44px;font-size:1.6rem}
+.hl-card.hf1 .action-row .btn{min-height:44px;padding-block:6px}
+.hl-card.hf1 .kp-hint{font-size:.72rem}
+.hl-card.hf1 .key.key-fr small{display:none}
+.hl-card.hf2 .key{min-height:36px;font-size:1.2rem}
+.hl-card.hf2 .kp-display{min-height:40px}
+.hl-card.hf2 .action-row .btn{min-height:40px}
+.hl-card.hf2 .hl-intro{font-size:1rem;line-height:1.4}
+.hl-card.hf2 .hl-task>.hv-q{font-size:1.12rem;margin:.1em 0}
 .hl-work{margin:0;padding-left:1.4em;display:grid;gap:3px;line-height:1.4}
 .hl-work li.new{animation:workIn .6s ease-out both}
 @keyframes workIn{from{opacity:0;transform:translateX(-14px);background:color-mix(in srgb,var(--good) 30%,transparent)}to{opacity:1;transform:none;background:transparent}}

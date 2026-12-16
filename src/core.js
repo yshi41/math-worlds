@@ -521,6 +521,25 @@ function ansText(p, v) {
   }
   return String(v);
 }
+/* the answer the way the worked steps end with it, for the line above those steps ("The answer is …", "Answer: …").
+   ansText always reduces a fraction, so 4/6 + 5/6 was headed "The answer is 3/2" over steps that reach 9/6, and a
+   line plot "15/2 inches" over steps that end at 7 1/2 (12/8/2026). Of the ways to write the fraction (as it was
+   made, in lowest terms, as a mixed number), this shows the one the steps say last; a fraction that has to be in
+   lowest terms, a whole number, or steps that name none of them show as ansText does. Any of them is right when typed. */
+function ansShow(p) {
+  const v = p.ans; if (p.type !== 'frac' || !v || typeof v !== 'object' || p.low || !p.how || !p.how.length) return ansText(p);
+  /* up to 7th grade for now (Yan, 12/8/2026: "leave the existing stuff, but only update to 7th grade") */
+  if (S[p.skill] && S[p.skill].g > 7) return ansText(p);
+  const n = Math.abs(v.n), d = Math.abs(v.d), [rn, rd] = reduce(n, d), sg = v.n * v.d < 0 ? MINUS : ''; if (rd === 1) return ansText(p);
+  const text = p.how.join(' ').replace(/<span class="fr"><span class="fr-n">([^<]*)<\/span><span class="fr-d">([^<]*)<\/span><\/span>/g, ' $1/$2 ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const forms = [[num(n) + '/' + num(d), sg + frac(n, d)], [num(rn) + '/' + num(rd), sg + frac(rn, rd)]];
+  if (n > d) forms.push([num(Math.floor(n / d)) + ' ' + n % d + '/' + d, sg + mixed(Math.floor(n / d), n % d, d)], [num(Math.floor(rn / rd)) + ' ' + rn % rd + '/' + rd, sg + mixed(Math.floor(rn / rd), rn % rd, rd)]);
+  let best = -1, html = '';
+  forms.forEach(([t, h]) => { for (let i = text.indexOf(t); i >= 0; i = text.indexOf(t, i + 1)) { const b = text.slice(Math.max(0, i - 2), i), e = text[i + t.length] || '';
+    /* not the tail of a longer number, nor the fraction part of a mixed number */
+    if (/[\d\/,.]$/.test(b) || /\d $/.test(b) || /[\d\/]/.test(e)) continue; if (i > best) { best = i; html = h; } } });
+  return best < 0 ? ansText(p) : html + (p.unit ? ' ' + p.unit : '');
+}
 /* which extra keys the keypad shows for a problem: '.', '−', '/' depend on the grade and on the answer, so the keys
    never give the answer away for older kids and never clutter the pad for younger ones */
 function keysFor(p) {
@@ -543,6 +562,6 @@ const API = { makeR, n, num, B, MINUS, pad2, fmtT, fmtM, fmtD, plural, sum, sign
   frac, mixed, pw, rt, PI, DEG, ord, term, poly, NAMES, ITEMS, par, T, minHops, compHow, mulHow, breakHow, seqProblem, constSeq, skipGen,
   seqHTML, hopsSVG, tenFrame, dotsSVG, rowDots, groupsSVG, blocksSVG, chartSVG, roundLine, ioTable, clockSVG, COIN, COIN_ORDER, coinSVG, coinsRow,
   greedy, coinNames, countOn, tagsHTML, rectSVG, triSVG, barSVG, fracBarSVG, numLineSVG, plotSVG, angleSVG, table, stackHTML, flowHTML, splitHTML, trickText,
-  STRANDS, S, LIST, defs, STD, standards, align, regrade, modes, paperAt, layout, readGrade, bare, wordList, gen, parse, eqAns, rawFor, ansText, keysFor, sayOf, TYPES };
+  STRANDS, S, LIST, defs, STD, standards, align, regrade, modes, paperAt, layout, readGrade, bare, wordList, gen, parse, eqAns, rawFor, ansText, ansShow, keysFor, sayOf, TYPES };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MWC = API;
 })(typeof window !== 'undefined' ? window : this);
