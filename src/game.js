@@ -12,10 +12,11 @@ CO.init();
 const WK=['lagoon','candy'];
 const WNAME={lagoon:'Lagoon',candy:'Sweetshop',canopy:'Rainforest',ocean:'Ocean',bows:'Bow Boutique',boba:'Boba Shop',birds:'Terror Birds',cheer:'Cheer Gym'};
 const WGRAD={lagoon:'linear-gradient(135deg,#CFF0F1,#9BDCE0)',candy:'linear-gradient(135deg,#FFF3F8,#FFD3E6)',canopy:'linear-gradient(135deg,#E4F3D6,#AFDA95)',ocean:'linear-gradient(135deg,#E3E7FF,#B9C3F5)',bows:'linear-gradient(135deg,#FFF0F6,#F8C8DD)',boba:'linear-gradient(135deg,#FFF6EC,#F5D9BD)',birds:'linear-gradient(135deg,#F6E9CF,#E6CFA3)',cheer:'linear-gradient(135deg,#FCE8F3,#E6D6FB)'};
-/* the players: Riley (3rd grade) and Charlie (4th grade) in the 2026-27 school year, plus Yan as the test account.
+/* the players: Riley (3rd grade), Charlie (4th grade) and Patrick (3rd grade, added 12/18/2026) in the 2026-27 school
+   year, plus Yan as the test account.
    The grade moves up each August (gy is the school year the grade is given for). It picks where the placement check
    begins and what the parent report compares with. */
-const KIDS=[{id:'charlie',name:'Charlie',theme:'candy',grade:4,gy:2026,start:4},{id:'riley',name:'Riley',theme:'lagoon',grade:3,gy:2026},{id:'yan',name:'Yan',theme:'lagoon',grade:4,gy:2026}];
+const KIDS=[{id:'charlie',name:'Charlie',theme:'candy',grade:4,gy:2026,start:4},{id:'riley',name:'Riley',theme:'lagoon',grade:3,gy:2026},{id:'patrick',name:'Patrick',theme:'lagoon',grade:3,gy:2026,start:3},{id:'yan',name:'Yan',theme:'lagoon',grade:4,gy:2026}];
 const gradeOf=(k,t)=>clamp(k.grade+CO.schoolTime(t||Date.now()).year-k.gy,2,12);
 const CHAR_COST=[0,60,120,200,300,420];
 const CUR_ICON={

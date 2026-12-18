@@ -21,7 +21,7 @@ for (const f of fs.readdirSync(dir).filter(f => /\.js$/.test(f)).sort()) require
 const E = require('../src/engine.js'); E.init();
 const S = C.S, DAY = E.DAY;
 /* the children (Yan is the test account), with their grade in the 2026-27 school year */
-const KIDS = [{ id: 'riley', name: 'Riley', grade: 3, gy: 2026 }, { id: 'charlie', name: 'Charlie', grade: 4, gy: 2026 }];
+const KIDS = [{ id: 'riley', name: 'Riley', grade: 3, gy: 2026 }, { id: 'charlie', name: 'Charlie', grade: 4, gy: 2026 }, { id: 'patrick', name: 'Patrick', grade: 3, gy: 2026 }];
 const IDLE = 45 * 60000; /* a block left untouched this long counts as finished, as in the parent report */
 /* the rules: evidence needed, and what counts as strong or hard */
 const R = { minN: 12, newN: 6, strong: 0.9, weak: 0.65, dnWeak: 3, dnRate: 0.8, lapseWeak: 0.3, lapseStrong: 0.1, minChecks: 3, trapMin: 3, window: 10, staleBlocks: 10, spotsMany: 3 };
@@ -182,7 +182,7 @@ async function cmdAnalyse() {
 }
 
 async function cmdApply() {
-  const id = opt('--kid'), file = opt('--proposal'), k = KIDS.find(x => x.id === id); if (!k || !file) throw new Error('apply needs --kid <riley|charlie> and --proposal <file>');
+  const id = opt('--kid'), file = opt('--proposal'), k = KIDS.find(x => x.id === id); if (!k || !file) throw new Error('apply needs --kid <riley|charlie|patrick> and --proposal <file>');
   const prop = JSON.parse(fs.readFileSync(file, 'utf8')), now = Date.now();
   const cur = opt('--saves') ? (JSON.parse(fs.readFileSync(opt('--saves'), 'utf8')).players || {})[id] : await req('GET', BASE + '/saves/' + id);
   if (!cur || !cur.state) throw new Error('no save for ' + id);

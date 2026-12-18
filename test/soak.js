@@ -97,7 +97,7 @@ const fails = [], tally = { answered: 0, right: 0, wrong: 0, hints: 0, clues: 0,
   /* pick the player, or without saves start a round directly */
   for (let i = 0; i < 100 && !(await snap()).ready; i++) await wait(100);
   const start = await snap();
-  if (!(await press(`.profile-card:nth-child(${{ charlie: 1, riley: 2, yan: 3 }[KID]})`, start))) { console.log('could not pick the player'); process.exit(1); }
+  if (!(await press(`.profile-card:nth-child(${{ charlie: 1, riley: 2, patrick: 3, yan: 4 }[KID]})`, start))) { console.log('could not pick the player'); process.exit(1); }
   await wait(250);
   const SPREAD = ['a_coladd', 't_hour', 'c_coins', 'f_half', 'm_groups', 'n_place', 'd_picture', 'a_make10', 'f_addlike', 'd_lineplot', 'p_twostep', 'a_fixit', 'a_bigcol', 'm_fixit'];
   let spreadAt = 0;
@@ -108,7 +108,7 @@ const fails = [], tally = { answered: 0, right: 0, wrong: 0, hints: 0, clues: 0,
   for (let step = 0; step < 6000 && tally.answered < N && fails.length < 8; step++) {
     if (errs.length) { await fail('page error: ' + errs.splice(0).join(' | '), await snap()); }
     const s = await snap(); let did = true;
-    if (s.screen === 'menu') did = await press(`.profile-card:nth-child(${{ charlie: 1, riley: 2, yan: 3 }[KID]})`, s);
+    if (s.screen === 'menu') did = await press(`.profile-card:nth-child(${{ charlie: 1, riley: 2, patrick: 3, yan: 4 }[KID]})`, s);
     else if (s.screen === 'hub') { if (SAVES) did = await press('#nextBtn', s); else await nextRound(); }
     else if (s.screen === 'lesson') did = await press(s.btn['#startBtn'] ? '#startBtn' : '#testOutBtn', s);
     else if (s.screen === 'results') {

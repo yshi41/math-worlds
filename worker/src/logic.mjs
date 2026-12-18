@@ -8,7 +8,7 @@ const num = v => (typeof v === 'number' && isFinite(v)) ? v : 0;
 const clone = o => JSON.parse(JSON.stringify(o));
 const delta = (a, b) => num(a) - num(b);
 
-export const KIDS = ['charlie', 'riley', 'yan'];
+export const KIDS = ['charlie', 'riley', 'patrick', 'yan'];
 
 /* when a parent reset the progress to the latest assessment (reset.t), the copy with the newer reset is the truth for
    progress; the other copy only adds its treats, characters and choices */

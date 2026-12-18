@@ -40,7 +40,7 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
   let p = await newPage(mock);
   await until(() => ev(p, () => !document.querySelector('.profile-card').disabled));
   check(mock.stats.gets === 1, 'one GET loads every save'); check(mock.stats.realHits === 0, 'the real service is never called');
-  check(await ev(p, () => document.querySelectorAll('.profile-card').length === 3), 'three players: Charlie, Riley, Yan');
+  check(await ev(p, () => document.querySelectorAll('.profile-card').length === 4), 'four players: Charlie, Riley, Patrick, Yan');
   check(G.order.length >= 200, 'the path runs through ' + G.order.length + ' concepts');
   check(G.grade[G.order[0]] === 2 && G.grade[G.order[G.order.length - 1]] === 12, 'from 2nd to 12th grade');
 

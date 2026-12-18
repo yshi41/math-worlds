@@ -2,6 +2,11 @@
 
 A math game for the kids, set in the Spelling Worlds worlds. It runs from 2nd to 12th grade. Live at https://yshi41.github.io/math-worlds/
 
+Players (`KIDS` in `src/game.js`): Charlie (4th grade, starts at 4th), Riley (3rd), Patrick (3rd grade, starts at 3rd;
+Yan, 12/18/2026: "9 years old, 3rd grade, likes football. Set it up the same way as Charlie's"), and Yan as the test
+account. A new player also goes in the save service's `KIDS` and `ID_RE` (`worker/src`), which must be redeployed, and
+in `tools/daily-report.js` and `tools/tune.js`.
+
 ## Concepts, not chapters
 
 The game is a path through 447 concepts. Each concept is one narrow idea or mental-math shortcut, for example
@@ -507,7 +512,7 @@ dividing. Any locked concept can be tested out of by getting 5 hard problems rig
 
 The first time a kid plays, a placement check runs a binary search in every strand that has concepts up to one grade
 above the kid's grade. Each concept it tests asks a medium problem and a hard problem: both right moves up, a miss moves
-down. The search starts near the kid's grade (Riley is in 3rd grade, Charlie in 4th). Concepts below where each
+down. The search starts near the kid's grade (Riley and Patrick are in 3rd grade, Charlie in 4th). Concepts below where each
 strand settles are marked mastered, and spot-checked a couple at a time from the next day on. A concept whose medium problem was
 right but whose hard problem was missed starts at level 2. The check saves as it goes and can be redone from Settings.
 
@@ -540,7 +545,7 @@ Her pace carries over to the next assessment.
 
 A part answered faster than anyone can read it (under 7 seconds a question on average, skips included) was tapped
 through and tells nothing, so it is asked again once, from where it started, and that block does not count toward her
-pace. A kid can be set to start at a grade (`start` in `KIDS`; Charlie starts at 4th grade). Every Common Core concept
+pace. A kid can be set to start at a grade (`start` in `KIDS`; Charlie starts at 4th grade, Patrick at 3rd). Every Common Core concept
 below that grade is marked mastered the first time she opens the game (`COACH.applyFloor`), so the map and the parent
 report start at that grade straight away; no check, first or later, searches lower, and a check already under way is
 moved up to it (`COACH.pretestFloor`). Memory checks spot-check those concepts a couple at a time (Earlier-grade spot

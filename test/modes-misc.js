@@ -55,7 +55,7 @@ const LAPTOP = { width: 1280, height: 720 }, PHONE = { width: 390, height: 664, 
     mock.store.riley = { rev: 2, state: { cur: 1, tt: { f: { '7x8': 'bad', '99x1': { r: 1 }, '8x7': { r: 1 }, '3x4': { r: 2, w: 1, s: 2, t: 5, ms: 100 }, x: null }, h: 'no' }, ld: { un: 99, lv: -3, cs: 'a', h: [null, 4, { t: 1, st: 77, n: 4, clean: 1, ms: 5, miss: null }] } } };
     mock.store.yan = { rev: 1, state: { cur: 0, tt: { f: null, h: [null, { t: 1 }, { t: 2, tabs: 'x' }, { t: 3, tabs: [7, 'a', null, 44], n: 10, ok: 10, ms: 5000 }, { t: 4, tabs: [3], kind: 'pyr', pk: 'zzz', n: 3, ok: 8, bricks: 9, ms: 100 }] }, ld: [] } };
     const p = await newPage(mock, LAPTOP, 'damaged');
-    for (const [id, name] of [['charlie', 'Charlie'], ['riley', 'Riley'], ['yan', 'Yan']]) {
+    for (const [id, name] of [['charlie', 'Charlie'], ['riley', 'Riley'], ['patrick', 'Patrick'], ['yan', 'Yan']]) {
       await pick(p, name);
       const hub = await p.evaluate(() => document.querySelector('#ttSub').textContent + ' | ' + document.querySelector('#ldSub').textContent);
       check(!BAD.test(hub), `damaged data, ${name}: the map buttons read right (${hub})`);

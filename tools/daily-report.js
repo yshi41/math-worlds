@@ -17,7 +17,7 @@ for (const f of fs.readdirSync(dir).filter(f => /\.js$/.test(f)).sort()) require
 const E = require('../src/engine.js'); E.init();
 const S = C.S;
 /* the children in the report (Yan is the test account), with their grade in the 2026-27 school year */
-const KIDS = [{ id: 'riley', name: 'Riley', grade: 3, gy: 2026 }, { id: 'charlie', name: 'Charlie', grade: 4, gy: 2026 }];
+const KIDS = [{ id: 'riley', name: 'Riley', grade: 3, gy: 2026 }, { id: 'charlie', name: 'Charlie', grade: 4, gy: 2026 }, { id: 'patrick', name: 'Patrick', grade: 3, gy: 2026 }];
 const gradeOf = (k, t) => Math.max(2, Math.min(12, k.grade + E.schoolTime(t || Date.now()).year - k.gy));
 const get = url => new Promise((res, rej) => https.get(url, { headers: { 'Cache-Control': 'no-store' } }, r => { let s = ''; r.on('data', d => s += d); r.on('end', () => r.statusCode === 200 ? res(s) : rej(new Error('HTTP ' + r.statusCode))); }).on('error', rej));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
