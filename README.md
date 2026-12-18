@@ -2,7 +2,7 @@
 
 A math game for the kids, set in the Spelling Worlds worlds. It runs from 2nd to 12th grade. Live at https://yshi41.github.io/math-worlds/
 
-Players (`KIDS` in `src/game.js`): Charlie (4th grade, starts at 4th), Riley (3rd), Patrick (3rd grade, starts at 3rd;
+Players (`KIDS` in `src/game.js`): Charlie (4th grade, starts at 4th), Riley (3rd), Patrick (3rd grade, starts at 3rd, home world the Stadium;
 Yan, 12/18/2026: "9 years old, 3rd grade, likes football. Set it up the same way as Charlie's"), and Yan as the test
 account. A new player also goes in the save service's `KIDS` and `ID_RE` (`worker/src`), which must be redeployed, and
 in `tools/daily-report.js` and `tools/tune.js`.
@@ -643,8 +643,12 @@ on, and the Sounds setting turns them off.
 ## Look
 
 Everything is set in Verdana (built into Windows, Mac, iPhone and iPad), with Atkinson Hyperlegible on Android.
-Two worlds remain, the axolotl lagoon and the candy sweetshop, each with a plain high-contrast color scheme (text about
-15:1, secondary text about 7:1, buttons 5:1 or better) and soft dark versions; no moving scenery behind the page.
+Three worlds: the axolotl lagoon and the candy sweetshop (from Spelling Worlds), and the football stadium (Yan,
+12/18/2026: Patrick "likes football"), each with a plain high-contrast color scheme (text about 15:1, secondary text
+about 7:1, buttons 5:1 or better) and soft dark versions; no moving scenery behind the page. The stadium lives in
+`src/game.js` (`WORLDS.football`, `FOOTBALL_CHARS`, the `DRAW` pictures) and its colors in `src/template.html`: field
+green, footballs for currency, and six characters to earn (Football, Helmet, Foam Finger, Goal Post, Jersey, Coach
+Whistle) with the same faces and moods as the others.
 Words and thin lines drawn in a world color (carries, hop arcs and labels, arrows) use `--sky-ink`, `--good-ink`,
 `--bad-ink` and `--accent-ink`, the color mixed with the ink, since the button colors are too dark to read as text in
 the dark look; a label on a filled bar is white (12/8/2026).

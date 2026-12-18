@@ -8,18 +8,60 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const MW=window.MWC, CO=window.COACH, S=MW.S;
 CO.init();
 
-/* only two worlds now: the axolotl lagoon and the candy sweetshop */
-const WK=['lagoon','candy'];
-const WNAME={lagoon:'Lagoon',candy:'Sweetshop',canopy:'Rainforest',ocean:'Ocean',bows:'Bow Boutique',boba:'Boba Shop',birds:'Terror Birds',cheer:'Cheer Gym'};
-const WGRAD={lagoon:'linear-gradient(135deg,#CFF0F1,#9BDCE0)',candy:'linear-gradient(135deg,#FFF3F8,#FFD3E6)',canopy:'linear-gradient(135deg,#E4F3D6,#AFDA95)',ocean:'linear-gradient(135deg,#E3E7FF,#B9C3F5)',bows:'linear-gradient(135deg,#FFF0F6,#F8C8DD)',boba:'linear-gradient(135deg,#FFF6EC,#F5D9BD)',birds:'linear-gradient(135deg,#F6E9CF,#E6CFA3)',cheer:'linear-gradient(135deg,#FCE8F3,#E6D6FB)'};
+/* three worlds: the axolotl lagoon, the candy sweetshop and the football stadium (Patrick's, 12/18/2026) */
+const WK=['lagoon','candy','football'];
+const WNAME={lagoon:'Lagoon',candy:'Sweetshop',football:'Stadium',canopy:'Rainforest',ocean:'Ocean',bows:'Bow Boutique',boba:'Boba Shop',birds:'Terror Birds',cheer:'Cheer Gym'};
+const WGRAD={lagoon:'linear-gradient(135deg,#CFF0F1,#9BDCE0)',candy:'linear-gradient(135deg,#FFF3F8,#FFD3E6)',football:'linear-gradient(135deg,#E6F4DF,#A9D99A)',canopy:'linear-gradient(135deg,#E4F3D6,#AFDA95)',ocean:'linear-gradient(135deg,#E3E7FF,#B9C3F5)',bows:'linear-gradient(135deg,#FFF0F6,#F8C8DD)',boba:'linear-gradient(135deg,#FFF6EC,#F5D9BD)',birds:'linear-gradient(135deg,#F6E9CF,#E6CFA3)',cheer:'linear-gradient(135deg,#FCE8F3,#E6D6FB)'};
 /* the players: Riley (3rd grade), Charlie (4th grade) and Patrick (3rd grade, added 12/18/2026) in the 2026-27 school
    year, plus Yan as the test account.
    The grade moves up each August (gy is the school year the grade is given for). It picks where the placement check
    begins and what the parent report compares with. */
-const KIDS=[{id:'charlie',name:'Charlie',theme:'candy',grade:4,gy:2026,start:4},{id:'riley',name:'Riley',theme:'lagoon',grade:3,gy:2026},{id:'patrick',name:'Patrick',theme:'lagoon',grade:3,gy:2026,start:3},{id:'yan',name:'Yan',theme:'lagoon',grade:4,gy:2026}];
+const KIDS=[{id:'charlie',name:'Charlie',theme:'candy',grade:4,gy:2026,start:4},{id:'riley',name:'Riley',theme:'lagoon',grade:3,gy:2026},{id:'patrick',name:'Patrick',theme:'football',grade:3,gy:2026,start:3},{id:'yan',name:'Yan',theme:'lagoon',grade:4,gy:2026}];
 const gradeOf=(k,t)=>clamp(k.grade+CO.schoolTime(t||Date.now()).year-k.gy,2,12);
 const CHAR_COST=[0,60,120,200,300,420];
+/* ---------- the football stadium (Yan, 12/18/2026: Patrick "likes football") ----------
+   Built here, not in Spelling Worlds: the words the game uses (brand, currency, cheers, streak bonuses, confetti) and
+   six characters drawn like the others (a face from faceSVG, so they smile, wince and blink the same way). */
+WORLDS.football={brand:'Math Stadium',cur:'footballs',
+  sumTitles:['Touchdown round!','Great drive!','Good practice!'],
+  praise:['Touchdown!','First down!','Right on target!','Great catch!','Nailed it!','What a play!','It\'s good!','MVP move!','So smart!','Wow, wow, wow!'],
+  confetti:['#2E8B4A','#FFFFFF','#F2C94C','#8B4A2B','#3D7BD9','#E0483B'],
+  milestones:{3:{t:'First Down!',b:5},5:{t:'Touchdown Bonus!',b:10},10:{t:'MVP Streak!',b:20},15:{t:'Hall of Fame!',b:30},20:{t:'Unstoppable!',b:50},30:{t:'Math Champion!',b:100}}};
+const FOOTBALL_CHARS=[['football','Football','Spiral'],['helmet','Helmet','Helm'],['foamfinger','Foam Finger','Foamy'],['goalpost','Goal Post','Uprights'],['jersey','Jersey','Jersey'],['whistle','Coach Whistle','Coach']];
+{const base=charListFor;charListFor=k=>k==='football'?FOOTBALL_CHARS:base(k)}
+DRAW.football=K=>({back:'<ellipse cx="92" cy="236" rx="22" ry="10" fill="#5A2E18"/><ellipse cx="168" cy="236" rx="22" ry="10" fill="#5A2E18"/>',
+  main:'<ellipse cx="130" cy="140" rx="118" ry="84" fill="#8B4A2B" stroke="#5A2E18" stroke-width="5"/>'
+  +'<path d="M44 92 Q30 140 44 188 M216 92 Q230 140 216 188" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/>'
+  +'<path d="M96 70 H164" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'+[104,118,130,142,156].map(x=>'<path d="M'+x+' 61 V79" stroke="#fff" stroke-width="5" stroke-linecap="round"/>').join('')
+  +'<ellipse cx="130" cy="134" rx="62" ry="46" fill="#F6E3C8"/>'+blush(92,168,140)+faceSVG(K,27,120,148)});
+DRAW.helmet=K=>({back:'',
+  main:'<path d="M30 150 Q30 34 140 34 Q236 34 236 140 L236 214 Q236 236 212 236 L60 236 Q30 236 30 206 Z" fill="#1F5FAF" stroke="#173F75" stroke-width="5"/>'
+  +'<path d="M140 36 V96" stroke="#fff" stroke-width="12"/><path d="M152 36 V96" stroke="#F2C94C" stroke-width="6"/>'
+  +'<ellipse cx="130" cy="146" rx="70" ry="58" fill="#FFE0C2"/>'
+  +'<path d="M64 182 H198 M64 204 H198" stroke="#C9CED6" stroke-width="9" stroke-linecap="round"/><path d="M98 170 V214 M162 170 V214" stroke="#C9CED6" stroke-width="8" stroke-linecap="round"/>'
+  +'<circle cx="214" cy="128" r="9" fill="#173F75"/>'+blush(94,166,140)+faceSVG(K,27,124,150)});
+DRAW.foamfinger=K=>({back:'<rect x="104" y="232" width="52" height="24" rx="8" fill="#1E6B3A"/>',
+  main:'<rect x="104" y="6" width="56" height="130" rx="28" fill="#F2C94C" stroke="#D9A72E" stroke-width="4"/>'
+  +'<rect x="44" y="110" width="176" height="130" rx="44" fill="#F2C94C" stroke="#D9A72E" stroke-width="4"/>'
+  +'<path d="M60 150 Q52 120 74 112 M200 150 Q208 120 186 112" stroke="#D9A72E" stroke-width="4" fill="none"/>'
+  +'<text x="132" y="84" text-anchor="middle" font-weight="700" font-size="34" fill="#1E6B3A">#1</text>'
+  +blush(90,170,186)+faceSVG(K,30,166,196)});
+DRAW.goalpost=K=>({back:'<rect x="122" y="150" width="16" height="100" rx="5" fill="#E0B23A"/><rect x="92" y="240" width="76" height="14" rx="6" fill="#2E8B4A"/>',
+  main:'<rect x="38" y="140" width="184" height="18" rx="8" fill="#F2C94C" stroke="#D9A72E" stroke-width="3"/>'
+  +'<rect x="38" y="10" width="18" height="146" rx="8" fill="#F2C94C" stroke="#D9A72E" stroke-width="3"/><rect x="204" y="10" width="18" height="146" rx="8" fill="#F2C94C" stroke="#D9A72E" stroke-width="3"/>'
+  +'<path d="M40 16 l-14 -8 v16 Z M220 16 l14 -8 v16 Z" fill="#E0483B"/>'
+  +'<circle cx="130" cy="110" r="58" fill="#FFE27A" stroke="#D9A72E" stroke-width="4"/>'+blush(98,162,118)+faceSVG(K,22,98,124,{r:7})});
+DRAW.jersey=K=>({back:'',
+  main:'<path d="M74 44 L108 32 Q130 54 152 32 L186 44 L238 92 L206 132 L188 118 L188 246 L72 246 L72 118 L54 132 L22 92 Z" fill="#2E8B4A" stroke="#1E6B3A" stroke-width="5" stroke-linejoin="round"/>'
+  +'<path d="M108 32 Q130 58 152 32" stroke="#fff" stroke-width="7" fill="none"/><path d="M30 100 L60 128 M230 100 L200 128" stroke="#fff" stroke-width="8"/>'
+  +'<text x="130" y="228" text-anchor="middle" font-weight="700" font-size="50" fill="#fff">9</text>'
+  +'<ellipse cx="130" cy="124" rx="50" ry="40" fill="#CDEBD3"/>'+blush(96,164,130)+faceSVG(K,24,112,138,{r:7})});
+DRAW.whistle=K=>({back:'<path d="M60 70 Q20 10 90 6 Q170 2 190 70" stroke="#E0483B" stroke-width="9" fill="none" stroke-linecap="round"/>',
+  main:'<rect x="170" y="82" width="80" height="46" rx="12" fill="#B7C2CC" stroke="#7E8C99" stroke-width="4"/><rect x="236" y="88" width="10" height="34" rx="4" fill="#7E8C99"/>'
+  +'<circle cx="120" cy="152" r="92" fill="#D6DEE5" stroke="#7E8C99" stroke-width="5"/><path d="M60 110 Q88 76 128 72" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/>'
+  +'<circle cx="190" cy="100" r="10" fill="#7E8C99"/>'+blush(82,158,166)+'<g transform="translate(-10 0)">'+faceSVG(K,28,142,174)+'</g>'});
 const CUR_ICON={
+  football:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="10" rx="9" ry="5.6" fill="#8B4A2B" transform="rotate(-30 10 10)"/><path d="M6.6 9.6L13.4 6.4M8.4 7.6l.9 1.6M10.2 6.8l.9 1.6M12 6l.9 1.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></svg>',
   lagoon:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#F4EEF8" stroke="#C9BCD9" stroke-width="1.4"/><circle cx="7.4" cy="7" r="2.4" fill="#fff"/></svg>',
   candy:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="1" width="6" height="18" rx="3" fill="#FF5C8A" transform="rotate(30 10 10)"/></svg>',
   canopy:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17C3 7 9 2 18 2C18 11 13 17 3 17Z" fill="#5FAF5A"/><path d="M3 17L13 7" stroke="#2E7D3A" stroke-width="1.5"/></svg>',
