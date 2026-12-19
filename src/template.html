@@ -28,6 +28,8 @@ body{overflow:auto;min-height:100%}
 .st.on{fill:#EFBF3A;stroke:#D9A72E}
 .topbar2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:color-mix(in srgb,var(--surface) 86%,transparent);border:2px solid var(--line);border-radius:22px;padding:8px 10px}
 .topbar2 .brand{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* on a phone the world's name does not fit beside Players and the two counters (it showed as "M…"); the hero card names the world */
+@media (max-width:520px){#hubBrand{visibility:hidden}}
 .card h3{font-size:1.2rem;margin:0 0 10px}
 .hub-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;margin-bottom:14px;align-items:start}
 .hub-grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin:14px 0;align-items:start}

@@ -179,7 +179,7 @@ const DEFS = [
     if (R.chance(.5)) {
       const [one, A, r, Bn, ab, dig, pl] = R.pick([['inch', 'inches', 2.54, 'centimeters', 0, 254, 2], ['mile', 'miles', 1.6, 'kilometers', 1, 16, 1], ['kilogram', 'kilograms', 2.2, 'pounds', 1, 22, 1], ['foot', 'feet', 0.3, 'meters', 1, 3, 1], ['gallon', 'gallons', 3.8, 'liters', 1, 38, 1]]);
       const N = R.i(3, 25), ans = dec(N * r);
-      return { text: B('1 ' + one + (ab ? ' is about ' : ' = ') + r + ' ' + Bn) + '. ' + (ab ? 'About how' : 'How') + ' many ' + Bn + ' is ' + B(N + ' ' + A) + '?', ans, unit: Bn,
+      return { text: B('1 ' + one + (ab ? ' is about ' : ' = ') + r + ' ' + Bn) + '. ' + (ab ? 'Use that. How' : 'How') + ' many ' + Bn + ' is ' + B(N + ' ' + A) + '?', ans, unit: Bn,
         how: [W('1 ' + one + (ab ? ' ≈ ' : ' = ') + r + ' ' + Bn, 'the unit rate'), W(N + ' ' + A + ' = ' + N + ' × ' + r + ' ' + Bn, N + ' times as many'), W('= ' + B(num(ans)) + ' ' + Bn, N + ' × ' + dig + ' = ' + num(N * dig) + ', then ' + pl + ' decimal ' + plural(pl, 'place'))],
         steps: [st(B(N + ' × ' + dig) + ' = ?', N * dig), st('Put the decimal point back: ' + B(N + ' × ' + r) + ' = ?', ans)],
         traps: [tr(dec(N + r), 'g_convrate', 'Each ' + one + ' is ' + r + ' ' + Bn + ', so multiply.'), tr(dec(ans * 10), 'f_decmul', 'Count the decimal places in ' + r + ' and put the point back.'), tr(dec(ans / 10), 'f_decmul', 'Count the decimal places in ' + r + ': there ' + (pl === 1 ? 'is 1' : 'are ' + pl) + '.')] };
@@ -187,7 +187,7 @@ const DEFS = [
     const [a, A, b, Bs, Bn, ab] = R.pick([[8, 'kilometers', 5, 'miles', 'miles', 1], [4, 'quarts', 1, 'gallon', 'gallons'], [16, 'ounces', 1, 'pound', 'pounds'], [2, 'cups', 1, 'pint', 'pints'], [5, 'kilograms', 11, 'pounds', 'pounds', 1], [4, 'cups', 1, 'quart', 'quarts']]);
     const X = R.i(a + 1, a * 8); if (X % a === 0) return null;
     const k = X / a, ans = dec(k * b); if (!isInt(ans * 1000)) return null;
-    return { text: B(a + ' ' + A + (ab ? ' is about ' : ' = ') + b + ' ' + Bs) + '. ' + (ab ? 'About how' : 'How') + ' many ' + Bn + ' is ' + B(num(X) + ' ' + A) + '?', ans, unit: Bn,
+    return { text: B(a + ' ' + A + (ab ? ' is about ' : ' = ') + b + ' ' + Bs) + '. ' + (ab ? 'Use that. How' : 'How') + ' many ' + Bn + ' is ' + B(num(X) + ' ' + A) + '?', ans, unit: Bn,
       how: [W(a + ' ' + A + (ab ? ' ≈ ' : ' = ') + b + ' ' + Bs, 'the rate'), W(num(X) + ' ÷ ' + a + ' = ' + num(k), 'the scale factor'), W(num(k) + ' × ' + b + ' = ' + B(num(ans)) + ' ' + Bn, 'scale the other side the same way')],
       steps: [st('Scale factor: ' + B(num(X) + ' ÷ ' + a) + ' = ?', k), st(B(num(k) + ' × ' + b) + ' = ?', ans)],
       traps: [tr(X * b, 'g_convrate', 'First find how many groups of ' + a + ' are in ' + num(X) + ': divide.'), tr(Math.floor(k) * b, 'f_decdiv', num(X) + ' ÷ ' + a + ' is not a whole number. Keep the decimal part.'), tr(b === 1 ? null : dec(X / b * a), 'g_convrate', 'Check the direction: ' + a + ' ' + A + ' match ' + b + ' ' + Bn + '.')] };
@@ -1236,7 +1236,7 @@ const DEFS = [
       if (Math.abs(b1) > 9 || Math.abs(b2) > 9 || (d === 0 && (X === 0 || Y === 0))) return null;
     } else {
       m1 = Q(R.i(-1, 3)); m2 = Q(m1.n - 2); b1 = R.i(-5, 5); const twoX = R.pick([-7, -5, -3, -1, 1, 3, 5, 7]); X = twoX / 2; b2 = b1 + twoX; Y = qv(m1) * X + b1;
-      if (Math.abs(Y) > 5.5 || Math.abs(b2) > 9) return null;
+      if (Math.abs(Y) > 5.5 || Math.abs(b2) > 9 || m1.n === 0) return null;
     }
     const askX = R.chance(.5), ans = askX ? X : Y, lab = d > 0;
     const vis = graphSVG({ x0: -6, x1: 6, y0: -6, y1: 6, xs: 1, ys: 1, xlab: 2, ylab: 2, lines: [{ m: qv(m1), b: b1, lab: lab ? eqS(m1, b1, true) : '' }, { m: qv(m2), b: b2, lab: lab ? eqS(m2, b2, true) : '', dy: 14 }] });

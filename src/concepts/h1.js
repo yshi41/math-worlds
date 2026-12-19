@@ -1303,7 +1303,7 @@ C.defs([
     const P = [0.2, 0.25, 0.4, 0.5, 0.6, 0.75, 0.8], Q = [0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9];
     const pf = v => F(Math.round(v * 10000), 10000);
     if (d === 0) {
-      const pb = R.pick(P), q = R.pick(Q), pab = r10(pb * q), pa = r10(Math.min(0.95, pab + R.pick([0.1, 0.2, 0.3]))), ans = pf(q), showA = R.chance(.4);
+      const pb = R.pick(P), q = R.pick(Q), pab = r10(pb * q), pa = r10(Math.min(0.95, pab + R.pick([0.1, 0.2, 0.3]))), ans = pf(q), showA = R.chance(.4); if (showA && pa + pb - pab > 1 + 1e-9) return null;
       return { text: B('P(A and B) = ' + num(pab)) + (showA ? ', ' + B('P(A) = ' + num(pa)) : '') + ' and ' + B('P(B) = ' + num(pb)) + '. What is P(A given B)? (A fraction or a decimal.)', ans, type: 'frac',
         how: [W('P(A given B) = ' + fl('P(A and B)', 'P(B)'), 'only the B part counts'), '= ' + num(pab) + ' ÷ ' + num(pb) + ' = ' + B(num(q))],
         steps: [st(B(num(pab) + ' ÷ ' + num(pb)) + ' = ?', ans, { type: 'frac' })],
@@ -1316,7 +1316,7 @@ C.defs([
         steps: [st(B(num(pb) + ' × ' + num(q)) + ' = ?', ans, { type: 'frac' })],
         traps: TR([tr(pf(r10(q / pb)) && q / pb <= 1 ? pf(r10(q / pb)) : null, 'd_condformula', 'Here you want "and", so multiply back: P(B) × P(A given B).'), tr(pf(q), 'd_condformula', 'That is only for the B group. Times by P(B).'), tr(pf(r10(pb + q - pb * q)), 'd_or', 'That is "or". The question asks for "and".')]) };
     }
-    const pb = R.pick(P), q = R.pick(Q), pab = r10(pb * q), pa = R.pick([0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.8]); if (pa < pab || pa === pb) return null;
+    const pb = R.pick(P), q = R.pick(Q), pab = r10(pb * q), pa = R.pick([0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.8]); if (pa < pab || pa === pb || pa + pb - pab > 1 + 1e-9) return null;
     const ans = F(Math.round(pab * 10000), Math.round(pa * 10000));
     return { text: B('P(A) = ' + num(pa)) + ', ' + B('P(B) = ' + num(pb)) + ' and ' + B('P(A given B) = ' + num(q)) + '. What is P(B given A)? (A fraction or a decimal.)', ans, type: 'frac',
       how: [W('P(A and B) = ' + num(pb) + ' × ' + num(q) + ' = ' + num(pab), 'P(B) × P(A given B)'), W('P(B given A) = ' + fl('P(A and B)', 'P(A)') + ' = ' + num(pab) + ' ÷ ' + num(pa), 'now only the A part counts'), '= ' + B(fq(ans) + (isInt(r10(pab / pa * 10000)) ? ' = ' + num(r10(pab / pa)) : ''))],

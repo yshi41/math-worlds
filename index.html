@@ -6,10 +6,11 @@
 <title>Math Worlds</title>
 <meta name="theme-color" content="#9BDCE0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%239BDCE0%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Arial%20Rounded%20MT%20Bold%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2234%22%20text-anchor%3D%22middle%22%20fill%3D%22%23E8809B%22%3E%2B%E2%88%92%3C%2Ftext%3E%3C%2Fsvg%3E">
-<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-18 21:32';</script>
+<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-19 19:07';</script>
 <style>:root{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#CFF0F1;color:#173A42}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
+<title>Math Worlds</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
@@ -434,6 +435,8 @@ body{overflow:auto;min-height:100%}
 .st.on{fill:#EFBF3A;stroke:#D9A72E}
 .topbar2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:color-mix(in srgb,var(--surface) 86%,transparent);border:2px solid var(--line);border-radius:22px;padding:8px 10px}
 .topbar2 .brand{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* on a phone the world's name does not fit beside Players and the two counters (it showed as "M…"); the hero card names the world */
+@media (max-width:520px){#hubBrand{visibility:hidden}}
 .card h3{font-size:1.2rem;margin:0 0 10px}
 .hub-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;margin-bottom:14px;align-items:start}
 .hub-grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin:14px 0;align-items:start}
@@ -2017,8 +2020,9 @@ const n = v => Number(v).toLocaleString('en-US');
 const B = v => '<b>' + v + '</b>';
 const pad2 = v => String(v).padStart(2, '0');
 const fmtT = (h, m) => h + ':' + pad2(m);
-const fmtM = c => c < 100 ? c + '¢' : '$' + (c / 100).toFixed(2);
-const fmtD = c => '$' + (c / 100).toFixed(2);
+/* dollars with thousands commas ($1,936.00), so an answer reads like the question's $1,600 */
+const fmtD = c => '$' + (c / 100).toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ',');
+const fmtM = c => c < 100 ? c + '¢' : fmtD(c);
 const plural = (k, one, many) => k === 1 ? one : (many || one + 's');
 const sum = a => a.reduce((x, y) => x + y, 0);
 const MINUS = '−';
@@ -2921,7 +2925,7 @@ C.defs(polish([
     let a, b, op;
     do { if (d === 2) { a = R.i(110, 890); b = R.i(110, 890); op = R.chance(.6) ? '+' : '−'; } else { a = R.i(12, 89); b = R.i(12, 89); op = d === 1 && R.chance(.6) ? '−' : '+'; } if (op === '−' && a < b) [a, b] = [b, a]; } while (!ok(a) || !ok(b) || r(a) === r(b));
     const ra = r(a), rb = r(b), plus = op === '+', ans = plus ? ra + rb : ra - rb, exact = plus ? a + b : a - b, o = plus ? add : sub, uw = to === 10 ? 'ten' : 'hundred';
-    if (exact === ans) return null;
+    if (exact === ans || (!plus && exact < 2 * to)) return null;
     const oa = ra === Math.floor(a / to) * to ? ra + to : ra - to, ob = rb === Math.floor(b / to) * to ? rb + to : rb - to;
     return { text: 'Round each number to the nearest ' + uw + '. About how much is ' + B(o(a, b)) + '?', ans,
       how: [N(a) + ' rounds to ' + N(ra) + '. ' + N(b) + ' rounds to ' + N(rb) + '.', o(ra, rb) + ' = ' + B(N(ans)) + '.', 'The exact answer is ' + N(exact) + ', so the estimate is close.'],
@@ -3055,7 +3059,7 @@ C.defs(polish([
   pic: () => C.flowHTML('8 + 5', [['+ 2', '10'], ['+ 3', '13']]),
   gen(d, R) {
     let a, b;
-    if (d === 0) { a = 9; b = R.i(2, 9); } else if (d === 1) { a = R.i(6, 9); b = R.i(11 - a, 9); } else { a = R.i(1, 8) * 10 + R.i(5, 9); b = R.i(11 - a % 10, 9); }
+    if (d === 0) { a = 9; b = R.i(2, 9); } else if (d === 1) { a = R.i(6, 9); b = R.i(11 - a, 9); if (b > a) [a, b] = [b, a]; } else { a = R.i(1, 8) * 10 + R.i(5, 9); b = R.i(11 - a % 10, 9); }
     const flip = d < 2 && R.chance(.4), x = flip ? b : a, y = flip ? a : b, need = 10 - a % 10, top = a + need, rest = b - need, ans = a + b;
     return { text: qq(x + ' + ' + y), ans, vis: d < 2 ? tenFrame(a % 10 || 10) : '', howVis: hopsSVG(a, [need, rest]),
       how: [(flip ? 'Start with the bigger number, ' + a + '. ' : '') + a + ' needs ' + need + ' more to make ' + top + '.', 'Split ' + b + ' into ' + need + ' and ' + rest + '.', add(a, need) + ' = ' + top + ', then ' + add(top, rest) + ' = ' + B(ans) + '.'],
@@ -3084,7 +3088,7 @@ C.defs(polish([
         traps: traps([2 * o >= 10 ? tp(2 * t + 2 * o - 10, 'a_regroup', 'The doubled ones made ' + (2 * o) + ', which has a ten in it. Count it.') : null, tp(2 * t + o, 'a_doubles', 'Double the ones too.'), tp(2 * v + 10, 'a_doubles', 'Check the doubled tens.'), tp(2 * v - 10, 'a_doubles', 'Check the doubled tens.')]) }; }
     const v = R.pick([12, 13, 14, 15, 20, 24, 25, 30, 35, 40, 45, 50, 60, 75]), big = R.chance(.4), a = big ? v + 1 : v, b = big ? v : v + 1;
     return { text: qq(a + ' + ' + b), ans: 2 * v + 1,
-      how: [a + ' and ' + b + ' are neighbours. Double the smaller one, then add 1.', 'Double ' + v + ' is ' + (2 * v) + '. ' + add(2 * v, 1) + ' = ' + B(2 * v + 1) + '.'],
+      how: [a + ' and ' + b + ' are neighbors. Double the smaller one, then add 1.', 'Double ' + v + ' is ' + (2 * v) + '. ' + add(2 * v, 1) + ' = ' + B(2 * v + 1) + '.'],
       steps: [S(qq(v + ' + ' + v), 2 * v), S(qq(add(2 * v, 1)), 2 * v + 1)],
       traps: traps([tp(2 * v, 'a_doubles', 'That is the double. Add the 1 extra.'), tp(2 * v + 2, 'a_doubles', 'You doubled ' + (v + 1) + '. Take 1 away instead of adding it.'), tp(2 * v + 11, 'a_doubles', 'Check the doubled tens.')]) };
   } },
@@ -3688,12 +3692,12 @@ C.defs(polish([
     const i0 = R.i(1, 4), rows = [i0, i0 + 1, i0 + 2].map(v => [v, f(v)]); if (rows[0][1] < 0) return null;
     const [ri, ro] = rows[0], tableHow = ['When In goes up by 1, Out goes up by ' + k + ', so the rule starts with × ' + k + '.', ri + ' × ' + k + ' = ' + (k * ri) + ', and Out is ' + ro + ', so then ' + (c > 0 ? 'add ' + c : 'take away ' + (-c)) + '.'];
     const cStep = S(B((k * ri) + (c > 0 ? ' + ? = ' : ' ' + MINUS + ' ? = ') + ro), Math.abs(c)), upStep = () => S('When ' + ri + ' goes in, ' + ro + ' comes out. When ' + rows[1][0] + ' goes in, ' + rows[1][1] + ' comes out. How much more is ' + rows[1][1] + ' than ' + ro + '?', k);
-    if (d === 1) { const x = R.i(6, 12), ans = f(x);
+    if (d === 1) { const x = R.i(6, 12), ans = f(x); if (x <= i0 + 2) return null;
       return { text: 'The rule has two steps. First it multiplies. Then it adds or takes away. What number comes out?', vis: ioTable(rows, [x, ans], false), ans,
         how: tableHow.concat([x + ' × ' + k + ' ' + sg + ' = ' + (k * x) + ' ' + sg + ' = ' + B(ans) + '.']),
         steps: [upStep(), cStep, S(qq(x + ' × ' + k + ' ' + sg), ans)],
         traps: traps([tp(k * x, 'p_twostep', 'Do the second step too: ' + sg + '.'), tp(x + (ro - ri), 'p_machine', 'Adding ' + (ro - ri) + ' fits only the first pair. Check every pair.'), tp(ans + k, 'p_twostep', 'Check the × step.'), tp(ans - k, 'p_twostep', 'Check the × step.')]), key: 'ts1' + rows.join(';') + x }; }
-    const x = R.i(4, 15), out = f(x), table = R.chance(.5);
+    const x = R.i(4, 15), out = f(x), table = R.chance(.5); if (table && x >= i0 && x <= i0 + 2) return null;
     return { text: table ? 'The rule has two steps. First it multiplies. Then it adds or takes away. What number went in?' : 'The rule is ' + B(rule) + '. What went in if ' + B(out) + ' came out?', vis: table ? ioTable(rows, [x, out], true) : '', ans: x,
       how: (table ? [tableHow[0] + ' ' + tableHow[1]] : []).concat(['Work backwards: undo the last step first. Undo ' + sg + ': ' + (c > 0 ? sub(out, c) : add(out, -c)) + ' = ' + (out - c) + '.', 'Undo × ' + k + ': ' + k + ' × ? = ' + (out - c) + ', so ' + B(x) + ' went in.']),
       steps: (table ? [upStep(), cStep] : []).concat([S(qq(c > 0 ? sub(out, c) : add(out, -c)), out - c), S(B(k + ' × ? = ' + (out - c)), x)]),
@@ -4037,7 +4041,7 @@ C.defs([
   trick: ['9 is 1 less than 10', 'Do ×10 first', 'Then take away one 7', '#9 × 7 = 70 − 7 = 63', 'Check: the digits add to 9', '#6 + 3 = 9'],
   pic: () => C.flowHTML('9 × 7', [['10 × 7', '70'], ['− 7', '63']]),
   gen(d, R) {
-    const o = d === 0 ? R.i(1, 6) : d === 1 ? R.i(6, 10) : R.i(11, 19), [a, b] = order(R, 9, o), p = 9 * o, t = 10 * o;
+    const o = d === 0 ? R.i(2, 6) : d === 1 ? R.i(6, 10) : R.i(11, 19), [a, b] = order(R, 9, o), p = 9 * o, t = 10 * o;
     const how = ['9 is one less than 10. Do 10 × ' + o + ' first: ' + n(t) + '.'];
     if (o > 10) how.push('Take away one ' + o + ' in two hops: ' + less(t, 10) + ' = ' + (t - 10) + ', then ' + less(t - 10, o - 10) + ' = ' + B(p) + '.');
     else how.push('Take away one ' + o + ': ' + less(t, o) + ' = ' + B(p) + '.');
@@ -4417,7 +4421,7 @@ C.defs([
       steps: [{ text: 'How many minutes are in half an hour?', ans: 30, unit: 'minutes' }, { type: 'time', text: 'What time is 30 minutes before ' + B(nx + ':00') + '?', ans: tm(h, 30) }],
       traps: [{ v: tm(nx, 30), c: 't_hour', why: 'Before ' + nx + ' o’clock, the hour is still ' + h + '.' }, { v: tm(nx, 0), c: 't_hour', why: 'Go back half an hour from ' + nx + ':00.' }] };
     return { type: 'time', ans: tm(h, m), text: 'Type the time for ' + B(m ? 'half past ' + h : h + ' o’clock') + '.',
-      how: m ? ['Half past ' + h + ' means half an hour, 30 minutes, after ' + h + ':00.', 'So it is ' + B(fmtT(h, 30)) + '.'] : [h + ' o’clock means ' + h + ' hours and 0 minutes.', 'We write it ' + B(fmtT(h, 0)) + '.'],
+      how: m ? ['Half past ' + h + ' means half an hour, 30 minutes, after ' + h + ':00.', 'So it is ' + B(fmtT(h, 30)) + '.'] : [h + ' o’clock means 0 minutes past ' + h + '.', 'We write it ' + B(fmtT(h, 0)) + '.'],
       steps: m ? [{ text: 'How many minutes past the hour is half past?', ans: 30, unit: 'minutes' }, { type: 'time', text: 'So what time is half past ' + h + '?', ans: tm(h, 30) }] : [],
       traps: m ? [{ v: tm(nx, 30), c: 't_hour', why: 'Half past ' + h + ' comes after ' + h + ' o’clock, so the hour is ' + h + '.' }, { v: tm(h, 50), c: 't_hour', why: 'Half past means 30 minutes, half of the 60 in an hour.' }]
                : [{ v: tm(h, 12), c: 't_hour', why: 'O’clock means 0 minutes: type the hour, then 00.' }] };
@@ -4480,10 +4484,10 @@ C.defs([
     const h = R.i(1, 12), nx = NX(h); let m;
     if (d === 0) m = R.i(1, 5) * 5 + R.i(1, 4); else if (d === 1) { do { m = R.i(6, 58); } while (m % 5 === 0); } else { do { m = R.i(41, 59); } while (m % 5 === 0); }
     const k = Math.floor(m / 5), e = m % 5, to = 60 - m;
-    if (d === 2 && R.chance(.4)) return { type: 'time', ans: tm(h, m), text: 'Type the time for ' + B(to + ' minutes to ' + nx) + '.',
-      how: [to + ' minutes to ' + nx + ' means ' + to + ' minutes before ' + nx + ':00, so the hour is still ' + h + '.', '60 ' + MINUS + ' ' + to + ' = ' + m + ', so it is ' + B(fmtT(h, m)) + '.'],
+    if (d === 2 && R.chance(.4)) return { type: 'time', ans: tm(h, m), text: 'Type the time for ' + B(plural(to, 'minute') + ' to ' + nx) + '.',
+      how: [plural(to, 'minute') + ' to ' + nx + ' means ' + plural(to, 'minute') + ' before ' + nx + ':00, so the hour is still ' + h + '.', '60 ' + MINUS + ' ' + to + ' = ' + m + ', so it is ' + B(fmtT(h, m)) + '.'],
       steps: [{ text: B('60 ' + MINUS + ' ' + to + ' = ?'), ans: m }, { type: 'time', text: 'What time is ' + m + ' minutes after ' + B(h + ':00') + '?', ans: tm(h, m) }],
-      traps: [{ v: tm(nx, m), c: 't_quarter', why: 'Before ' + nx + ' o’clock, the hour is still ' + h + '.' }, { v: tm(h, to), c: 't_minute', why: '“To” means before the next hour: 60 ' + MINUS + ' ' + to + '.' }, { v: tm(nx, to), c: 't_minute', why: 'Count back ' + to + ' minutes from ' + nx + ':00.' }] };
+      traps: [{ v: tm(nx, m), c: 't_quarter', why: 'Before ' + nx + ' o’clock, the hour is still ' + h + '.' }, { v: tm(h, to), c: 't_minute', why: '“To” means before the next hour: 60 ' + MINUS + ' ' + to + '.' }, { v: tm(nx, to), c: 't_minute', why: 'Count back ' + plural(to, 'minute') + ' from ' + nx + ':00.' }] };
     const traps = [{ v: tm(h, m + 1), c: 't_minute', why: 'Close! Count the little marks one at a time after the ' + k + '.' }, { v: tm(h, m - 1), c: 't_minute', why: 'Close! Count the little marks one at a time after the ' + k + '.' },
                    { v: tm(h, 5 * (k + 1) + e > 59 ? m - 5 : m + 5), c: 't_five', why: 'Count by 5s to the last number the long hand has passed, then the little marks.' }];
     if (m > 30) traps.push({ v: tm(nx, m), c: 't_quarter', why: 'The short hand is close to the ' + nx + ' but has not reached it, so the hour is still ' + h + '.' });
@@ -4551,12 +4555,13 @@ C.defs([
         howVis: minHops(T.min(h1, m1), [a, m2]),
         steps: [{ text: 'How many minutes is it from ' + B(fmtT(h1, m1)) + ' to ' + B(h2 + ':00') + '?', ans: a }, { text: 'How many minutes is it from ' + B(h2 + ':00') + ' to ' + B(fmtT(h2, m2)) + '?', ans: m2 }, { text: B(a + ' + ' + m2 + ' = ?'), ans }],
         traps: [{ v: Math.abs(m1 - m2), c: 'a_countup', why: 'You took one number of minutes from the other. Hop to the o’clock first, then on.' }, { v: ans + 40, c: 't_facts', why: 'It looks like you counted an hour as 100 minutes. An hour is 60 minutes.' },
-                { v: ans + 60, c: 't_elapsed', why: 'Less than an hour passed. Hop to ' + h2 + ':00, then on to ' + fmtT(h2, m2) + '.' }, { v: ans + 5, c: 't_five', why: 'Count by 5s carefully in each hop.' }] };
+                { v: ans + 60, c: 't_elapsed', why: 'That is an hour too many. Hop to ' + h2 + ':00, then on to ' + fmtT(h2, m2) + '.' }, { v: ans + 5, c: 't_five', why: 'Count by 5s carefully in each hop.' }] };
     }
     const m1 = R.i(1, 11) * 5, dh = R.i(1, 2), m2 = R.i(0, 11) * 5, h2 = h1 + dh + (m2 < m1 ? 1 : 0), tot = (h2 - h1) * 60 + m2 - m1, ans = dur(tot);
     let how, hops, steps;
     if (m2 >= m1) { how = [fmtT(h1, m1) + ' → ' + fmtT(h2, m1) + ' is ' + (h2 - h1) + ' ' + plural(h2 - h1, 'hour') + '.', fmtT(h2, m1) + ' → ' + fmtT(h2, m2) + ' is ' + (m2 - m1) + ' minutes.']; hops = [(h2 - h1) * 60, m2 - m1].filter(x => x);
-      steps = [{ text: 'How many whole hours is it from ' + B(fmtT(h1, m1)) + ' to ' + B(fmtT(h2, m1)) + '?', ans: h2 - h1, unit: plural(h2 - h1, 'hour') }, { text: 'How many minutes is it from ' + B(fmtT(h2, m1)) + ' to ' + B(fmtT(h2, m2)) + '?', ans: m2 - m1, unit: 'minutes' }]; }
+      steps = [{ text: 'How many whole hours is it from ' + B(fmtT(h1, m1)) + ' to ' + B(fmtT(h2, m1)) + '?', ans: h2 - h1, unit: plural(h2 - h1, 'hour') }, { text: 'How many minutes is it from ' + B(fmtT(h2, m1)) + ' to ' + B(fmtT(h2, m2)) + '?', ans: m2 - m1, unit: 'minutes' }];
+      if (m2 === m1) { how.pop(); steps.pop(); } }
     else { const mid = h2 - h1 - 1, a = 60 - m1; how = [fmtT(h1, m1) + ' → ' + (h1 + 1) + ':00 is ' + a + ' minutes.'].concat(mid ? [(h1 + 1) + ':00 → ' + h2 + ':00 is ' + mid + ' ' + plural(mid, 'hour') + '.'] : [], m2 ? [h2 + ':00 → ' + fmtT(h2, m2) + ' is ' + m2 + ' minutes.'] : []);
       how.push('Altogether: ' + (mid ? mid + ' h + ' : '') + a + ' min + ' + m2 + ' min = ' + B(ans.h + ' h ' + ans.m + ' min') + '.');
       hops = [a, mid * 60, m2].filter(x => x);
@@ -4982,7 +4987,7 @@ C.defs([
         how: [have + '¢ → $1.00 is ' + a + '¢.', '$1.00 → ' + fmtD(cost) + ' is ' + b + '¢.', a + '¢ + ' + b + '¢ = ' + B(ans + '¢')],
         howVis: hopsSVG(have, [a, b], { fmt: fmtM, lab: fmtM }),
         steps: [money('Count up from ' + B(have + '¢') + ' to ' + B('$1.00') + '. How much is that?', a, { fmt: 'c' }), money('Count up from ' + B('$1.00') + ' to ' + B(fmtD(cost)) + '. How much is that?', b, { fmt: 'c' }), money(B(a + '¢ + ' + b + '¢ = ?'), ans, { fmt: 'c' })],
-        traps: [{ v: ans + 10, c: 'a_from100', why: 'Check the hop to $1.00: the tens add to 9, not 10, when there are ones.' }, { v: b, c: 'c_budget', why: 'Count up from ' + have + '¢ to $1.00 too.' }, { v: ans + 100, c: 'c_dollars', why: 'You need less than a dollar more. Check the hops.' }] });
+        traps: [have % 10 ? { v: ans + 10, c: 'a_from100', why: 'Check the hop to $1.00: the tens add to 9, not 10, when there are ones.' } : null, { v: b, c: 'c_budget', why: 'Count up from ' + have + '¢ to $1.00 too.' }, { v: ans + 100, c: 'c_dollars', why: 'Check the dollar part: count up from $1.00 to the price only once.' }].filter(Boolean) });
     }
     const kind = R.i(0, 2);
     if (kind === 0) {
@@ -5800,7 +5805,7 @@ defs([
         traps: [tr(askB ? A : Bt, 'f_ratio', 'That is the number of ' + (askB ? t[3] : t[4]) + '.'), tr(T % (askB ? b : a) === 0 ? T / (askB ? b : a) : null, 'f_ratio', 'The total is made of groups of ' + (a + b) + ', not ' + (askB ? b : a) + '.'), tr(T - (askB ? a : b), 'f_ratio', 'Find how many groups of ' + (a + b) + ' make ' + T + ' first.')] };
     }
     if (d === 2) {
-      const m = R.i(2, 5); if (m === k) return null;
+      const m = R.i(2, 5); if (m === k || k % m === 0) return null;
       return { text: B((a * m) + ' : ' + (b * m) + ' = ? : ' + Bt), ans: A,
         how: [(b * m) + ' does not go into ' + Bt + ', so simplify first: ' + (a * m) + ' : ' + (b * m) + ' = ' + a + ' : ' + b + ' (÷ ' + m + ').', b + ' × ' + k + ' = ' + Bt + ', so ' + a + ' × ' + k + ' = ' + B(A) + '.'],
         steps: [st((a * m) + ' : ' + (b * m) + ' = ' + a + ' : ?', b), st(B(b + ' × ? = ' + Bt), k), st(B(a + ' × ' + k) + ' = ?', A)],
@@ -5816,7 +5821,7 @@ defs([
       how: [a + ' × ' + k + ' = ' + A + ', so both parts are times ' + k + '.', b + ' × ' + k + ' = ' + B(Bt) + '.'],
       steps: [st(B(a + ' × ? = ' + A), k), st(B(b + ' × ' + k) + ' = ?', Bt)],
       traps: [tr(b + A - a, 'f_ratio', 'Equal ratios multiply both parts by the same number, not add.'), tr(k, 'f_ratio', k + ' is what you multiply by. Use it on the other part.'), slip(b, k)] };
-    if (story) return { text: 'A recipe uses ' + B(a + ' cups of flour') + ' for every ' + B(b + ' eggs') + '. How many cups of flour do you need for ' + B(Bt + ' eggs') + '?', ans: A,
+    if (story) return { text: 'A recipe uses ' + B(a + (a === 1 ? ' cup' : ' cups') + ' of flour') + ' for every ' + B(b + ' eggs') + '. How many cups of flour do you need for ' + B(Bt + ' eggs') + '?', ans: A,
       how: [b + ' eggs → ' + Bt + ' eggs is × ' + k + '.', 'Flour × ' + k + ' too: ' + a + ' × ' + k + ' = ' + B(A) + ' cups.'],
       steps: [st(B(b + ' × ? = ' + Bt), k), st(B(a + ' × ' + k) + ' = ?', A)],
       traps: [tr(a + Bt - b, 'f_ratio', 'Equal ratios multiply both parts by the same number, not add.'), tr(k, 'f_ratio', k + ' is what you multiply by. Use it on the flour.')] };
@@ -5993,7 +5998,7 @@ defs([
     let A, Bv, Cv, D, pos;
     if (d === 0) { const a = R.i(1, 6), b = R.i(2, 9), k = R.i(2, 6); if (a >= b * 2 || gcd(a, b) > 1) return null; A = a; Bv = b; Cv = a * k; D = b * k; pos = 2; }
     else if (d === 1) { const a = R.i(1, 9), b = R.i(2, 9), m = R.i(2, 5), k = R.i(2, 6); if (m === k || gcd(a, b) > 1 || a === b) return null; A = a * m; Bv = b * m; Cv = a * k; D = b * k; pos = R.i(0, 3); }
-    else { A = R.i(2, 15); Bv = R.i(2, 15); D = R.i(2, 20); Cv = A * D / Bv; if (A === Bv) return null; pos = R.i(0, 3); if (pos === 2 && (Cv * 10) % 1) return null; }
+    else { A = R.i(2, 15); Bv = R.i(2, 15); D = R.i(2, 20); Cv = A * D / Bv; if (A === Bv || D === Bv || A === Cv) return null; pos = R.i(0, 3); if (pos === 2 && (Cv * 10) % 1) return null; }
     const vals = [A, Bv, Cv, D], ans = vals[pos];
     if (ans <= 0 || (ans * 10) % 1) return null;
     if (d === 2 && vals.some((v, i) => i !== pos && v % 1)) return null;
@@ -6043,7 +6048,7 @@ defs([
         traps: [tr(n * 11, 'f_repeat', 'Make the bottom 99: times the top and bottom by 9.'), tr(n * 10 + n, 'f_repeat', 'Make the bottom 99: ' + frac(n, 11) + ' = ' + fq('?', 99) + '.')] };
     }
     /* 0.a bbb… : one digit, then a repeating digit */
-    const a = R.i(1, 9), b = R.i(0, 9); if (a === b) return null;
+    const a = R.i(1, 9), b = R.i(1, 8); if (a === b) return null;
     const top = 10 * a + b - a, [n, dd] = reduce(top, 90), s = '0.' + a + String(b).repeat(3) + '…';
     return { text: 'Write ' + B(s) + ' as a fraction in lowest terms.', ans: F(n, dd), low: true,
       how: ['Let x = ' + s + ', so 10x = ' + a + '.' + String(b).repeat(3) + '… and 100x = ' + (10 * a + b) + '.' + String(b).repeat(3) + '…', 'Take away: 100x ' + MINUS + ' 10x = ' + (10 * a + b) + ' ' + MINUS + ' ' + a + ', so 90x = ' + top + '.', 'x = ' + frac(top, 90) + ' = ' + B(frac(n, dd)) + '.'],
@@ -6162,7 +6167,7 @@ defs([
       return { text: 'What is the remainder when ' + B(nm(N)) + ' is divided by ' + B(m) + '?', ans: r,
         how: [why, m === 10 ? 'The tens all divide by 10, and ' + L + ' is left over: ' + B(r) + '.' : L + ' ÷ ' + m + ' leaves ' + B(r) + '.'],
         steps: [st('What is the last digit of ' + B(nm(N)) + '?', L), st(B(L + ' ÷ ' + m) + ' leaves what remainder?', r)],
-        traps: [tr(L !== r ? L : null, 'fa_div2510', m + ' fits into ' + L + ' once. What is left after that?'), tr(m === 10 ? Math.floor(N / 10) % 10 : null, 'n_place', 'The leftover is the ones digit.'), tr(m - r, 'fa_div2510', 'That is how far to the next multiple. The remainder is what is left over.')] }; }
+        traps: [tr(L !== r ? L : null, 'fa_div2510', 'Take as many ' + m + 's as fit out of ' + L + '. What is left after that?'), tr(m === 10 ? Math.floor(N / 10) % 10 : null, 'n_place', 'The leftover is the ones digit.'), tr(m - r, 'fa_div2510', 'That is how far to the next multiple. The remainder is what is left over.')] }; }
     const m = +kind.slice(3), up = (m - L % m) % m;
     if (up === 0) return null;
     return { text: 'What is the ' + B('smallest') + ' number to add to ' + B(nm(N)) + ' to make it divisible by ' + B(m) + '?', ans: up,
@@ -6620,7 +6625,7 @@ defs([
   pic: () => polySVG([[0, 0], [8, 0], [3, 5]], [{ a: [4, 0], t: '8', dy: 18 }, { a: [3, 2.5], t: '5', dx: 8, anc: 'start' }], [[3, 0, 3, 5], [0, 0, 0, 5], [0, 5, 8, 5], [8, 5, 8, 0]]),
   gen(d, R) {
     const b = R.i(3, d === 0 ? 12 : 20), h = R.i(2, d === 0 ? 12 : 16); if (d === 0 && (b * h) % 2) return null;
-    const A = b * h / 2, ax = Math.round(b * R.pick([0.3, 0.4, 0.6])), sl = h + R.i(1, 4);
+    const A = b * h / 2, ax = Math.round(b * R.pick([0.3, 0.4, 0.6])), sl = Math.round(Math.hypot(b - ax, h)); if (d === 2 && sl === h) return null;
     if (d === 2 && R.chance(0.4)) {
       return { text: 'A triangle has an area of ' + B(num(A) + ' square cm') + ' and a base of ' + B(b + ' cm') + '. What is its height?', ans: h, unit: 'cm',
         how: ['Area = ½ × base × height, so base × height = 2 × ' + num(A) + ' = ' + (b * h) + '.', 'Height = ' + (b * h) + ' ÷ ' + b + ' = ' + B(h) + ' cm.'],
@@ -6760,7 +6765,7 @@ defs([
     const NAME = { 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon', 12: '12-sided polygon', 15: '15-sided polygon', 18: '18-sided polygon', 20: '20-sided polygon' };
     if (d === 0) { const n = R.i(5, 16), ans = (n - 2) * 180;
       const nmN = NAME[n] || n + '-sided polygon';
-      return { text: 'What do the inside angles of ' + (/^[aeiou]/.test(nmN) ? 'an ' : 'a ') + B(nmN) + (NAME[n] && n < 12 ? ' (' + n + ' sides)' : '') + ' add up to?', ans, unit: DEG,
+      return { text: 'What do the inside angles of ' + (/^(?:[aeiou]|11-|18-|8-)/.test(nmN) ? 'an ' : 'a ') + B(nmN) + (NAME[n] && n < 12 ? ' (' + n + ' sides)' : '') + ' add up to?', ans, unit: DEG,
         how: ['From one corner, draw lines to the other corners: that splits it into ' + n + ' ' + MINUS + ' 2 = ' + (n - 2) + ' triangles.', 'Each triangle has 180' + DEG + ': ' + (n - 2) + ' × 180 = ' + B(nm(ans)) + DEG + '.'],
         steps: [st('A shape with ' + n + ' sides splits into how many triangles? ' + B(n + ' ' + MINUS + ' 2') + ' = ?', n - 2), st(B((n - 2) + ' × 180') + ' = ?', ans, { unit: DEG })],
         traps: [tr(n * 180, 'g_polygon', 'From one corner you get ' + (n - 2) + ' triangles, not ' + n + '.'), tr((n - 1) * 180, 'g_polygon', 'From one corner you get ' + (n - 2) + ' triangles: n ' + MINUS + ' 2.'), tr(360, 'g_polygon', '360' + DEG + ' is the outside angles. The inside angles add to more.')] }; }
@@ -7697,7 +7702,8 @@ const DEFS = [
         traps: sumQ ? [tr(b, 'x_vieta', 'The sum is ' + MINUS + 'b: change the sign of b.'), tr(c, 'x_vieta', 'c is the product. The sum comes from b.')] : [tr(-c, 'x_vieta', 'The product is c itself, sign and all.'), tr(-b, 'x_vieta', 'That is the sum. The product is c.')] };
     }
     if (d === 1) {
-      const a = R.i(2, 6), b = nz(R, -12, 12), c = nz(R, -12, 12), sumQ = R.chance(.5), e = poly([a, b, c]) + ' = 0', ans = sumQ ? F(-b, a) : F(c, a);
+      const a = R.i(2, 6), b = nz(R, -12, 12), c = nz(R, -12, 12); if (b * b - 4 * a * c <= 0) return null;
+      const sumQ = R.chance(.5), e = poly([a, b, c]) + ' = 0', ans = sumQ ? F(-b, a) : F(c, a);
       return { text: 'What is the ' + (sumQ ? 'sum' : 'product') + ' of the two solutions of ' + B(e) + '? (A fraction is fine.)', ans, type: 'frac',
         how: ['The solutions add to ' + MINUS + 'b/a and multiply to c/a.', sumQ ? 'Sum = ' + MINUS + par2(b) + ' ÷ ' + a + ' = ' + B(fr(-b, a)) + '.' : 'Product = ' + num(c) + ' ÷ ' + a + ' = ' + B(fr(c, a)) + '.'],
         steps: [{ text: sumQ ? B(MINUS + 'b') + ' = ?' : 'What is c?', ans: sumQ ? -b : c }, { text: 'Divide by a = ' + a + ':', ans, type: 'frac' }],
@@ -7714,7 +7720,8 @@ const DEFS = [
         how: ['The solutions add to ' + num(S) + ', so the other is ' + num(S) + ' ' + MINUS + ' ' + par2(r) + ' = ' + num(s) + '.', 'k is the product: ' + num(r) + ' × ' + par2(s) + ' = ' + B(num(P)) + '.'],
         steps: [{ text: 'The other solution?', ans: s }, { text: 'k = product = ?', ans: P }],
         traps: [tr(-P, 'n_intmul', 'Check the sign of the product.'), tr(r * r, 'x_vieta', 'k is the product of both solutions, not ' + num(r) + ' squared.')] }; }
-    const b = nz(R, -9, 9), c = nz(R, -12, 12), ans = b * b - 2 * c, e = poly([1, b, c]) + ' = 0';
+    const b = nz(R, -9, 9), c = nz(R, -12, 12); if (b * b - 4 * c <= 0) return null;
+    const ans = b * b - 2 * c, e = poly([1, b, c]) + ' = 0';
     return { text: 'The solutions of ' + B(e) + ' are r and s. What is ' + B(pw('r', 2) + ' + ' + pw('s', 2)) + '?', ans,
       how: ['r + s = ' + num(-b) + ' and rs = ' + num(c) + '.', pw('r', 2) + ' + ' + pw('s', 2) + ' = (r + s)² ' + MINUS + ' 2rs = ' + sq(-b) + ' ' + MINUS + ' 2 × ' + par2(c) + '.', num(b * b) + ' ' + signed(-2 * c) + ' = ' + B(num(ans)) + '.'],
       steps: [{ text: 'r + s = ?', ans: -b }, { text: 'rs = ?', ans: c }, { text: B(sq(-b) + ' ' + MINUS + ' 2 × ' + par2(c)) + ' = ?', ans }],
@@ -8343,7 +8350,7 @@ const DEFS = [
       return { text: 'Here is a row of Pascal\'s triangle. What is the ' + B(ord(k + 1)) + ' number of the next row?', vis: seqHTML(r), ans,
         how: ['Each number is the sum of the two just above it.', 'The two above are ' + r[k - 1] + ' and ' + r[k] + ': ' + r[k - 1] + ' + ' + r[k] + ' = ' + B(ans) + '.'],
         steps: [{ text: 'The ' + ord(k) + ' number of this row?', ans: r[k - 1] }, { text: 'The ' + ord(k + 1) + ' number of this row?', ans: r[k] }, { text: 'Add them:', ans }],
-        traps: [tr(r[k], 'd_pascal', 'Add the two numbers above it.'), tr(2 * r[k], 'd_pascal', 'Add the two neighbours above it, not one number twice.'), tr(r[k - 1] * r[k], 'd_pascal', 'Add the two above, don\'t multiply.')] };
+        traps: [tr(r[k], 'd_pascal', 'Add the two numbers above it.'), tr(2 * r[k], 'd_pascal', 'Add the two neighbors above it, not one number twice.'), tr(r[k - 1] * r[k], 'd_pascal', 'Add the two above, don\'t multiply.')] };
     }
     const kind = R.i(0, 2), n = R.i(4, 8), k = R.i(1, n - 1), r = row(n), ans = r[k];
     if (kind === 2) { const ans2 = Math.pow(2, n);
@@ -8555,7 +8562,7 @@ C.defs([
         const a = d === 0 ? 5 * R.i(11, 49) : R.i(41, 499);
         if (d === 1 && a % 5 === 0) return null;
         const dbl = 2 * a, ans = dbl / 10;
-        return { text: 'What is ' + B(num(a) + ' ÷ 5') + '?', ans,
+        return { text: 'What is ' + B(num(a) + ' ÷ 5') + '?' + (ans % 1 ? ' Give the answer as a decimal.' : ''), ans,
           how: ['5 is half of 10, so dividing by 5 is the same as doubling, then dividing by 10.', 'Double ' + num(a) + ': ' + num(dbl) + '.',
             num(dbl) + ' ÷ 10 = ' + B(num(ans)) + (d === 1 ? ' (every digit moves one place to the right).' : '.')],
           steps: [st('Double it: ' + B('2 × ' + num(a)) + ' = ?', dbl), st(B(num(dbl) + ' ÷ 10') + ' = ?', ans)],
@@ -8565,7 +8572,7 @@ C.defs([
       const a = R.chance(.6) ? 25 * R.i(5, 79) : 5 * R.i(7, 199);
       if (a % 100 === 0) return null;
       const x4 = 4 * a, ans = x4 / 100;
-      return { text: 'What is ' + B(num(a) + ' ÷ 25') + '?', ans,
+      return { text: 'What is ' + B(num(a) + ' ÷ 25') + '?' + (ans % 1 ? ' Give the answer as a decimal.' : ''), ans,
         how: ['25 is 100 ÷ 4 (4 quarters make a dollar), so dividing by 25 is the same as times 4, then ÷ 100.', '4 × ' + num(a) + ' = ' + num(x4) + '.',
           num(x4) + ' ÷ 100 = ' + B(num(ans)) + '.'],
         steps: [st(B('4 × ' + num(a)) + ' = ?', x4), st(B(num(x4) + ' ÷ 100') + ' = ?', ans)],
@@ -11945,7 +11952,7 @@ defs([
     return { text: lead + ' ' + fixQ + remNote, ans: { q, r }, type: 'rem', say: C.sayOf(told(sumT, got) + fixQ),
       first: { text: lead + ' ' + part1, ans: +wS[k], alt: [r + dv], say: C.sayOf(told(sumT, got) + part1), hint: DIGIT_HINT_DIV, traps: [tr(+qS[k], null, shouldBe(A))] },
       vis: ldHTML(String(N), dv, { q: got }), howVis: ldHTML(String(N), dv, { work: true }),
-      how: ['Check the remainder: ' + (r + dv) + ' is bigger than ' + dv + ', so another ' + dv + ' fits.', 'The first wrong digit is the ' + wS[k] + '. It should be one more: ' + last.cur + ' ÷ ' + dv + ' = ' + last.q + ' r ' + r + ', not ' + (last.q - 1) + ' r ' + (r + dv) + '.', 'Check: ' + q + ' × ' + dv + (r ? ' + ' + r : '') + ' = ' + nm(N) + '. The answer is ' + B(ansT) + '.'],
+      how: ['Check the remainder: ' + (r + dv) + (r ? ' is bigger than ' : ' is as big as ') + dv + ', so another ' + dv + ' fits.', 'The first wrong digit is the ' + wS[k] + '. It should be one more: ' + last.cur + ' ÷ ' + dv + ' = ' + last.q + ' r ' + r + ', not ' + (last.q - 1) + ' r ' + (r + dv) + '.', 'Check: ' + q + ' × ' + dv + (r ? ' + ' + r : '') + ' = ' + nm(N) + '. The answer is ' + B(ansT) + '.'],
       steps: [st('How many ' + dv + 's fit in ' + B(last.cur) + '?', last.q), st('What is left over? ' + B(mi(last.cur, last.prod)) + ' = ?', r)],
       traps: [tr({ q: q - 1, r: r + dv }, 'm_longdiv', 'That is the answer on the paper. A remainder must be smaller than the divisor.'), r ? tr({ q, r: 0 }, 'm_remain', 'Keep the remainder.') : null, tr({ q: q + 1, r: Math.max(0, r - dv) }, 'm_divfam', 'Only add one more ' + dv + '. Multiply back to check.')] };
   } },
@@ -14588,7 +14595,7 @@ C.defs([
     const P = [0.2, 0.25, 0.4, 0.5, 0.6, 0.75, 0.8], Q = [0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9];
     const pf = v => F(Math.round(v * 10000), 10000);
     if (d === 0) {
-      const pb = R.pick(P), q = R.pick(Q), pab = r10(pb * q), pa = r10(Math.min(0.95, pab + R.pick([0.1, 0.2, 0.3]))), ans = pf(q), showA = R.chance(.4);
+      const pb = R.pick(P), q = R.pick(Q), pab = r10(pb * q), pa = r10(Math.min(0.95, pab + R.pick([0.1, 0.2, 0.3]))), ans = pf(q), showA = R.chance(.4); if (showA && pa + pb - pab > 1 + 1e-9) return null;
       return { text: B('P(A and B) = ' + num(pab)) + (showA ? ', ' + B('P(A) = ' + num(pa)) : '') + ' and ' + B('P(B) = ' + num(pb)) + '. What is P(A given B)? (A fraction or a decimal.)', ans, type: 'frac',
         how: [W('P(A given B) = ' + fl('P(A and B)', 'P(B)'), 'only the B part counts'), '= ' + num(pab) + ' ÷ ' + num(pb) + ' = ' + B(num(q))],
         steps: [st(B(num(pab) + ' ÷ ' + num(pb)) + ' = ?', ans, { type: 'frac' })],
@@ -14601,7 +14608,7 @@ C.defs([
         steps: [st(B(num(pb) + ' × ' + num(q)) + ' = ?', ans, { type: 'frac' })],
         traps: TR([tr(pf(r10(q / pb)) && q / pb <= 1 ? pf(r10(q / pb)) : null, 'd_condformula', 'Here you want "and", so multiply back: P(B) × P(A given B).'), tr(pf(q), 'd_condformula', 'That is only for the B group. Times by P(B).'), tr(pf(r10(pb + q - pb * q)), 'd_or', 'That is "or". The question asks for "and".')]) };
     }
-    const pb = R.pick(P), q = R.pick(Q), pab = r10(pb * q), pa = R.pick([0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.8]); if (pa < pab || pa === pb) return null;
+    const pb = R.pick(P), q = R.pick(Q), pab = r10(pb * q), pa = R.pick([0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.8]); if (pa < pab || pa === pb || pa + pb - pab > 1 + 1e-9) return null;
     const ans = F(Math.round(pab * 10000), Math.round(pa * 10000));
     return { text: B('P(A) = ' + num(pa)) + ', ' + B('P(B) = ' + num(pb)) + ' and ' + B('P(A given B) = ' + num(q)) + '. What is P(B given A)? (A fraction or a decimal.)', ans, type: 'frac',
       how: [W('P(A and B) = ' + num(pb) + ' × ' + num(q) + ' = ' + num(pab), 'P(B) × P(A given B)'), W('P(B given A) = ' + fl('P(A and B)', 'P(A)') + ' = ' + num(pab) + ' ÷ ' + num(pa), 'now only the A part counts'), '= ' + B(fq(ans) + (isInt(r10(pab / pa * 10000)) ? ' = ' + num(r10(pab / pa)) : ''))],
@@ -16801,7 +16808,7 @@ defs([
   trick: ['Read the shape first', 'Do not work it out', '#3 × (18,932 + 921)', 'That is 3 groups of the sum', 'So it is 3 times as big', 'No need to add'],
   pic: () => bmSVG([{ lab: 'the sum', segs: [{ v: 1, t: 'sum' }] }, { lab: '3 × sum', segs: [{ v: 1, t: 'sum' }, { v: 1, t: 'sum' }, { v: 1, t: 'sum' }] }]),
   gen(d, R) {
-    const A = R.i(1200, 48000), Bv = R.i(120, 9800), S = nm(A) + ' + ' + nm(Bv), D = nm(A) + ' ' + MINUS + ' ' + nm(Bv), grp = R.chance(0.5) ? S : D, val = grp === S ? A + Bv : A - Bv;
+    const A = R.i(1200, 48000), Bv = R.i(120, 9800), S = nm(A) + ' + ' + nm(Bv), D = nm(A) + ' ' + MINUS + ' ' + nm(Bv), grp = R.chance(0.5) ? S : D, val = grp === S ? A + Bv : A - Bv; if (val <= 0) return null;
     const kind = R.pick(d === 0 ? ['times', 'less'] : d === 1 ? ['ratio', 'div', 'more', 'words'] : ['onemore', 'groupsub', 'ratio']);
     if (kind === 'times') {
       const k = R.i(2, 9), front = R.chance(0.6), e = front ? k + ' × (' + grp + ')' : '(' + grp + ') × ' + k;
@@ -17240,7 +17247,7 @@ const DEFS = [
     if (R.chance(.5)) {
       const [one, A, r, Bn, ab, dig, pl] = R.pick([['inch', 'inches', 2.54, 'centimeters', 0, 254, 2], ['mile', 'miles', 1.6, 'kilometers', 1, 16, 1], ['kilogram', 'kilograms', 2.2, 'pounds', 1, 22, 1], ['foot', 'feet', 0.3, 'meters', 1, 3, 1], ['gallon', 'gallons', 3.8, 'liters', 1, 38, 1]]);
       const N = R.i(3, 25), ans = dec(N * r);
-      return { text: B('1 ' + one + (ab ? ' is about ' : ' = ') + r + ' ' + Bn) + '. ' + (ab ? 'About how' : 'How') + ' many ' + Bn + ' is ' + B(N + ' ' + A) + '?', ans, unit: Bn,
+      return { text: B('1 ' + one + (ab ? ' is about ' : ' = ') + r + ' ' + Bn) + '. ' + (ab ? 'Use that. How' : 'How') + ' many ' + Bn + ' is ' + B(N + ' ' + A) + '?', ans, unit: Bn,
         how: [W('1 ' + one + (ab ? ' ≈ ' : ' = ') + r + ' ' + Bn, 'the unit rate'), W(N + ' ' + A + ' = ' + N + ' × ' + r + ' ' + Bn, N + ' times as many'), W('= ' + B(num(ans)) + ' ' + Bn, N + ' × ' + dig + ' = ' + num(N * dig) + ', then ' + pl + ' decimal ' + plural(pl, 'place'))],
         steps: [st(B(N + ' × ' + dig) + ' = ?', N * dig), st('Put the decimal point back: ' + B(N + ' × ' + r) + ' = ?', ans)],
         traps: [tr(dec(N + r), 'g_convrate', 'Each ' + one + ' is ' + r + ' ' + Bn + ', so multiply.'), tr(dec(ans * 10), 'f_decmul', 'Count the decimal places in ' + r + ' and put the point back.'), tr(dec(ans / 10), 'f_decmul', 'Count the decimal places in ' + r + ': there ' + (pl === 1 ? 'is 1' : 'are ' + pl) + '.')] };
@@ -17248,7 +17255,7 @@ const DEFS = [
     const [a, A, b, Bs, Bn, ab] = R.pick([[8, 'kilometers', 5, 'miles', 'miles', 1], [4, 'quarts', 1, 'gallon', 'gallons'], [16, 'ounces', 1, 'pound', 'pounds'], [2, 'cups', 1, 'pint', 'pints'], [5, 'kilograms', 11, 'pounds', 'pounds', 1], [4, 'cups', 1, 'quart', 'quarts']]);
     const X = R.i(a + 1, a * 8); if (X % a === 0) return null;
     const k = X / a, ans = dec(k * b); if (!isInt(ans * 1000)) return null;
-    return { text: B(a + ' ' + A + (ab ? ' is about ' : ' = ') + b + ' ' + Bs) + '. ' + (ab ? 'About how' : 'How') + ' many ' + Bn + ' is ' + B(num(X) + ' ' + A) + '?', ans, unit: Bn,
+    return { text: B(a + ' ' + A + (ab ? ' is about ' : ' = ') + b + ' ' + Bs) + '. ' + (ab ? 'Use that. How' : 'How') + ' many ' + Bn + ' is ' + B(num(X) + ' ' + A) + '?', ans, unit: Bn,
       how: [W(a + ' ' + A + (ab ? ' ≈ ' : ' = ') + b + ' ' + Bs, 'the rate'), W(num(X) + ' ÷ ' + a + ' = ' + num(k), 'the scale factor'), W(num(k) + ' × ' + b + ' = ' + B(num(ans)) + ' ' + Bn, 'scale the other side the same way')],
       steps: [st('Scale factor: ' + B(num(X) + ' ÷ ' + a) + ' = ?', k), st(B(num(k) + ' × ' + b) + ' = ?', ans)],
       traps: [tr(X * b, 'g_convrate', 'First find how many groups of ' + a + ' are in ' + num(X) + ': divide.'), tr(Math.floor(k) * b, 'f_decdiv', num(X) + ' ÷ ' + a + ' is not a whole number. Keep the decimal part.'), tr(b === 1 ? null : dec(X / b * a), 'g_convrate', 'Check the direction: ' + a + ' ' + A + ' match ' + b + ' ' + Bn + '.')] };
@@ -18297,7 +18304,7 @@ const DEFS = [
       if (Math.abs(b1) > 9 || Math.abs(b2) > 9 || (d === 0 && (X === 0 || Y === 0))) return null;
     } else {
       m1 = Q(R.i(-1, 3)); m2 = Q(m1.n - 2); b1 = R.i(-5, 5); const twoX = R.pick([-7, -5, -3, -1, 1, 3, 5, 7]); X = twoX / 2; b2 = b1 + twoX; Y = qv(m1) * X + b1;
-      if (Math.abs(Y) > 5.5 || Math.abs(b2) > 9) return null;
+      if (Math.abs(Y) > 5.5 || Math.abs(b2) > 9 || m1.n === 0) return null;
     }
     const askX = R.chance(.5), ans = askX ? X : Y, lab = d > 0;
     const vis = graphSVG({ x0: -6, x1: 6, y0: -6, y1: 6, xs: 1, ys: 1, xlab: 2, ylab: 2, lines: [{ m: qv(m1), b: b1, lab: lab ? eqS(m1, b1, true) : '' }, { m: qv(m2), b: b2, lab: lab ? eqS(m2, b2, true) : '', dy: 14 }] });

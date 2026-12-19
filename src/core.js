@@ -14,8 +14,9 @@ const n = v => Number(v).toLocaleString('en-US');
 const B = v => '<b>' + v + '</b>';
 const pad2 = v => String(v).padStart(2, '0');
 const fmtT = (h, m) => h + ':' + pad2(m);
-const fmtM = c => c < 100 ? c + '¢' : '$' + (c / 100).toFixed(2);
-const fmtD = c => '$' + (c / 100).toFixed(2);
+/* dollars with thousands commas ($1,936.00), so an answer reads like the question's $1,600 */
+const fmtD = c => '$' + (c / 100).toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ',');
+const fmtM = c => c < 100 ? c + '¢' : fmtD(c);
 const plural = (k, one, many) => k === 1 ? one : (many || one + 's');
 const sum = a => a.reduce((x, y) => x + y, 0);
 const MINUS = '−';

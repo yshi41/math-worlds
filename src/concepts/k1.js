@@ -902,7 +902,7 @@ defs([
   trick: ['Read the shape first', 'Do not work it out', '#3 × (18,932 + 921)', 'That is 3 groups of the sum', 'So it is 3 times as big', 'No need to add'],
   pic: () => bmSVG([{ lab: 'the sum', segs: [{ v: 1, t: 'sum' }] }, { lab: '3 × sum', segs: [{ v: 1, t: 'sum' }, { v: 1, t: 'sum' }, { v: 1, t: 'sum' }] }]),
   gen(d, R) {
-    const A = R.i(1200, 48000), Bv = R.i(120, 9800), S = nm(A) + ' + ' + nm(Bv), D = nm(A) + ' ' + MINUS + ' ' + nm(Bv), grp = R.chance(0.5) ? S : D, val = grp === S ? A + Bv : A - Bv;
+    const A = R.i(1200, 48000), Bv = R.i(120, 9800), S = nm(A) + ' + ' + nm(Bv), D = nm(A) + ' ' + MINUS + ' ' + nm(Bv), grp = R.chance(0.5) ? S : D, val = grp === S ? A + Bv : A - Bv; if (val <= 0) return null;
     const kind = R.pick(d === 0 ? ['times', 'less'] : d === 1 ? ['ratio', 'div', 'more', 'words'] : ['onemore', 'groupsub', 'ratio']);
     if (kind === 'times') {
       const k = R.i(2, 9), front = R.chance(0.6), e = front ? k + ' × (' + grp + ')' : '(' + grp + ') × ' + k;

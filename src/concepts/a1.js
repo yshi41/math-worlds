@@ -350,7 +350,7 @@ C.defs(polish([
     let a, b, op;
     do { if (d === 2) { a = R.i(110, 890); b = R.i(110, 890); op = R.chance(.6) ? '+' : '−'; } else { a = R.i(12, 89); b = R.i(12, 89); op = d === 1 && R.chance(.6) ? '−' : '+'; } if (op === '−' && a < b) [a, b] = [b, a]; } while (!ok(a) || !ok(b) || r(a) === r(b));
     const ra = r(a), rb = r(b), plus = op === '+', ans = plus ? ra + rb : ra - rb, exact = plus ? a + b : a - b, o = plus ? add : sub, uw = to === 10 ? 'ten' : 'hundred';
-    if (exact === ans) return null;
+    if (exact === ans || (!plus && exact < 2 * to)) return null;
     const oa = ra === Math.floor(a / to) * to ? ra + to : ra - to, ob = rb === Math.floor(b / to) * to ? rb + to : rb - to;
     return { text: 'Round each number to the nearest ' + uw + '. About how much is ' + B(o(a, b)) + '?', ans,
       how: [N(a) + ' rounds to ' + N(ra) + '. ' + N(b) + ' rounds to ' + N(rb) + '.', o(ra, rb) + ' = ' + B(N(ans)) + '.', 'The exact answer is ' + N(exact) + ', so the estimate is close.'],
@@ -484,7 +484,7 @@ C.defs(polish([
   pic: () => C.flowHTML('8 + 5', [['+ 2', '10'], ['+ 3', '13']]),
   gen(d, R) {
     let a, b;
-    if (d === 0) { a = 9; b = R.i(2, 9); } else if (d === 1) { a = R.i(6, 9); b = R.i(11 - a, 9); } else { a = R.i(1, 8) * 10 + R.i(5, 9); b = R.i(11 - a % 10, 9); }
+    if (d === 0) { a = 9; b = R.i(2, 9); } else if (d === 1) { a = R.i(6, 9); b = R.i(11 - a, 9); if (b > a) [a, b] = [b, a]; } else { a = R.i(1, 8) * 10 + R.i(5, 9); b = R.i(11 - a % 10, 9); }
     const flip = d < 2 && R.chance(.4), x = flip ? b : a, y = flip ? a : b, need = 10 - a % 10, top = a + need, rest = b - need, ans = a + b;
     return { text: qq(x + ' + ' + y), ans, vis: d < 2 ? tenFrame(a % 10 || 10) : '', howVis: hopsSVG(a, [need, rest]),
       how: [(flip ? 'Start with the bigger number, ' + a + '. ' : '') + a + ' needs ' + need + ' more to make ' + top + '.', 'Split ' + b + ' into ' + need + ' and ' + rest + '.', add(a, need) + ' = ' + top + ', then ' + add(top, rest) + ' = ' + B(ans) + '.'],
@@ -513,7 +513,7 @@ C.defs(polish([
         traps: traps([2 * o >= 10 ? tp(2 * t + 2 * o - 10, 'a_regroup', 'The doubled ones made ' + (2 * o) + ', which has a ten in it. Count it.') : null, tp(2 * t + o, 'a_doubles', 'Double the ones too.'), tp(2 * v + 10, 'a_doubles', 'Check the doubled tens.'), tp(2 * v - 10, 'a_doubles', 'Check the doubled tens.')]) }; }
     const v = R.pick([12, 13, 14, 15, 20, 24, 25, 30, 35, 40, 45, 50, 60, 75]), big = R.chance(.4), a = big ? v + 1 : v, b = big ? v : v + 1;
     return { text: qq(a + ' + ' + b), ans: 2 * v + 1,
-      how: [a + ' and ' + b + ' are neighbours. Double the smaller one, then add 1.', 'Double ' + v + ' is ' + (2 * v) + '. ' + add(2 * v, 1) + ' = ' + B(2 * v + 1) + '.'],
+      how: [a + ' and ' + b + ' are neighbors. Double the smaller one, then add 1.', 'Double ' + v + ' is ' + (2 * v) + '. ' + add(2 * v, 1) + ' = ' + B(2 * v + 1) + '.'],
       steps: [S(qq(v + ' + ' + v), 2 * v), S(qq(add(2 * v, 1)), 2 * v + 1)],
       traps: traps([tp(2 * v, 'a_doubles', 'That is the double. Add the 1 extra.'), tp(2 * v + 2, 'a_doubles', 'You doubled ' + (v + 1) + '. Take 1 away instead of adding it.'), tp(2 * v + 11, 'a_doubles', 'Check the doubled tens.')]) };
   } },
@@ -1117,12 +1117,12 @@ C.defs(polish([
     const i0 = R.i(1, 4), rows = [i0, i0 + 1, i0 + 2].map(v => [v, f(v)]); if (rows[0][1] < 0) return null;
     const [ri, ro] = rows[0], tableHow = ['When In goes up by 1, Out goes up by ' + k + ', so the rule starts with × ' + k + '.', ri + ' × ' + k + ' = ' + (k * ri) + ', and Out is ' + ro + ', so then ' + (c > 0 ? 'add ' + c : 'take away ' + (-c)) + '.'];
     const cStep = S(B((k * ri) + (c > 0 ? ' + ? = ' : ' ' + MINUS + ' ? = ') + ro), Math.abs(c)), upStep = () => S('When ' + ri + ' goes in, ' + ro + ' comes out. When ' + rows[1][0] + ' goes in, ' + rows[1][1] + ' comes out. How much more is ' + rows[1][1] + ' than ' + ro + '?', k);
-    if (d === 1) { const x = R.i(6, 12), ans = f(x);
+    if (d === 1) { const x = R.i(6, 12), ans = f(x); if (x <= i0 + 2) return null;
       return { text: 'The rule has two steps. First it multiplies. Then it adds or takes away. What number comes out?', vis: ioTable(rows, [x, ans], false), ans,
         how: tableHow.concat([x + ' × ' + k + ' ' + sg + ' = ' + (k * x) + ' ' + sg + ' = ' + B(ans) + '.']),
         steps: [upStep(), cStep, S(qq(x + ' × ' + k + ' ' + sg), ans)],
         traps: traps([tp(k * x, 'p_twostep', 'Do the second step too: ' + sg + '.'), tp(x + (ro - ri), 'p_machine', 'Adding ' + (ro - ri) + ' fits only the first pair. Check every pair.'), tp(ans + k, 'p_twostep', 'Check the × step.'), tp(ans - k, 'p_twostep', 'Check the × step.')]), key: 'ts1' + rows.join(';') + x }; }
-    const x = R.i(4, 15), out = f(x), table = R.chance(.5);
+    const x = R.i(4, 15), out = f(x), table = R.chance(.5); if (table && x >= i0 && x <= i0 + 2) return null;
     return { text: table ? 'The rule has two steps. First it multiplies. Then it adds or takes away. What number went in?' : 'The rule is ' + B(rule) + '. What went in if ' + B(out) + ' came out?', vis: table ? ioTable(rows, [x, out], true) : '', ans: x,
       how: (table ? [tableHow[0] + ' ' + tableHow[1]] : []).concat(['Work backwards: undo the last step first. Undo ' + sg + ': ' + (c > 0 ? sub(out, c) : add(out, -c)) + ' = ' + (out - c) + '.', 'Undo × ' + k + ': ' + k + ' × ? = ' + (out - c) + ', so ' + B(x) + ' went in.']),
       steps: (table ? [upStep(), cStep] : []).concat([S(qq(c > 0 ? sub(out, c) : add(out, -c)), out - c), S(B(k + ' × ? = ' + (out - c)), x)]),

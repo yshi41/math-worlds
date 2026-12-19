@@ -823,7 +823,8 @@ const DEFS = [
         traps: sumQ ? [tr(b, 'x_vieta', 'The sum is ' + MINUS + 'b: change the sign of b.'), tr(c, 'x_vieta', 'c is the product. The sum comes from b.')] : [tr(-c, 'x_vieta', 'The product is c itself, sign and all.'), tr(-b, 'x_vieta', 'That is the sum. The product is c.')] };
     }
     if (d === 1) {
-      const a = R.i(2, 6), b = nz(R, -12, 12), c = nz(R, -12, 12), sumQ = R.chance(.5), e = poly([a, b, c]) + ' = 0', ans = sumQ ? F(-b, a) : F(c, a);
+      const a = R.i(2, 6), b = nz(R, -12, 12), c = nz(R, -12, 12); if (b * b - 4 * a * c <= 0) return null;
+      const sumQ = R.chance(.5), e = poly([a, b, c]) + ' = 0', ans = sumQ ? F(-b, a) : F(c, a);
       return { text: 'What is the ' + (sumQ ? 'sum' : 'product') + ' of the two solutions of ' + B(e) + '? (A fraction is fine.)', ans, type: 'frac',
         how: ['The solutions add to ' + MINUS + 'b/a and multiply to c/a.', sumQ ? 'Sum = ' + MINUS + par2(b) + ' ÷ ' + a + ' = ' + B(fr(-b, a)) + '.' : 'Product = ' + num(c) + ' ÷ ' + a + ' = ' + B(fr(c, a)) + '.'],
         steps: [{ text: sumQ ? B(MINUS + 'b') + ' = ?' : 'What is c?', ans: sumQ ? -b : c }, { text: 'Divide by a = ' + a + ':', ans, type: 'frac' }],
@@ -840,7 +841,8 @@ const DEFS = [
         how: ['The solutions add to ' + num(S) + ', so the other is ' + num(S) + ' ' + MINUS + ' ' + par2(r) + ' = ' + num(s) + '.', 'k is the product: ' + num(r) + ' × ' + par2(s) + ' = ' + B(num(P)) + '.'],
         steps: [{ text: 'The other solution?', ans: s }, { text: 'k = product = ?', ans: P }],
         traps: [tr(-P, 'n_intmul', 'Check the sign of the product.'), tr(r * r, 'x_vieta', 'k is the product of both solutions, not ' + num(r) + ' squared.')] }; }
-    const b = nz(R, -9, 9), c = nz(R, -12, 12), ans = b * b - 2 * c, e = poly([1, b, c]) + ' = 0';
+    const b = nz(R, -9, 9), c = nz(R, -12, 12); if (b * b - 4 * c <= 0) return null;
+    const ans = b * b - 2 * c, e = poly([1, b, c]) + ' = 0';
     return { text: 'The solutions of ' + B(e) + ' are r and s. What is ' + B(pw('r', 2) + ' + ' + pw('s', 2)) + '?', ans,
       how: ['r + s = ' + num(-b) + ' and rs = ' + num(c) + '.', pw('r', 2) + ' + ' + pw('s', 2) + ' = (r + s)² ' + MINUS + ' 2rs = ' + sq(-b) + ' ' + MINUS + ' 2 × ' + par2(c) + '.', num(b * b) + ' ' + signed(-2 * c) + ' = ' + B(num(ans)) + '.'],
       steps: [{ text: 'r + s = ?', ans: -b }, { text: 'rs = ?', ans: c }, { text: B(sq(-b) + ' ' + MINUS + ' 2 × ' + par2(c)) + ' = ?', ans }],
@@ -1469,7 +1471,7 @@ const DEFS = [
       return { text: 'Here is a row of Pascal\'s triangle. What is the ' + B(ord(k + 1)) + ' number of the next row?', vis: seqHTML(r), ans,
         how: ['Each number is the sum of the two just above it.', 'The two above are ' + r[k - 1] + ' and ' + r[k] + ': ' + r[k - 1] + ' + ' + r[k] + ' = ' + B(ans) + '.'],
         steps: [{ text: 'The ' + ord(k) + ' number of this row?', ans: r[k - 1] }, { text: 'The ' + ord(k + 1) + ' number of this row?', ans: r[k] }, { text: 'Add them:', ans }],
-        traps: [tr(r[k], 'd_pascal', 'Add the two numbers above it.'), tr(2 * r[k], 'd_pascal', 'Add the two neighbours above it, not one number twice.'), tr(r[k - 1] * r[k], 'd_pascal', 'Add the two above, don\'t multiply.')] };
+        traps: [tr(r[k], 'd_pascal', 'Add the two numbers above it.'), tr(2 * r[k], 'd_pascal', 'Add the two neighbors above it, not one number twice.'), tr(r[k - 1] * r[k], 'd_pascal', 'Add the two above, don\'t multiply.')] };
     }
     const kind = R.i(0, 2), n = R.i(4, 8), k = R.i(1, n - 1), r = row(n), ans = r[k];
     if (kind === 2) { const ans2 = Math.pow(2, n);

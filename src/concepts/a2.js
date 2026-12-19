@@ -297,7 +297,7 @@ C.defs([
   trick: ['9 is 1 less than 10', 'Do ×10 first', 'Then take away one 7', '#9 × 7 = 70 − 7 = 63', 'Check: the digits add to 9', '#6 + 3 = 9'],
   pic: () => C.flowHTML('9 × 7', [['10 × 7', '70'], ['− 7', '63']]),
   gen(d, R) {
-    const o = d === 0 ? R.i(1, 6) : d === 1 ? R.i(6, 10) : R.i(11, 19), [a, b] = order(R, 9, o), p = 9 * o, t = 10 * o;
+    const o = d === 0 ? R.i(2, 6) : d === 1 ? R.i(6, 10) : R.i(11, 19), [a, b] = order(R, 9, o), p = 9 * o, t = 10 * o;
     const how = ['9 is one less than 10. Do 10 × ' + o + ' first: ' + n(t) + '.'];
     if (o > 10) how.push('Take away one ' + o + ' in two hops: ' + less(t, 10) + ' = ' + (t - 10) + ', then ' + less(t - 10, o - 10) + ' = ' + B(p) + '.');
     else how.push('Take away one ' + o + ': ' + less(t, o) + ' = ' + B(p) + '.');
@@ -677,7 +677,7 @@ C.defs([
       steps: [{ text: 'How many minutes are in half an hour?', ans: 30, unit: 'minutes' }, { type: 'time', text: 'What time is 30 minutes before ' + B(nx + ':00') + '?', ans: tm(h, 30) }],
       traps: [{ v: tm(nx, 30), c: 't_hour', why: 'Before ' + nx + ' o’clock, the hour is still ' + h + '.' }, { v: tm(nx, 0), c: 't_hour', why: 'Go back half an hour from ' + nx + ':00.' }] };
     return { type: 'time', ans: tm(h, m), text: 'Type the time for ' + B(m ? 'half past ' + h : h + ' o’clock') + '.',
-      how: m ? ['Half past ' + h + ' means half an hour, 30 minutes, after ' + h + ':00.', 'So it is ' + B(fmtT(h, 30)) + '.'] : [h + ' o’clock means ' + h + ' hours and 0 minutes.', 'We write it ' + B(fmtT(h, 0)) + '.'],
+      how: m ? ['Half past ' + h + ' means half an hour, 30 minutes, after ' + h + ':00.', 'So it is ' + B(fmtT(h, 30)) + '.'] : [h + ' o’clock means 0 minutes past ' + h + '.', 'We write it ' + B(fmtT(h, 0)) + '.'],
       steps: m ? [{ text: 'How many minutes past the hour is half past?', ans: 30, unit: 'minutes' }, { type: 'time', text: 'So what time is half past ' + h + '?', ans: tm(h, 30) }] : [],
       traps: m ? [{ v: tm(nx, 30), c: 't_hour', why: 'Half past ' + h + ' comes after ' + h + ' o’clock, so the hour is ' + h + '.' }, { v: tm(h, 50), c: 't_hour', why: 'Half past means 30 minutes, half of the 60 in an hour.' }]
                : [{ v: tm(h, 12), c: 't_hour', why: 'O’clock means 0 minutes: type the hour, then 00.' }] };
@@ -740,10 +740,10 @@ C.defs([
     const h = R.i(1, 12), nx = NX(h); let m;
     if (d === 0) m = R.i(1, 5) * 5 + R.i(1, 4); else if (d === 1) { do { m = R.i(6, 58); } while (m % 5 === 0); } else { do { m = R.i(41, 59); } while (m % 5 === 0); }
     const k = Math.floor(m / 5), e = m % 5, to = 60 - m;
-    if (d === 2 && R.chance(.4)) return { type: 'time', ans: tm(h, m), text: 'Type the time for ' + B(to + ' minutes to ' + nx) + '.',
-      how: [to + ' minutes to ' + nx + ' means ' + to + ' minutes before ' + nx + ':00, so the hour is still ' + h + '.', '60 ' + MINUS + ' ' + to + ' = ' + m + ', so it is ' + B(fmtT(h, m)) + '.'],
+    if (d === 2 && R.chance(.4)) return { type: 'time', ans: tm(h, m), text: 'Type the time for ' + B(plural(to, 'minute') + ' to ' + nx) + '.',
+      how: [plural(to, 'minute') + ' to ' + nx + ' means ' + plural(to, 'minute') + ' before ' + nx + ':00, so the hour is still ' + h + '.', '60 ' + MINUS + ' ' + to + ' = ' + m + ', so it is ' + B(fmtT(h, m)) + '.'],
       steps: [{ text: B('60 ' + MINUS + ' ' + to + ' = ?'), ans: m }, { type: 'time', text: 'What time is ' + m + ' minutes after ' + B(h + ':00') + '?', ans: tm(h, m) }],
-      traps: [{ v: tm(nx, m), c: 't_quarter', why: 'Before ' + nx + ' o’clock, the hour is still ' + h + '.' }, { v: tm(h, to), c: 't_minute', why: '“To” means before the next hour: 60 ' + MINUS + ' ' + to + '.' }, { v: tm(nx, to), c: 't_minute', why: 'Count back ' + to + ' minutes from ' + nx + ':00.' }] };
+      traps: [{ v: tm(nx, m), c: 't_quarter', why: 'Before ' + nx + ' o’clock, the hour is still ' + h + '.' }, { v: tm(h, to), c: 't_minute', why: '“To” means before the next hour: 60 ' + MINUS + ' ' + to + '.' }, { v: tm(nx, to), c: 't_minute', why: 'Count back ' + plural(to, 'minute') + ' from ' + nx + ':00.' }] };
     const traps = [{ v: tm(h, m + 1), c: 't_minute', why: 'Close! Count the little marks one at a time after the ' + k + '.' }, { v: tm(h, m - 1), c: 't_minute', why: 'Close! Count the little marks one at a time after the ' + k + '.' },
                    { v: tm(h, 5 * (k + 1) + e > 59 ? m - 5 : m + 5), c: 't_five', why: 'Count by 5s to the last number the long hand has passed, then the little marks.' }];
     if (m > 30) traps.push({ v: tm(nx, m), c: 't_quarter', why: 'The short hand is close to the ' + nx + ' but has not reached it, so the hour is still ' + h + '.' });
@@ -811,12 +811,13 @@ C.defs([
         howVis: minHops(T.min(h1, m1), [a, m2]),
         steps: [{ text: 'How many minutes is it from ' + B(fmtT(h1, m1)) + ' to ' + B(h2 + ':00') + '?', ans: a }, { text: 'How many minutes is it from ' + B(h2 + ':00') + ' to ' + B(fmtT(h2, m2)) + '?', ans: m2 }, { text: B(a + ' + ' + m2 + ' = ?'), ans }],
         traps: [{ v: Math.abs(m1 - m2), c: 'a_countup', why: 'You took one number of minutes from the other. Hop to the o’clock first, then on.' }, { v: ans + 40, c: 't_facts', why: 'It looks like you counted an hour as 100 minutes. An hour is 60 minutes.' },
-                { v: ans + 60, c: 't_elapsed', why: 'Less than an hour passed. Hop to ' + h2 + ':00, then on to ' + fmtT(h2, m2) + '.' }, { v: ans + 5, c: 't_five', why: 'Count by 5s carefully in each hop.' }] };
+                { v: ans + 60, c: 't_elapsed', why: 'That is an hour too many. Hop to ' + h2 + ':00, then on to ' + fmtT(h2, m2) + '.' }, { v: ans + 5, c: 't_five', why: 'Count by 5s carefully in each hop.' }] };
     }
     const m1 = R.i(1, 11) * 5, dh = R.i(1, 2), m2 = R.i(0, 11) * 5, h2 = h1 + dh + (m2 < m1 ? 1 : 0), tot = (h2 - h1) * 60 + m2 - m1, ans = dur(tot);
     let how, hops, steps;
     if (m2 >= m1) { how = [fmtT(h1, m1) + ' → ' + fmtT(h2, m1) + ' is ' + (h2 - h1) + ' ' + plural(h2 - h1, 'hour') + '.', fmtT(h2, m1) + ' → ' + fmtT(h2, m2) + ' is ' + (m2 - m1) + ' minutes.']; hops = [(h2 - h1) * 60, m2 - m1].filter(x => x);
-      steps = [{ text: 'How many whole hours is it from ' + B(fmtT(h1, m1)) + ' to ' + B(fmtT(h2, m1)) + '?', ans: h2 - h1, unit: plural(h2 - h1, 'hour') }, { text: 'How many minutes is it from ' + B(fmtT(h2, m1)) + ' to ' + B(fmtT(h2, m2)) + '?', ans: m2 - m1, unit: 'minutes' }]; }
+      steps = [{ text: 'How many whole hours is it from ' + B(fmtT(h1, m1)) + ' to ' + B(fmtT(h2, m1)) + '?', ans: h2 - h1, unit: plural(h2 - h1, 'hour') }, { text: 'How many minutes is it from ' + B(fmtT(h2, m1)) + ' to ' + B(fmtT(h2, m2)) + '?', ans: m2 - m1, unit: 'minutes' }];
+      if (m2 === m1) { how.pop(); steps.pop(); } }
     else { const mid = h2 - h1 - 1, a = 60 - m1; how = [fmtT(h1, m1) + ' → ' + (h1 + 1) + ':00 is ' + a + ' minutes.'].concat(mid ? [(h1 + 1) + ':00 → ' + h2 + ':00 is ' + mid + ' ' + plural(mid, 'hour') + '.'] : [], m2 ? [h2 + ':00 → ' + fmtT(h2, m2) + ' is ' + m2 + ' minutes.'] : []);
       how.push('Altogether: ' + (mid ? mid + ' h + ' : '') + a + ' min + ' + m2 + ' min = ' + B(ans.h + ' h ' + ans.m + ' min') + '.');
       hops = [a, mid * 60, m2].filter(x => x);
@@ -1242,7 +1243,7 @@ C.defs([
         how: [have + '¢ → $1.00 is ' + a + '¢.', '$1.00 → ' + fmtD(cost) + ' is ' + b + '¢.', a + '¢ + ' + b + '¢ = ' + B(ans + '¢')],
         howVis: hopsSVG(have, [a, b], { fmt: fmtM, lab: fmtM }),
         steps: [money('Count up from ' + B(have + '¢') + ' to ' + B('$1.00') + '. How much is that?', a, { fmt: 'c' }), money('Count up from ' + B('$1.00') + ' to ' + B(fmtD(cost)) + '. How much is that?', b, { fmt: 'c' }), money(B(a + '¢ + ' + b + '¢ = ?'), ans, { fmt: 'c' })],
-        traps: [{ v: ans + 10, c: 'a_from100', why: 'Check the hop to $1.00: the tens add to 9, not 10, when there are ones.' }, { v: b, c: 'c_budget', why: 'Count up from ' + have + '¢ to $1.00 too.' }, { v: ans + 100, c: 'c_dollars', why: 'You need less than a dollar more. Check the hops.' }] });
+        traps: [have % 10 ? { v: ans + 10, c: 'a_from100', why: 'Check the hop to $1.00: the tens add to 9, not 10, when there are ones.' } : null, { v: b, c: 'c_budget', why: 'Count up from ' + have + '¢ to $1.00 too.' }, { v: ans + 100, c: 'c_dollars', why: 'Check the dollar part: count up from $1.00 to the price only once.' }].filter(Boolean) });
     }
     const kind = R.i(0, 2);
     if (kind === 0) {

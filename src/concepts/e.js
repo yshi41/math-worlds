@@ -1160,7 +1160,7 @@ defs([
     return { text: lead + ' ' + fixQ + remNote, ans: { q, r }, type: 'rem', say: C.sayOf(told(sumT, got) + fixQ),
       first: { text: lead + ' ' + part1, ans: +wS[k], alt: [r + dv], say: C.sayOf(told(sumT, got) + part1), hint: DIGIT_HINT_DIV, traps: [tr(+qS[k], null, shouldBe(A))] },
       vis: ldHTML(String(N), dv, { q: got }), howVis: ldHTML(String(N), dv, { work: true }),
-      how: ['Check the remainder: ' + (r + dv) + ' is bigger than ' + dv + ', so another ' + dv + ' fits.', 'The first wrong digit is the ' + wS[k] + '. It should be one more: ' + last.cur + ' ÷ ' + dv + ' = ' + last.q + ' r ' + r + ', not ' + (last.q - 1) + ' r ' + (r + dv) + '.', 'Check: ' + q + ' × ' + dv + (r ? ' + ' + r : '') + ' = ' + nm(N) + '. The answer is ' + B(ansT) + '.'],
+      how: ['Check the remainder: ' + (r + dv) + (r ? ' is bigger than ' : ' is as big as ') + dv + ', so another ' + dv + ' fits.', 'The first wrong digit is the ' + wS[k] + '. It should be one more: ' + last.cur + ' ÷ ' + dv + ' = ' + last.q + ' r ' + r + ', not ' + (last.q - 1) + ' r ' + (r + dv) + '.', 'Check: ' + q + ' × ' + dv + (r ? ' + ' + r : '') + ' = ' + nm(N) + '. The answer is ' + B(ansT) + '.'],
       steps: [st('How many ' + dv + 's fit in ' + B(last.cur) + '?', last.q), st('What is left over? ' + B(mi(last.cur, last.prod)) + ' = ?', r)],
       traps: [tr({ q: q - 1, r: r + dv }, 'm_longdiv', 'That is the answer on the paper. A remainder must be smaller than the divisor.'), r ? tr({ q, r: 0 }, 'm_remain', 'Keep the remainder.') : null, tr({ q: q + 1, r: Math.max(0, r - dv) }, 'm_divfam', 'Only add one more ' + dv + '. Multiply back to check.')] };
   } },

@@ -68,7 +68,7 @@ C.defs([
         const a = d === 0 ? 5 * R.i(11, 49) : R.i(41, 499);
         if (d === 1 && a % 5 === 0) return null;
         const dbl = 2 * a, ans = dbl / 10;
-        return { text: 'What is ' + B(num(a) + ' ÷ 5') + '?', ans,
+        return { text: 'What is ' + B(num(a) + ' ÷ 5') + '?' + (ans % 1 ? ' Give the answer as a decimal.' : ''), ans,
           how: ['5 is half of 10, so dividing by 5 is the same as doubling, then dividing by 10.', 'Double ' + num(a) + ': ' + num(dbl) + '.',
             num(dbl) + ' ÷ 10 = ' + B(num(ans)) + (d === 1 ? ' (every digit moves one place to the right).' : '.')],
           steps: [st('Double it: ' + B('2 × ' + num(a)) + ' = ?', dbl), st(B(num(dbl) + ' ÷ 10') + ' = ?', ans)],
@@ -78,7 +78,7 @@ C.defs([
       const a = R.chance(.6) ? 25 * R.i(5, 79) : 5 * R.i(7, 199);
       if (a % 100 === 0) return null;
       const x4 = 4 * a, ans = x4 / 100;
-      return { text: 'What is ' + B(num(a) + ' ÷ 25') + '?', ans,
+      return { text: 'What is ' + B(num(a) + ' ÷ 25') + '?' + (ans % 1 ? ' Give the answer as a decimal.' : ''), ans,
         how: ['25 is 100 ÷ 4 (4 quarters make a dollar), so dividing by 25 is the same as times 4, then ÷ 100.', '4 × ' + num(a) + ' = ' + num(x4) + '.',
           num(x4) + ' ÷ 100 = ' + B(num(ans)) + '.'],
         steps: [st(B('4 × ' + num(a)) + ' = ?', x4), st(B(num(x4) + ' ÷ 100') + ' = ?', ans)],

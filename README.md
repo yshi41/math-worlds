@@ -640,6 +640,34 @@ praise box on a phone, where the side card is hidden), and the new progress dot 
 answer box red. Sounds are made in the page (no recordings); on iPhones and iPads they play even with the mute switch
 on, and the Sounds setting turns them off.
 
+## Answer-key sweep (12/19/2026)
+
+Yan, 12/19/2026: "go through every world and account … check that each question generator produces correct answer
+keys and sensible difficulty, look for anything broken on a phone screen". Every concept's maker was checked against
+its own math, worked out again from the question text and the picture (clock hands, coins, plots, tables), with
+the steps, the worked lines and the traps. That came to several hundred thousand problems, and no answer key was wrong.
+What was wrong was the problem around a right key, and those makers were fixed:
+
+- Impossible givens: `d_condformula` gave probabilities whose P(A or B) came to more than 1, and `x_vieta` asked for
+  "the two solutions" of quadratics that have no real ones (r² + s² even came out negative). Both now draw again.
+- Giveaways: `p_twostep` sometimes asked for an In or Out already shown in its table, and `f_proportion` d2 for an x
+  that matched the other fraction's top or bottom.
+- False worked lines: "start with the bigger number" naming the smaller one (`a_make10`), "the estimate is close" when
+  it was off by more than the answer (`n_estimate`), "9 does not go into 18" (`f_ratio`), "4 is bigger than 4"
+  (`m_fixit`), "2 fits into 8 once" (`fa_div2510`), "Less than an hour passed" (`t_elapsed`) and "less than a dollar
+  more" (`c_budget`) when they were not true.
+- Odd problems: a 0-minute step (`t_elapsed`), 9 × 1 (`m_x9`), "1 minutes", "1 cups", "a 11-sided polygon", a
+  negative amount for a 5th grader (`x_readexpr`), a triangle's slanted side labelled shorter than its own height
+  (`g_tri`, now its drawn length), a flat line in "where two lines cross" (`x_cross`), and ÷ 5 or ÷ 25 with a decimal
+  answer that did not say to give a decimal (`m_div5`).
+- Money shows thousands commas ($1,936.00), the way the questions write them.
+
+`node test/answers.test.js` makes thousands of each of these and fails if one comes back.
+
+On a phone (320 to 430 px wide, every kid, light and dark) nothing scrolls sideways or sits off the screen. The one
+fault was the world's name in the map's top bar, which never fit beside Players and the two counters and showed as
+"M…". Below 520 px it is hidden; the card under it names the world.
+
 ## Look
 
 Everything is set in Verdana (built into Windows, Mac, iPhone and iPad), with Atkinson Hyperlegible on Android.
@@ -677,6 +705,7 @@ Sentences are regular weight; headings, numbers and buttons are bold. The layout
   are saved step by step too (`hl` in the save): another device continues at the same step of the video or the lesson. Deploy from `worker/` with wrangler and `CLOUDFLARE_API_TOKEN` set.
 - `test/`:
   - `node concepts.test.js`: every concept at every level, many times over (answers typeable, no broken text, steps and traps well formed). `--show <id>` prints samples.
+  - `node answers.test.js`: the makers fixed in the answer-key sweep (12/19/2026) stay fixed.
   - `node engine.test.js`: the path, mastery, placement and the coach.
   - `node standards.test.js`: Common Core coverage.
   - `node logic.test.js`: the merge rules.

@@ -1,0 +1,37 @@
+/* Problem makers that once made a right key with a wrong or impossible problem around it (found in the 12/19/2026
+   sweep). Each check makes thousands of problems and fails if the old fault comes back.
+     node test/answers.test.js */
+const fs = require('fs'), path = require('path');
+const C = require('../src/core.js'), dir = path.join(__dirname, '..', 'src', 'concepts');
+for (const f of fs.readdirSync(dir).filter(f => /\.js$/.test(f)).sort()) require(path.join(dir, f));
+const st = s => String(s).replace(/<[^>]+>/g, ' ').replace(/[−]/g, '-').replace(/\s+/g, ' ').trim();
+const N = 3000; let fails = 0, checks = 0;
+function check(name, id, d, bad) {
+  let n = 0, ex = null;
+  for (let s = 0; s < N; s++) { const p = C.gen(id, d, C.makeR(s * 7 + 1)); checks++; if (bad(p)) { n++; ex = ex || st(p.text).slice(0, 110); } }
+  if (n) { fails++; console.log('FAIL', name, '(' + id + ' d' + d + '):', n, 'of', N, '\n   e.g.', ex); }
+}
+const nums = t => (t.match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => +x.replace(/,/g, ''));
+const prob = (t, k) => { const m = t.match(new RegExp(k + ' = ([\\d.]+)')); return m ? +m[1] : null; };
+
+check('"start with the bigger number" names the bigger one', 'a_make10', 1, p => { const m = p.how[0].match(/bigger number, (\d+)/); return m && +m[1] < Math.max(...nums(st(p.text))); });
+check('the asked In/Out is not already in the table', 'p_twostep', 1, p => st(p.vis).split(' ').filter(x => x === String(p.ans)).length > 1);
+check('"the estimate is close" is true', 'n_estimate', 1, p => /-/.test(st(p.text)) && Math.abs(p.ans - (nums(st(p.text)).slice(-2).reduce((a, b) => a - b))) >= nums(st(p.text)).slice(-2).reduce((a, b) => a - b));
+check('no "0 minutes" step', 't_elapsed', 2, p => p.steps.some(s => s.ans === 0));
+check('no "1 minutes"', 't_minute', 2, p => /\b1 minutes/.test(st(p.text) + ' ' + p.how.join(' ')));
+check('no 9 × 1 at the first level', 'm_x9', 0, p => nums(st(p.text)).includes(1));
+check('no "1 cups"', 'f_ratio', 0, p => /\b1 cups/.test(st(p.text)));
+check('"does not go into" is true', 'f_ratio', 2, p => { const m = st(p.how[0]).match(/^(\d+) does not go into (\d+)/); return m && +m[2] % +m[1] === 0; });
+check('remainder hint is true ("fits once")', 'fa_div2510', 1, p => p.traps.some(t => /fits into \d+ once/.test(t.why || '')));
+check('"a" or "an" before the polygon', 'g_polygon', 0, p => /\ba (?:11|18|8)-/.test(st(p.text)));
+check('the slanted side is as drawn (longer than the height)', 'g_tri', 2, p => { const m = st(p.vis || '').match(/(\d+) cm (\d+) cm (\d+) cm/); return m && +m[3] <= +m[2]; });
+check('"x is bigger than x" never said', 'm_fixit', 0, p => /(\d+) is bigger than \1\b/.test(p.how.join(' ')));
+check('no negative quantity for 5th grade', 'x_readexpr', 0, p => { const m = st(p.text).match(/([\d,]+) - ([\d,]+)/); return m && +m[1].replace(/,/g, '') < +m[2].replace(/,/g, ''); });
+check('P(A or B) is never above 1', 'd_condformula', 0, p => { const t = st(p.text), a = prob(t, 'P\\(A\\)'), b = prob(t, 'P\\(B\\)'), ab = prob(t, 'P\\(A and B\\)'); return a != null && a + b - ab > 1 + 1e-9; });
+check('P(A or B) is never above 1', 'd_condformula', 2, p => { const t = st(p.text), a = prob(t, 'P\\(A\\)'), b = prob(t, 'P\\(B\\)'), q = prob(t, 'P\\(A given B\\)'); return a + b - b * q > 1 + 1e-9; });
+check('the two solutions are real', 'x_vieta', 1, p => { const m = st(p.text).match(/(\d)x\s*2\s*([+-])\s*(\d*)x\s*([+-])\s*(\d+)/); if (!m) return false; const a = +m[1], b = (m[2] === '-' ? -1 : 1) * (+m[3] || 1), c = (m[4] === '-' ? -1 : 1) * +m[5]; return b * b - 4 * a * c <= 0; });
+check('r² + s² is never negative', 'x_vieta', 2, p => /r\s*2\s*\+\s*s\s*2/.test(st(p.text)) && p.ans < 0);
+check('a decimal answer says to give a decimal', 'm_div5', 1, p => p.ans % 1 && !/as a decimal/.test(st(p.text)));
+if (C.fmtD(193600) !== '$1,936.00') { fails++; console.log('FAIL money has thousands commas:', C.fmtD(193600)); }
+console.log('answers: ' + checks + ' problems, ' + (fails ? fails + ' checks failed' : 'all checks ok'));
+process.exit(fails ? 1 : 0);

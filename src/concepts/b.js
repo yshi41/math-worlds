@@ -769,7 +769,7 @@ defs([
         traps: [tr(askB ? A : Bt, 'f_ratio', 'That is the number of ' + (askB ? t[3] : t[4]) + '.'), tr(T % (askB ? b : a) === 0 ? T / (askB ? b : a) : null, 'f_ratio', 'The total is made of groups of ' + (a + b) + ', not ' + (askB ? b : a) + '.'), tr(T - (askB ? a : b), 'f_ratio', 'Find how many groups of ' + (a + b) + ' make ' + T + ' first.')] };
     }
     if (d === 2) {
-      const m = R.i(2, 5); if (m === k) return null;
+      const m = R.i(2, 5); if (m === k || k % m === 0) return null;
       return { text: B((a * m) + ' : ' + (b * m) + ' = ? : ' + Bt), ans: A,
         how: [(b * m) + ' does not go into ' + Bt + ', so simplify first: ' + (a * m) + ' : ' + (b * m) + ' = ' + a + ' : ' + b + ' (÷ ' + m + ').', b + ' × ' + k + ' = ' + Bt + ', so ' + a + ' × ' + k + ' = ' + B(A) + '.'],
         steps: [st((a * m) + ' : ' + (b * m) + ' = ' + a + ' : ?', b), st(B(b + ' × ? = ' + Bt), k), st(B(a + ' × ' + k) + ' = ?', A)],
@@ -785,7 +785,7 @@ defs([
       how: [a + ' × ' + k + ' = ' + A + ', so both parts are times ' + k + '.', b + ' × ' + k + ' = ' + B(Bt) + '.'],
       steps: [st(B(a + ' × ? = ' + A), k), st(B(b + ' × ' + k) + ' = ?', Bt)],
       traps: [tr(b + A - a, 'f_ratio', 'Equal ratios multiply both parts by the same number, not add.'), tr(k, 'f_ratio', k + ' is what you multiply by. Use it on the other part.'), slip(b, k)] };
-    if (story) return { text: 'A recipe uses ' + B(a + ' cups of flour') + ' for every ' + B(b + ' eggs') + '. How many cups of flour do you need for ' + B(Bt + ' eggs') + '?', ans: A,
+    if (story) return { text: 'A recipe uses ' + B(a + (a === 1 ? ' cup' : ' cups') + ' of flour') + ' for every ' + B(b + ' eggs') + '. How many cups of flour do you need for ' + B(Bt + ' eggs') + '?', ans: A,
       how: [b + ' eggs → ' + Bt + ' eggs is × ' + k + '.', 'Flour × ' + k + ' too: ' + a + ' × ' + k + ' = ' + B(A) + ' cups.'],
       steps: [st(B(b + ' × ? = ' + Bt), k), st(B(a + ' × ' + k) + ' = ?', A)],
       traps: [tr(a + Bt - b, 'f_ratio', 'Equal ratios multiply both parts by the same number, not add.'), tr(k, 'f_ratio', k + ' is what you multiply by. Use it on the flour.')] };
@@ -962,7 +962,7 @@ defs([
     let A, Bv, Cv, D, pos;
     if (d === 0) { const a = R.i(1, 6), b = R.i(2, 9), k = R.i(2, 6); if (a >= b * 2 || gcd(a, b) > 1) return null; A = a; Bv = b; Cv = a * k; D = b * k; pos = 2; }
     else if (d === 1) { const a = R.i(1, 9), b = R.i(2, 9), m = R.i(2, 5), k = R.i(2, 6); if (m === k || gcd(a, b) > 1 || a === b) return null; A = a * m; Bv = b * m; Cv = a * k; D = b * k; pos = R.i(0, 3); }
-    else { A = R.i(2, 15); Bv = R.i(2, 15); D = R.i(2, 20); Cv = A * D / Bv; if (A === Bv) return null; pos = R.i(0, 3); if (pos === 2 && (Cv * 10) % 1) return null; }
+    else { A = R.i(2, 15); Bv = R.i(2, 15); D = R.i(2, 20); Cv = A * D / Bv; if (A === Bv || D === Bv || A === Cv) return null; pos = R.i(0, 3); if (pos === 2 && (Cv * 10) % 1) return null; }
     const vals = [A, Bv, Cv, D], ans = vals[pos];
     if (ans <= 0 || (ans * 10) % 1) return null;
     if (d === 2 && vals.some((v, i) => i !== pos && v % 1)) return null;
@@ -1012,7 +1012,7 @@ defs([
         traps: [tr(n * 11, 'f_repeat', 'Make the bottom 99: times the top and bottom by 9.'), tr(n * 10 + n, 'f_repeat', 'Make the bottom 99: ' + frac(n, 11) + ' = ' + fq('?', 99) + '.')] };
     }
     /* 0.a bbb… : one digit, then a repeating digit */
-    const a = R.i(1, 9), b = R.i(0, 9); if (a === b) return null;
+    const a = R.i(1, 9), b = R.i(1, 8); if (a === b) return null;
     const top = 10 * a + b - a, [n, dd] = reduce(top, 90), s = '0.' + a + String(b).repeat(3) + '…';
     return { text: 'Write ' + B(s) + ' as a fraction in lowest terms.', ans: F(n, dd), low: true,
       how: ['Let x = ' + s + ', so 10x = ' + a + '.' + String(b).repeat(3) + '… and 100x = ' + (10 * a + b) + '.' + String(b).repeat(3) + '…', 'Take away: 100x ' + MINUS + ' 10x = ' + (10 * a + b) + ' ' + MINUS + ' ' + a + ', so 90x = ' + top + '.', 'x = ' + frac(top, 90) + ' = ' + B(frac(n, dd)) + '.'],
@@ -1131,7 +1131,7 @@ defs([
       return { text: 'What is the remainder when ' + B(nm(N)) + ' is divided by ' + B(m) + '?', ans: r,
         how: [why, m === 10 ? 'The tens all divide by 10, and ' + L + ' is left over: ' + B(r) + '.' : L + ' ÷ ' + m + ' leaves ' + B(r) + '.'],
         steps: [st('What is the last digit of ' + B(nm(N)) + '?', L), st(B(L + ' ÷ ' + m) + ' leaves what remainder?', r)],
-        traps: [tr(L !== r ? L : null, 'fa_div2510', m + ' fits into ' + L + ' once. What is left after that?'), tr(m === 10 ? Math.floor(N / 10) % 10 : null, 'n_place', 'The leftover is the ones digit.'), tr(m - r, 'fa_div2510', 'That is how far to the next multiple. The remainder is what is left over.')] }; }
+        traps: [tr(L !== r ? L : null, 'fa_div2510', 'Take as many ' + m + 's as fit out of ' + L + '. What is left after that?'), tr(m === 10 ? Math.floor(N / 10) % 10 : null, 'n_place', 'The leftover is the ones digit.'), tr(m - r, 'fa_div2510', 'That is how far to the next multiple. The remainder is what is left over.')] }; }
     const m = +kind.slice(3), up = (m - L % m) % m;
     if (up === 0) return null;
     return { text: 'What is the ' + B('smallest') + ' number to add to ' + B(nm(N)) + ' to make it divisible by ' + B(m) + '?', ans: up,
@@ -1589,7 +1589,7 @@ defs([
   pic: () => polySVG([[0, 0], [8, 0], [3, 5]], [{ a: [4, 0], t: '8', dy: 18 }, { a: [3, 2.5], t: '5', dx: 8, anc: 'start' }], [[3, 0, 3, 5], [0, 0, 0, 5], [0, 5, 8, 5], [8, 5, 8, 0]]),
   gen(d, R) {
     const b = R.i(3, d === 0 ? 12 : 20), h = R.i(2, d === 0 ? 12 : 16); if (d === 0 && (b * h) % 2) return null;
-    const A = b * h / 2, ax = Math.round(b * R.pick([0.3, 0.4, 0.6])), sl = h + R.i(1, 4);
+    const A = b * h / 2, ax = Math.round(b * R.pick([0.3, 0.4, 0.6])), sl = Math.round(Math.hypot(b - ax, h)); if (d === 2 && sl === h) return null;
     if (d === 2 && R.chance(0.4)) {
       return { text: 'A triangle has an area of ' + B(num(A) + ' square cm') + ' and a base of ' + B(b + ' cm') + '. What is its height?', ans: h, unit: 'cm',
         how: ['Area = ½ × base × height, so base × height = 2 × ' + num(A) + ' = ' + (b * h) + '.', 'Height = ' + (b * h) + ' ÷ ' + b + ' = ' + B(h) + ' cm.'],
@@ -1729,7 +1729,7 @@ defs([
     const NAME = { 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon', 12: '12-sided polygon', 15: '15-sided polygon', 18: '18-sided polygon', 20: '20-sided polygon' };
     if (d === 0) { const n = R.i(5, 16), ans = (n - 2) * 180;
       const nmN = NAME[n] || n + '-sided polygon';
-      return { text: 'What do the inside angles of ' + (/^[aeiou]/.test(nmN) ? 'an ' : 'a ') + B(nmN) + (NAME[n] && n < 12 ? ' (' + n + ' sides)' : '') + ' add up to?', ans, unit: DEG,
+      return { text: 'What do the inside angles of ' + (/^(?:[aeiou]|11-|18-|8-)/.test(nmN) ? 'an ' : 'a ') + B(nmN) + (NAME[n] && n < 12 ? ' (' + n + ' sides)' : '') + ' add up to?', ans, unit: DEG,
         how: ['From one corner, draw lines to the other corners: that splits it into ' + n + ' ' + MINUS + ' 2 = ' + (n - 2) + ' triangles.', 'Each triangle has 180' + DEG + ': ' + (n - 2) + ' × 180 = ' + B(nm(ans)) + DEG + '.'],
         steps: [st('A shape with ' + n + ' sides splits into how many triangles? ' + B(n + ' ' + MINUS + ' 2') + ' = ?', n - 2), st(B((n - 2) + ' × 180') + ' = ?', ans, { unit: DEG })],
         traps: [tr(n * 180, 'g_polygon', 'From one corner you get ' + (n - 2) + ' triangles, not ' + n + '.'), tr((n - 1) * 180, 'g_polygon', 'From one corner you get ' + (n - 2) + ' triangles: n ' + MINUS + ' 2.'), tr(360, 'g_polygon', '360' + DEG + ' is the outside angles. The inside angles add to more.')] }; }
