@@ -739,6 +739,9 @@ and emails the report when there is one. Without `--after-block` the script make
 ## Planned, not built yet
 
 - **Conversion-factor button on unit-conversion problems.** Yan, 12/20/2026: "for math world, unit conversion problems
-  give a little button that will show the conversion factor, add to plan dont' implement yet". A small button on the
-  problem card shows the factor (for example 1 ft = 12 in, 1 kg = 1,000 g, 1 h = 60 min). Applies to the
+  give a little button that will show the conversion factor, add to plan dont' implement yet". And: "it should show
+  the entire conversion table for example for gallons it should go from gallons to quarts to pints, to cups, etc. down
+  to the smallest useful unit". A small button on the problem card opens the whole ladder for that unit family, biggest
+  to smallest useful unit (gallon = 4 quarts, quart = 2 pints, pint = 2 cups, cup = 8 fluid ounces; likewise mile → yard
+  → foot → inch, kilogram → gram, hour → minute → second). Applies to the
   unit-conversion makers, such as `t_convert`, `g_custom`, `g_metric` and `g_convrate`. Not built: wait for Yan's go.
