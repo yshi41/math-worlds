@@ -735,3 +735,10 @@ block so far. With no new block it writes nothing and prints `NO NEW BLOCK`; `--
 blocks already reported are kept in the state file (on the Legion: `%LOCALAPPDATA%\math-worlds\report-state.json`).
 A Claude scheduled task, "Math Worlds parent report after each block", runs it every hour from 6 AM to 10 PM Central
 and emails the report when there is one. Without `--after-block` the script makes the old once-a-day report.
+
+## Planned, not built yet
+
+- **Conversion-factor button on unit-conversion problems.** Yan, 12/20/2026: "for math world, unit conversion problems
+  give a little button that will show the conversion factor, add to plan dont' implement yet". A small button on the
+  problem card shows the factor (for example 1 ft = 12 in, 1 kg = 1,000 g, 1 h = 60 min). Applies to the
+  unit-conversion makers, such as `t_convert`, `g_custom`, `g_metric` and `g_convrate`. Not built: wait for Yan's go.
