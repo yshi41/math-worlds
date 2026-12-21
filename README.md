@@ -736,6 +736,65 @@ blocks already reported are kept in the state file (on the Legion: `%LOCALAPPDAT
 A Claude scheduled task, "Math Worlds parent report after each block", runs it every hour from 6 AM to 10 PM Central
 and emails the report when there is one. Without `--after-block` the script makes the old once-a-day report.
 
+## Versions
+
+Yan, 12/21/2026: numbered versions, "do it based on the prior commits". A big new feature adds 1.0 and a fix or smaller
+change adds 0.1 (14.9 is followed by 15.0). The number is `VERSION` in build.js; it goes into version.json and the foot
+of the parent view. Bump it with every change to the page and add a line here. Commits that changed only the README,
+tests or tools have no number of their own.
+
+| Version | Date | Commit | What |
+|---|---|---|---|
+| 1.0 | 11/15 | 43281fa | First game: 59 shortcut lessons, a coach that diagnoses mistakes, a placement check |
+| 2.0 | 11/15 | cccaa67 | 299 concepts from 2nd to 12th grade, the mastery path, pencil and paper |
+| 2.1 | 11/15 | 56b0567 | Phone layout fixes |
+| 3.0 | 11/15 | 1c6573b | Common Core alignment, 149 new concepts |
+| 4.0 | 11/15 | 5c553e7 | Progress and settings saved online, continue on any device |
+| 5.0 | 11/15 | d143838 | Parent view: grade levels, percentile, practice log, charts |
+| 6.0 | 11/15 | df9caa5 | Plain readable look; parent-started assessments |
+| 7.0 | 11/15 | bf65fb6 | Help lessons when a concept isn't clicking |
+| 7.1 | 11/16 | 6505962 | Right answers seen and heard; no feedback during assessments |
+| 8.0 | 11/16 | 1b48918 | Practice blocks, memory checks, slipped concepts relearned first |
+| 8.1 | 11/16 | 7a417ee | Blocks sized from her pace, never cut off by the clock |
+| 8.2 | 11/17 | 4c2c73b | Parent view reset and history charts |
+| 8.3 | 11/18 | 8012d71 | Problems read a line at a time; in your head or pencil and paper |
+| 8.4 | 11/18 | 49d5935 | Earlier-grade spot checks |
+| 8.5 | 11/19 | 6865b33 | Parent view shows every assessment question and answer |
+| 9.0 | 11/19 | 589a94e | Devices stay in step |
+| 9.1 | 11/19 | 80663b7 | Help lessons sync mid-lesson |
+| 9.2 | 11/20 | 1a4bb85 | Problems read at or below her grade |
+| 9.3 | 11/20 | 4255fa3 | Parent view updates with every block |
+| 9.4 | 11/21 | be2dcff | Report rests on every block; Blocks card |
+| 10.0 | 11/21 | fd51354 | One problem, one screen |
+| 10.1 | 11/21 | 4b6e4aa | Check takes two presses; Back in assessments |
+| 11.0 | 11/21 | 1b4ea5f | Going over mistakes at the end of every block |
+| 11.1 | 11/22 | 398a9ca | Find-the-mistake as a real two-part question |
+| 11.2 | 11/23 | 335926d | Plain wording, "I have no clue" tutorial |
+| 11.3 | 11/23 | 5b53c7a | A block runs straight through |
+| 11.4 | 11/23 | 4e02798 | Block archive, question-by-question review |
+| 11.5 | 11/24 | 1323047 | Constant block calibration; blocks grow when she is fast |
+| 11.6 | 11/24 | 55a6159 | One screen in every state |
+| 11.7 | 11/24 | 0042850 | No counting chores |
+| 11.8 | 11/26 | 1831819 | Typing always shows |
+| 12.0 | 11/28 | 69a97b7 | Block length set by a parent; tailoring for each kid |
+| 12.1 | 11/29 | 36e5c2c | Going over mistakes adds more like each |
+| 12.2 | 11/30 | 33e2857 | Typing fractions drawn stacked |
+| 13.0 | 12/05 | e0de829 | Times tables |
+| 13.1 | 12/05 | 03df5ba | Multiplication pyramids |
+| 14.0 | 12/05 | c4261f8 | Long division, step by step |
+| 14.1 | 12/05 | f32b026 | Test pass over the new modes |
+| 14.2 | 12/06 | dc3936e | Times tables: tap a number to pick that table |
+| 14.3 | 12/06 | 9c9fe74 | Lessons in pictures and short lines |
+| 14.4 | 12/07 | 0b12548 | Hundred chart moves removed |
+| 14.5 | 12/08 | c68eda9 | Long division: lines stay on screen, numbered hops |
+| 14.6 | 12/15 | 615b5b7 | Saves no longer refused after a concept is removed |
+| 14.7 | 12/15 | cdd5a8b | Every Check takes two taps, away from the keypad |
+| 14.8 | 12/16 | 081ebee | Readable pictures, tighter help-lesson fit |
+| 14.9 | 12/16 | 17c4dd2 | No long adding in her head; hint streak fix |
+| 15.0 | 12/18 | 874ee65 | Patrick's account |
+| 16.0 | 12/18 | daf3bdf | Football Stadium world (live now) |
+| 16.1 | 12/19 | af4cb36 | Answer-key and phone sweep; the number itself added 12/21 (not live yet) |
+
 ## Planned, not built yet
 
 - **Conversion-factor button on unit-conversion problems.** Yan, 12/20/2026: "for math world, unit conversion problems
