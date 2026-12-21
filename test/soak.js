@@ -33,7 +33,7 @@ const fails = [], tally = { answered: 0, right: 0, wrong: 0, hints: 0, clues: 0,
   await p.setViewport(VIEWS[VIEW]);
   await mock.attach(p);
   await p.evaluateOnNewDocument(s => { let a = s >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    window.__mwRushMs = 0; window.__mwNoStretch = true; window.__mwFast = true; window.__mwClueMs = 1e9; }, SEED * 7919 + 13);
+    window.__mwRushMs = 0; window.__mwFast = true; window.__mwClueMs = 1e9; }, SEED * 7919 + 13);
   await p.goto(F);
 
   const snap = () => p.evaluate(() => {

@@ -202,10 +202,9 @@ function auditResult(p, id, oks, now) {
    Calibration is constant (Yan, 11/24/2026: blocks were ending in 7 minutes). A block's time (blk.el) is the time
    she really spent from the start of the block to her last answer, lessons and feedback included, with any gap over
    3 minutes counted as 3 (a walk-away is not her pace). Her pace comes from her last 5 blocks, the newest counting
-   most (calPace), so one slow or fast block moves it without throwing it. Inside a block, at the end of every round,
-   blockStretch re-plans from how this block is going: when she is working faster than planned it adds problems so
-   the block still fills its planned time. It never takes problems away (a block is never cut short), so a block
-   that runs long shows up in her pace and the next block is planned smaller. */
+   most (calPace), so one slow or fast block moves it without throwing it. A block keeps the number of problems it
+   started with (Yan, 12/21/2026: "just alter the length of questions for the next block instead of doing it in real
+   time"): a block she went through fast makes the next one bigger, one that ran long makes the next one smaller. */
 const SESSION_MS = 20 * 60000, AUDIT_CAP = 6, GOAL_MIN = 3, GAP_MS = 3 * 60000, PACE_N = 5;
 /* a parent sets how long a practice block is planned at, for each kid: 5 to 60 minutes (p.pset.bmin), 20 when not set.
    The biggest block grows with it: 4 problems a minute, 80 at 20 minutes. Assessment blocks stay at about 20 minutes. */
@@ -213,7 +212,6 @@ const bminOf = p => { const v = p && p.pset ? +p.pset.bmin : NaN; return isFinit
 const blockMs = p => bminOf(p) * 60000;
 const goalMax = ms => Math.max(20, Math.round(ms / 60000 * 4));
 /* the time a block was planned at when it started (a change to the setting applies from the next block) */
-const blkMs = (p, blk) => blk && +blk.bmin > 0 ? Math.min(60, Math.max(5, +blk.bmin)) * 60000 : blockMs(p);
 /* about how long an average kid takes on one practice problem, reading the feedback included */
 const pracSec = id => Math.round(avgSec(id) * 1.3);
 const clampPace = r => Math.min(3, Math.max(0.25, r));
@@ -242,15 +240,6 @@ function calPace(p, extra) {
 function blockGoal(p) { const id = current(p) || ORDER[0], pace = calPace(p), ms = blockMs(p); return Math.max(GOAL_MIN, Math.min(goalMax(ms), Math.round(ms / (pracSec(id) * 1000 * pace)))); }
 /* at the end of a block: her pace is worked out again with this block in */
 function blockPace(p, blk) { if (!blockRate(blk)) return p.ppace || 1; p.ppace = Math.round(calPace(p, blk) * 100) / 100; return p.ppace; }
-/* at the end of each round of a block: when she is going faster than planned, add problems so the block still runs
-   its planned time (blkMs). This block's own pace counts more as it goes on; problems are never taken away. */
-function blockStretch(p, blk) {
-  if (!blk || !blk.goal || (blk.n | 0) < 4 || !(blk.el > 0) || !(blk.exp > 0)) return 0;
-  const ms = blkMs(p, blk), left = ms - blk.el; if (left < 90000) return 0;
-  const w = Math.min(1, blk.n / 12), pace = clampPace(w * (blk.el / blk.exp) + (1 - w) * calPace(p));
-  const want = Math.min(goalMax(ms), blk.n +Math.round(left / (pracSec(current(p) || ORDER[0]) * 1000 * pace)));
-  if (want <= blk.goal) return 0; const add = want - blk.goal; blk.goal = want; blk.grew = (blk.grew | 0) + add; return add;
-}
 /* about how many minutes a block took (for the parent view) */
 function blockMin(b) { if (!b) return 0; if (b.el > 0) return b.el / 60000; const x = blockRate(b); if (x && b.exp > 0) return x.r * b.exp / 60000;
   if (Array.isArray(b.q) && b.q.length) return b.q.reduce((s, q) => s + Math.min(+q[7] || 0, GAP_MS), 0) * 1.25 / 60000; return (b.ms || 0) * 1.25 / 60000; }
@@ -660,7 +649,7 @@ function history(p, grade, range, now) {
   return { range, unit, n, start: start.getTime(), buckets, tot, asm: (Array.isArray(p.asm) ? p.asm : []).filter(x => x && x.t >= start.getTime()) };
 }
 
-const API = { init, tuneClean, tuneOf, upOf, waitFor, openLevel, reviewWeak, focusLive, warmPick, warmRows, FOCUS_MAX, WARM_MAX, bminOf, blockMs, goalMax, GOAL_MIN,asmQuestions, blockList, blockTotals, assumedList, earlyPick, EARLY_CAP, applyFloor, pretestFloor, rushed, strandReopen, resetToAssessment, asmNote, history, floorIdx, RUSH_MS, isExtra, strandOf, prereqs, cs, live, isMastered, isLapsed, struggling, auditPick, auditResult, blockNext, blockGoal, blockPace, blockLeft, blockStretch, blockRate, blockMin, calPace, GAP_MS, pracSec, SESSION_MS, AUDIT_CAP, isOpen, started, levelsDone, whyLocked, current, record, master, due, reviewResult,
+const API = { init, tuneClean, tuneOf, upOf, waitFor, openLevel, reviewWeak, focusLive, warmPick, warmRows, FOCUS_MAX, WARM_MAX, bminOf, blockMs, goalMax, GOAL_MIN,asmQuestions, blockList, blockTotals, assumedList, earlyPick, EARLY_CAP, applyFloor, pretestFloor, rushed, strandReopen, resetToAssessment, asmNote, history, floorIdx, RUSH_MS, isExtra, strandOf, prereqs, cs, live, isMastered, isLapsed, struggling, auditPick, auditResult, blockNext, blockGoal, blockPace, blockLeft, blockRate, blockMin, calPace, GAP_MS, pracSec, SESSION_MS, AUDIT_CAP, isOpen, started, levelsDone, whyLocked, current, record, master, due, reviewResult,
   masteredCount, diagnose, generic, spotFor, fixSet, deeper, pretestStart, pretestNext, pretestRecord, pretestSkip, pretestProgress, pretestApply, pretestAdvance, pretestFix, planBlocks, BLOCK_MS,
   capLen, DAY, HINT_RUN, STR, ORDER, DOMAINS, NORMS, gradeLevel, normAt, phi, percentileFor, schoolTime, dayKey, report };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.COACH = API;

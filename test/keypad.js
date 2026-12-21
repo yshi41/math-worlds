@@ -28,7 +28,7 @@ const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now
     p.on('pageerror', e => errs.push('pageerror: ' + e.message));
     await p.setViewport(viewport || { width: 1100, height: 860 });
     await mock.attach(p);
-    await p.evaluateOnNewDocument(() => { window.__mwNoTut = true; window.__mwRushMs = 0; window.__mwNoStretch = true; window.__mwFast = true; });
+    await p.evaluateOnNewDocument(() => { window.__mwNoTut = true; window.__mwRushMs = 0; window.__mwFast = true; });
     await p.goto(F);
     await until(() => p.evaluate(() => !document.querySelector('.profile-card').disabled));
     await p.evaluate(() => document.querySelectorAll('.profile-card')[1].click()); await wait(200);

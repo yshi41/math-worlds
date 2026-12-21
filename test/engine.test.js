@@ -173,14 +173,14 @@ const rb = E.report(blank(), 4); ok(rb.confidence === 'none' && rb.trend.length 
   E.blockPace(h, slowB); h.bhist = [slowB]; ok(h.ppace === 2 && E.blockGoal(h) < g0 * 0.6, 'a block that took twice as long makes the next one smaller (' + E.blockGoal(h) + ')');
   const fastB = { t0: 20, goal: 10, n: 10, el: 0.5 * ex * 10 / g0, exp: ex * 10 / g0 }; E.blockPace(h, fastB); h.bhist.push(fastB);
   ok(h.ppace < 1.5 && h.ppace > 0.5 && E.blockGoal(h) > g0 * 0.6, 'a fast block makes the next one bigger again, the newest block counting most (' + h.ppace + ', ' + E.blockGoal(h) + ')');
-  /* Riley, 11/23/2026: 15 problems in under 8 minutes. Planned from her history, then stretched inside the block */
+  /* Riley, 11/23/2026: 15 problems in under 8 minutes. The next block is planned bigger from her history */
   const rq = (id, ms) => [id, 1, 1, null, 'm', 1, 1, ms, null, 0], rb = { t0: 30, n: 15, q: Array.from({ length: 15 }, () => rq(head, 20000)) };
   const hr = blank(); hr.now = head; hr.bhist = [rb]; ok(Math.abs(E.blockRate(rb).r - 20000 * 1.25 / (E.pracSec(head) * 1000)) < 1e-9 && E.blockGoal(hr) > g0 * 1.4, 'older blocks are read from their problems; a fast kid gets a bigger block (' + E.blockGoal(hr) + ')');
   const walk = { t0: 31, n: 2, q: [rq(head, 300000), rq(head, 300000)] }; ok(E.blockRate(walk).r * E.pracSec(head) * 1000 <= E.GAP_MS * 1.25 + 1, 'a walk-away counts as 3 minutes at most');
-  const bk = { goal: 20, goal0: 20, n: 8, el: 8 * 15000, exp: 8 * E.pracSec(head) * 1000 }, add = E.blockStretch(hr, bk);
-  ok(add > 0 && bk.goal > 50 && bk.goal <= 80, 'going fast inside a block adds problems to fill about 20 minutes (' + bk.goal + ')');
-  const bs = { goal: 20, n: 8, el: 8 * 200000, exp: 8 * E.pracSec(head) * 1000 }; ok(E.blockStretch(hr, bs) === 0 && bs.goal === 20, 'going slow never takes problems away');
-  const b19 = { goal: 20, n: 20, el: 19 * 60000, exp: 20 * E.pracSec(head) * 1000 }; ok(E.blockStretch(hr, b19) === 0, 'a block at 19 minutes ends when its problems are done');
+  /* Yan, 12/21/2026: a block never changes size while she works; going fast makes the next block bigger instead */
+  ok(!('blockStretch' in E), 'nothing re-plans a block while she works');
+  const h2 = blank(); h2.now = head; h2.bhist = []; const gA = E.blockGoal(h2), quick = { t0: 40, goal: gA, goal0: gA, n: gA, el: 0.4 * gA * E.pracSec(head) * 1000, exp: gA * E.pracSec(head) * 1000 };
+  E.blockPace(h2, quick); h2.bhist.push(quick); ok(quick.goal === gA && E.blockGoal(h2) > gA * 1.4, 'a fast block keeps its size and the next one is bigger (' + gA + ' then ' + E.blockGoal(h2) + ')');
 }
 /* 10. an assessment block is never cut off by the clock: it ends when its parts are done */
 {
@@ -324,10 +324,7 @@ const rb = E.report(blank(), 4); ok(rb.confidence === 'none' && rb.trend.length 
   eq([E.bminOf(mk(2)), E.bminOf(mk(90)), E.bminOf(mk(null)), E.bminOf({ pset: { bmin: 'x' } }), E.bminOf(mk(33))], [5, 60, 20, 20, 33], 'the setting is held to 5 to 60 minutes');
   const paperId = ORDER.find(id => S[id].paper && S[id].s !== 'story'), hp = mk(5); C.LIST.forEach(c => { if (ORDER.indexOf(c.id) < ORDER.indexOf(paperId)) E.master(hp, c.id, 1); }); hp.now = paperId; hp.ppace = 3; hp.bhist = [];
   ok(E.blockGoal(hp) === E.GOAL_MIN, 'a 5-minute block on a written method for a slow kid is ' + E.GOAL_MIN + ' problems, not 6');
-  const fast = mk(60); const b = { goal: 100, bmin: 60, n: 10, el: 10 * 15000, exp: 10 * E.pracSec(head) * 1000 }; E.blockStretch(fast, b);
-  ok(b.goal > 80 && b.goal <= 240, 'a 60-minute block can stretch past 80 problems (' + b.goal + ')');
-  const b5 = { goal: 6, bmin: 5, n: 6, el: 4.5 * 60000, exp: 6 * E.pracSec(head) * 1000 }; ok(E.blockStretch(mk(60), b5) === 0, 'a block keeps the minutes it was planned at: a 5-minute block does not stretch to the new 60');
-  const b20 = { goal: 20, n: 8, el: 8 * 15000, exp: 8 * E.pracSec(head) * 1000 }; E.blockStretch(mk(), b20); ok(b20.goal <= 80, 'a block from before the setting is 20 minutes');
+  const fast = mk(60); fast.ppace = 0.3; const gF = E.blockGoal(fast); ok(gF > 80 && gF <= E.goalMax(60 * 60000), 'a 60-minute block for a fast kid is planned past 80 problems (' + gF + ')');
   eq(E.BLOCK_MS, 20 * 60000, 'assessment blocks stay planned at about 20 minutes');
 }
 /* tailoring: a per-kid profile (p.tune), held to its limits, that turns a few knobs and never decides mastery */

@@ -232,12 +232,12 @@ Calibration is constant (Yan, 11/24/2026, after Riley's blocks ended in about 7 
 is the real time from its start to her last answer, lesson screens, feedback and help lessons included, with any gap
 over 3 minutes counted as 3 (a walk-away is not her pace). Her pace is that time over an average kid's time for the
 same problems, taken from her last 5 blocks with the newest counting most (`COACH.calPace`; blocks from before 11/24
-are read from their saved problems). At the end of every round, `COACH.blockStretch` re-plans the block from how it is
-going: when she is working faster than planned it adds problems so the block still fills its planned minutes (`grew`,
-`goal0` keeps the plan). It never takes problems away, so a block that ran long, because the concept was hard or she
+are read from their saved problems). A block keeps the number of problems it started with (Yan, 12/21/2026: "just
+alter the length of questions for the next block instead of doing it in real time"; until then a block going fast
+grew at the end of a round, so the problems-left count jumped up, Charlie 33 to 73 and Riley 20 to 58 that morning).
+A block she went through fast makes the next block bigger; one that ran long, because the concept was hard or she
 needed break-downs, hints or a help lesson, makes the next block smaller, and a harder concept (written methods, word
 problems) gets fewer problems. The parent view lists her last blocks in minutes. Finished blocks are kept in `bhist`.
-Browser tests set `window.__mwNoStretch` (instant test answers would always stretch) except in the stretch check.
 
 What the block does next depends on how the kid is doing:
 
@@ -794,6 +794,7 @@ tests or tools have no number of their own.
 | 15.0 | 12/18 | 874ee65 | Patrick's account |
 | 16.0 | 12/18 | daf3bdf | Football Stadium world (live now) |
 | 16.1 | 12/19 | af4cb36 | Answer-key and phone sweep; the number itself added 12/21 (not live yet) |
+| 16.2 | 12/21 | | A block keeps its size while she works; a fast block makes the next one bigger (not live yet) |
 
 ## Planned, not built yet
 

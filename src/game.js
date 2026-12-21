@@ -943,8 +943,8 @@ function finishRound(early){const p=P(),k=lookOf(player);if(!RD)return;clearTime
     /* kept for the results at the end of the block: the best streak, the treats earned and the tricky spots found */
     bk.bs=Math.max(bk.bs|0,R0.bestStreak|0);bk.earn=(bk.earn|0)+(R0.earned|0);Object.keys(R0.missed||{}).forEach(id=>{const L=bk.spots||(bk.spots=[]);if(!L.includes(id))L.push(id)});
     if(R0.masteredNow)(R0.refresh?bk.refreshed:bk.mastered).push(R0.masteredNow);
-    /* constant calibration: going faster than planned adds problems so the block still runs about 20 minutes */
-    if(!window.__mwNoStretch)CO.blockStretch(p,bk);bk.t=Date.now();
+    /* a block keeps the size it started with (Yan, 12/21/2026); her pace sizes the next one when this one ends */
+    bk.t=Date.now();
     if(bk.goal&&bk.n>=bk.goal){bk.done=true;bEnd=true;CO.blockPace(p,bk);bk.next=CO.blockGoal(p);tutFromBlock(p,bk);
       blkArchive(p,bk)}}
   RD=null;LAST=R0;endRound();persist();
