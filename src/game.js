@@ -326,6 +326,10 @@ const probs=n=>n+' problem'+(n===1?'':'s');
 const doneToday=p=>!!(p.blk&&p.blk.done&&p.blk.day===CO.dayKey(Date.now()))
 /* which tiles in Up next were done today (Yan, 12/24/2026): a practice block finished, a review mix finished (counted
    in the day's log, which the save service merges across devices), a times-tables or long-division session finished */
+/* when she last finished a whole practice block (Yan, 12/24/2026): a block stopped part way does not count */
+function lastFullBlock(p){let t=0;for(const b of p.bhist||[])if(b&&!b.partial&&+b.t>t)t=+b.t;if(p.blk&&p.blk.done&&+p.blk.t>t)t=+p.blk.t;return t}
+function dayWord(t){const k=CO.dayKey(t);if(k===CO.dayKey(Date.now()))return 'today';if(k===CO.dayKey(Date.now()-864e5))return 'yesterday';
+  return new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
 function tilesDone(p){const today=CO.dayKey(Date.now()),on=t=>!!t&&CO.dayKey(t)===today,h=d=>d&&Array.isArray(d.h)?d.h:[];
   return {block:doneToday(p)||(p.bhist||[]).some(b=>b&&!b.partial&&on(b.t)),review:((p.log||{})[today]||{}).rv>0,tt:h(p.tt).some(x=>on(x.t)),ld:h(p.ld).some(x=>on(x.t))}};
 function startBlock(){Snd.init();if(tutPending(P())){startTut();return}const p=P(),b=ensureBlock();if(tutPending(p)){startTut();return}const nx=CO.blockNext(p,b);b.justMastered=false;
@@ -399,6 +403,7 @@ function renderHub(){const p=P(),k=lookOf(player),mc=CO.masteredCount(p),lv=scen
   $('#reviewSub').textContent='10 problems from concepts you have mastered, with extra practice on tricky spots';
   {const d=p.ld&&p.ld.h&&p.ld.h.length?p.ld:null;$('#ldSub').textContent=d?`${LD_ST[d.un].t} · ${LD_LV[d.lv].toLowerCase()}`:'Step by step, with help that fades as you get it'}
   {const fast=ttFastCount(p);$('#ttSub').textContent=fast?`Facts and pyramids, 1 × 1 to 10 × 10 · ${fast} of 55 facts fast`:'Facts from 1 × 1 to 10 × 10, and multiplication pyramids'}
+  {const t=lastFullBlock(p),el=$('#nextLast');el.hidden=!t;el.textContent=t?'Last full block: '+dayWord(t):''}
   {const D=tilesDone(p);$('#nextDone').hidden=!D.block;$('#reviewDone').hidden=!D.review;$('#ttDone').hidden=!D.tt;$('#ldDone').hidden=!D.ld}
   $('#sumLine').textContent=`${mc} of ${CO.ORDER.length} concepts mastered, from 2nd to 12th grade`;
   /* tricky spots */

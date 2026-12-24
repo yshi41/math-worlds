@@ -539,6 +539,16 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
       pl.log[key] = Object.assign(pl.log[key] || { n: 0, ok: 0, ms: 0 }, { rv: 1 }); window.__mw.openHub(); }, ago);
     await set(2 * 864e5); check(await tiles() === 'truefalsefalsefalse', 'times tables, long division and a review mix from two days ago do not count as today');
     await set(0); check(await tiles() === 'truetruetruetrue', 'a review mix, times tables and long division done today each show Done today'); }
+  /* Yan, 12/24/2026: the practice tile says when she last finished a whole block; a block stopped part way does not count */
+  { const last = () => ev(p, () => { const e = document.querySelector('#nextLast'); return e.hidden ? null : e.textContent; });
+    check(await last() === 'Last full block: today', 'the practice tile says the last full block was today (' + await last() + ')');
+    const keep = await ev(p, () => { const pl = window.__mw.saves.riley, k = { bhist: pl.bhist, blk: pl.blk }; window.__keep = k; const d = Date.now() - 3 * 864e5, d2 = Date.now() - 864e5;
+      pl.blk = null; pl.bhist = [{ t0: d - 6e5, t: d, n: 20, goal: 20, next: 20 }, { t0: d2 - 6e5, t: d2, n: 5, goal: 20, partial: 1 }]; window.__mw.openHub();
+      return new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); });
+    check(await last() === 'Last full block: ' + keep, 'a block stopped part way yesterday does not count: it shows the last whole one (' + await last() + ')');
+    await ev(p, () => { const pl = window.__mw.saves.riley; pl.bhist = []; pl.blk = null; window.__mw.openHub(); });
+    check(await last() === null, 'no date when she has never finished a block');
+    await ev(p, () => { const pl = window.__mw.saves.riley; pl.bhist = window.__keep.bhist; pl.blk = window.__keep.blk; window.__mw.openHub(); }); }
   /* Yan, 12/21/2026: a block going faster than planned keeps its size; the next block is planned bigger */
   { await ev(p, () => { window.__mw.saves.riley.blk = null; }); await ev(p, () => window.__mw.startBlock()); await wait(200);
     await ev(p, () => { const b = window.__mw.blk; b.goal = b.n + 4; b.goal0 = b.goal; });

@@ -6,7 +6,7 @@
 <title>Math Worlds</title>
 <meta name="theme-color" content="#9BDCE0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%239BDCE0%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Arial%20Rounded%20MT%20Bold%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2234%22%20text-anchor%3D%22middle%22%20fill%3D%22%23E8809B%22%3E%2B%E2%88%92%3C%2Ftext%3E%3C%2Fsvg%3E">
-<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-24 22:55';</script>
+<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-24 23:09';</script>
 <style>:root{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#CFF0F1;color:#173A42}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -463,6 +463,7 @@ body{overflow:auto;min-height:100%}
 .next-btn small,.btn small{font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;opacity:.92}
 .btn-col{display:grid;gap:2px;text-align:left;width:100%}
 /* Yan, 12/24/2026: each tile in Up next shows when it was done today */
+.last-blk{font-weight:800!important;opacity:1!important}
 .done-tag{justify-self:start;margin-top:4px;padding:2px 9px;border-radius:999px;background:#fff;color:#1f7a4d;font:800 .78rem 'Nunito',sans-serif;line-height:1.4;box-shadow:0 0 0 1.5px #1f7a4d}
 .sum-line{color:var(--ink-soft);font-weight:800;font-size:.9rem;margin:0}
 /* placement check card */
@@ -20169,7 +20170,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
       </div>
       <div class="card next-card">
         <h3>Up next</h3>
-        <button id="nextBtn" class="btn btn-good btn-big next-btn" type="button"><b id="nextTitle">Lesson</b><small id="nextSub"></small><span id="nextDone" class="done-tag" hidden>✓ Done today</span></button>
+        <button id="nextBtn" class="btn btn-good btn-big next-btn" type="button"><b id="nextTitle">Lesson</b><small id="nextSub"></small><small id="nextLast" class="last-blk" hidden></small><span id="nextDone" class="done-tag" hidden>✓ Done today</span></button>
         <button id="reviewBtn" class="btn btn-sky btn-big btn-col" type="button"><b>Review mix</b><small id="reviewSub">10 problems from what you know, with extra practice on tricky spots</small><span id="reviewDone" class="done-tag" hidden>✓ Done today</span></button>
         <button id="ttBtn" class="btn btn-big btn-col" type="button"><b>Times tables</b><small id="ttSub">Facts from 1 × 1 to 10 × 10, and multiplication pyramids</small><span id="ttDone" class="done-tag" hidden>✓ Done today</span></button>
         <button id="ldBtn" class="btn btn-big btn-col" type="button"><b>Long division</b><small id="ldSub">Step by step, with help that fades as you get it</small><span id="ldDone" class="done-tag" hidden>✓ Done today</span></button>
@@ -20201,7 +20202,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
     <div class="topbar2"><button id="pvBack" class="btn btn-ghost btn-sm" type="button">Players</button><div class="brand">Parent view</div><button id="pvPrint" class="btn btn-ghost btn-sm" type="button">Print</button></div>
     <div id="pvTabs" class="toggles pv-tabs" role="group" aria-label="Choose a child"></div>
     <div id="pvBody" class="pv-body"></div>
-    <p class="pv-ver">Math Worlds version 16.3</p>
+    <p class="pv-ver">Math Worlds version 16.4</p>
   </section>
 
   <section id="review" class="screen" hidden>
@@ -20729,6 +20730,10 @@ const probs=n=>n+' problem'+(n===1?'':'s');
 const doneToday=p=>!!(p.blk&&p.blk.done&&p.blk.day===CO.dayKey(Date.now()))
 /* which tiles in Up next were done today (Yan, 12/24/2026): a practice block finished, a review mix finished (counted
    in the day's log, which the save service merges across devices), a times-tables or long-division session finished */
+/* when she last finished a whole practice block (Yan, 12/24/2026): a block stopped part way does not count */
+function lastFullBlock(p){let t=0;for(const b of p.bhist||[])if(b&&!b.partial&&+b.t>t)t=+b.t;if(p.blk&&p.blk.done&&+p.blk.t>t)t=+p.blk.t;return t}
+function dayWord(t){const k=CO.dayKey(t);if(k===CO.dayKey(Date.now()))return 'today';if(k===CO.dayKey(Date.now()-864e5))return 'yesterday';
+  return new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
 function tilesDone(p){const today=CO.dayKey(Date.now()),on=t=>!!t&&CO.dayKey(t)===today,h=d=>d&&Array.isArray(d.h)?d.h:[];
   return {block:doneToday(p)||(p.bhist||[]).some(b=>b&&!b.partial&&on(b.t)),review:((p.log||{})[today]||{}).rv>0,tt:h(p.tt).some(x=>on(x.t)),ld:h(p.ld).some(x=>on(x.t))}};
 function startBlock(){Snd.init();if(tutPending(P())){startTut();return}const p=P(),b=ensureBlock();if(tutPending(p)){startTut();return}const nx=CO.blockNext(p,b);b.justMastered=false;
@@ -20802,6 +20807,7 @@ function renderHub(){const p=P(),k=lookOf(player),mc=CO.masteredCount(p),lv=scen
   $('#reviewSub').textContent='10 problems from concepts you have mastered, with extra practice on tricky spots';
   {const d=p.ld&&p.ld.h&&p.ld.h.length?p.ld:null;$('#ldSub').textContent=d?`${LD_ST[d.un].t} · ${LD_LV[d.lv].toLowerCase()}`:'Step by step, with help that fades as you get it'}
   {const fast=ttFastCount(p);$('#ttSub').textContent=fast?`Facts and pyramids, 1 × 1 to 10 × 10 · ${fast} of 55 facts fast`:'Facts from 1 × 1 to 10 × 10, and multiplication pyramids'}
+  {const t=lastFullBlock(p),el=$('#nextLast');el.hidden=!t;el.textContent=t?'Last full block: '+dayWord(t):''}
   {const D=tilesDone(p);$('#nextDone').hidden=!D.block;$('#reviewDone').hidden=!D.review;$('#ttDone').hidden=!D.tt;$('#ldDone').hidden=!D.ld}
   $('#sumLine').textContent=`${mc} of ${CO.ORDER.length} concepts mastered, from 2nd to 12th grade`;
   /* tricky spots */

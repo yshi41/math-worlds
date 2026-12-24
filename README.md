@@ -222,7 +222,10 @@ all, so long blocks never push a save past the save service's 200 KB (every bloc
 **Done today** (Yan, 12/24/2026: "the tiles should have an indicator if it has been done that day"). Each tile in Up
 next on the map gets a small green "✓ Done today" tag, per kid, until midnight her time: Today's practice when a block
 was finished today, Review mix when a review mix was finished (not stopped) today, Times tables and Long division when
-a session of either was finished today (`tilesDone`). A finished review mix is counted as `rv` in the day's log, which
+a session of either was finished today (`tilesDone`). The Today's practice tile also says when she last finished a
+whole block (Yan, 12/24/2026: "Put the last date that the kid finished an actual block"): "Last full block: today",
+"yesterday" or "Tue, Dec 22" (`lastFullBlock`). A block stopped part way does not count (every saved block is marked
+`partial` or not), and with no finished block it says nothing. A finished review mix is counted as `rv` in the day's log, which
 the save service already merges across devices, so the worker did not change.
 
 A block runs straight through (11/23/2026). The end of a round or of a concept is not a stop: when a concept is
@@ -802,7 +805,8 @@ tests or tools have no number of their own.
 | 16.0 | 12/18 | daf3bdf | Football Stadium world (live now) |
 | 16.1 | 12/19 | af4cb36 | Answer-key and phone sweep; the number itself added 12/21 (not live yet) |
 | 16.2 | 12/21 | 075d505 | A block keeps its size while she works; a fast block makes the next one bigger (not live yet) |
-| 16.3 | 12/24 | | "✓ Done today" on each tile in Up next (not live yet) |
+| 16.3 | 12/24 | 3c8b531 | "✓ Done today" on each tile in Up next (not live yet) |
+| 16.4 | 12/24 | | "Last full block" date on the Today's practice tile (not live yet) |
 
 ## Planned, not built yet
 
