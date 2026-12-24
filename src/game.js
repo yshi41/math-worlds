@@ -323,7 +323,11 @@ function blkArchive(p,bk,partial){if(!bk||!bk.t0||!(bk.n|0))return;const e={t0:b
   let rows=0;for(let i=L.length-1;i>=0;i--){const x=L[i];if(!Array.isArray(x.q))continue;if(L.length-i>15||rows+x.q.length>1500)delete x.q;else rows+=x.q.length}p.bhist=L}
 function blkAdd(ms,n,ok,capMs,exp){const b=blkLive(P());if(!b)return;const now=Date.now();b.el=(b.el||0)+clamp(now-(b.t||now),0,capMs||CO.GAP_MS);b.ms+=clamp(ms,0,capMs||BLK_CAP);b.exp=(b.exp||0)+(exp||0);b.n+=n|0;b.ok+=ok|0;b.t=Date.now()}
 const probs=n=>n+' problem'+(n===1?'':'s');
-const doneToday=p=>!!(p.blk&&p.blk.done&&p.blk.day===CO.dayKey(Date.now()));
+const doneToday=p=>!!(p.blk&&p.blk.done&&p.blk.day===CO.dayKey(Date.now()))
+/* which tiles in Up next were done today (Yan, 12/24/2026): a practice block finished, a review mix finished (counted
+   in the day's log, which the save service merges across devices), a times-tables or long-division session finished */
+function tilesDone(p){const today=CO.dayKey(Date.now()),on=t=>!!t&&CO.dayKey(t)===today,h=d=>d&&Array.isArray(d.h)?d.h:[];
+  return {block:doneToday(p)||(p.bhist||[]).some(b=>b&&!b.partial&&on(b.t)),review:((p.log||{})[today]||{}).rv>0,tt:h(p.tt).some(x=>on(x.t)),ld:h(p.ld).some(x=>on(x.t))}};
 function startBlock(){Snd.init();if(tutPending(P())){startTut();return}const p=P(),b=ensureBlock();if(tutPending(p)){startTut();return}const nx=CO.blockNext(p,b);b.justMastered=false;
   if(nx.kind==='audit'){if(nx.focus)b.fc.push(nx.focus);b.early=(b.early|0)+(nx.early|0);startAudit(nx.ids,nx.focus);return}
   if(nx.kind==='warm'){b.warmed=1;startWarm(nx.items);return}
@@ -395,6 +399,7 @@ function renderHub(){const p=P(),k=lookOf(player),mc=CO.masteredCount(p),lv=scen
   $('#reviewSub').textContent='10 problems from concepts you have mastered, with extra practice on tricky spots';
   {const d=p.ld&&p.ld.h&&p.ld.h.length?p.ld:null;$('#ldSub').textContent=d?`${LD_ST[d.un].t} · ${LD_LV[d.lv].toLowerCase()}`:'Step by step, with help that fades as you get it'}
   {const fast=ttFastCount(p);$('#ttSub').textContent=fast?`Facts and pyramids, 1 × 1 to 10 × 10 · ${fast} of 55 facts fast`:'Facts from 1 × 1 to 10 × 10, and multiplication pyramids'}
+  {const D=tilesDone(p);$('#nextDone').hidden=!D.block;$('#reviewDone').hidden=!D.review;$('#ttDone').hidden=!D.tt;$('#ldDone').hidden=!D.ld}
   $('#sumLine').textContent=`${mc} of ${CO.ORDER.length} concepts mastered, from 2nd to 12th grade`;
   /* tricky spots */
   const sp=$('#spots'),ml=mistList(p).slice(0,5);sp.innerHTML='';
@@ -911,7 +916,7 @@ function finishRound(early){const p=P(),k=lookOf(player);if(!RD)return;clearTime
       note=(R0.lvUps?`You reached level ${lv+1} of 3. `:`You're on level ${lv+1} of 3. `)+'Get 3 right in a row, first try, to go up. Finish level 3 to master it.'}}
   else if(R0.kind==='test'){const id=R0.skill;sub='Test out: '+conceptName(id);
     if(!early&&R0.testRight>=5){CO.master(p,id);CO.cs(p,id).to=1;title='Tested out!';starsShown=3;note=`“${conceptName(id)}” is mastered.`}else{title=ST[2];note=early?'Stopped early. Try again any time.':'Not this time. All 5 need to be right on the first try, with no hints.'}}
-  else if(R0.kind==='review'){sub='Review mix';p.games++}
+  else if(R0.kind==='review'){sub='Review mix';p.games++;if(!early){const lg=p.log[CO.dayKey(Date.now())]||(p.log[CO.dayKey(Date.now())]={n:0,ok:0,ms:0});lg.rv=(lg.rv|0)+1}}
   else if(R0.kind==='warm'){sub='Warm-up';note=`${R0.right} of ${R0.mainDone} warm-up problems right the first time.`}
   else if(R0.kind==='audit'){sub='Memory check';const lg=p.log[CO.dayKey(Date.now())]||(p.log[CO.dayKey(Date.now())]={n:0,ok:0,ms:0});
     /* a check answered faster than anyone can read it (under 7 s a problem on average) was tapped through: it does not

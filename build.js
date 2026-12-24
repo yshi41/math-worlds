@@ -6,7 +6,7 @@ const D = __dirname, SW = path.join(D, '..', 'spelling-worlds');
 const WORKER = 'https://math-worlds-saves.yshi41.workers.dev';
 /* the version number (Yan, 12/21/2026): a big new feature adds 1.0, a fix or smaller change adds 0.1 (14.9 then 15.0).
    Bump it with every change to the page and add a line to the README's Versions list. */
-const VERSION = '16.2';
+const VERSION = '16.3';
 const BUILD = new Date().toISOString().slice(0, 16).replace('T', ' ');
 const src = cp.execSync('git show HEAD:index.html', { cwd: SW, maxBuffer: 1 << 26 }).toString();
 const L = src.split(/\r?\n/);

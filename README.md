@@ -219,6 +219,12 @@ summary that says how big the next block will be. Another block can be started f
 online save. A block keeps up to 300 problems, and the block history keeps the problems of the newest blocks, 1500 in
 all, so long blocks never push a save past the save service's 200 KB (every block is also in the block archive).
 
+**Done today** (Yan, 12/24/2026: "the tiles should have an indicator if it has been done that day"). Each tile in Up
+next on the map gets a small green "✓ Done today" tag, per kid, until midnight her time: Today's practice when a block
+was finished today, Review mix when a review mix was finished (not stopped) today, Times tables and Long division when
+a session of either was finished today (`tilesDone`). A finished review mix is counted as `rv` in the day's log, which
+the save service already merges across devices, so the worker did not change.
+
 A block runs straight through (11/23/2026). The end of a round or of a concept is not a stop: when a concept is
 mastered its last problem says so ("Concept mastered", confetti, the button reads **Keep going**) and the next thing
 starts at once, whether more of the same concept, the next concept (a new one still opens on its short lesson), or a
@@ -794,7 +800,8 @@ tests or tools have no number of their own.
 | 15.0 | 12/18 | 874ee65 | Patrick's account |
 | 16.0 | 12/18 | daf3bdf | Football Stadium world (live now) |
 | 16.1 | 12/19 | af4cb36 | Answer-key and phone sweep; the number itself added 12/21 (not live yet) |
-| 16.2 | 12/21 | | A block keeps its size while she works; a fast block makes the next one bigger (not live yet) |
+| 16.2 | 12/21 | 075d505 | A block keeps its size while she works; a fast block makes the next one bigger (not live yet) |
+| 16.3 | 12/24 | | "✓ Done today" on each tile in Up next (not live yet) |
 
 ## Planned, not built yet
 

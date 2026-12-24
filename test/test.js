@@ -530,6 +530,15 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
   check(m14.store.riley.state.cs[ids14[2]].lx > 0, 'the slipped concept is saved online');
   await ev(p, () => document.querySelector('#hubBtn').click()); await wait(150);
   check(await ev(p, () => /done/.test(document.querySelector('#nextTitle').textContent) && document.querySelectorAll('#map .chip.lapsed').length >= 1), 'the map says today is done and marks what slipped');
+  /* Yan, 12/24/2026: each tile in Up next shows when it was done today */
+  { const tiles = () => ev(p, () => ['nextDone', 'reviewDone', 'ttDone', 'ldDone'].map(id => !document.querySelector('#' + id).hidden).join(''));
+    check(await tiles() === 'truefalsefalsefalse', 'only the practice tile says Done today after today\u2019s block (' + await tiles() + ')');
+    const set = ago => ev(p, a => { const pl = window.__mw.saves.riley, t = Date.now() - a; pl.tt = pl.tt || { f: {}, h: [] }; pl.tt.h = [{ t, tabs: [2], n: 10, ok: 10, ms: 60000 }];
+      pl.ld = Object.assign({ t: 0, un: 0, lv: 1, cs: 0 }, pl.ld || {}, { h: [{ t, st: 0, n: 3, clean: 3, ms: 60000, miss: {}, lv0: 1, lv1: 1 }] });
+      const d = new Date(t), key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      pl.log[key] = Object.assign(pl.log[key] || { n: 0, ok: 0, ms: 0 }, { rv: 1 }); window.__mw.openHub(); }, ago);
+    await set(2 * 864e5); check(await tiles() === 'truefalsefalsefalse', 'times tables, long division and a review mix from two days ago do not count as today');
+    await set(0); check(await tiles() === 'truetruetruetrue', 'a review mix, times tables and long division done today each show Done today'); }
   /* Yan, 12/21/2026: a block going faster than planned keeps its size; the next block is planned bigger */
   { await ev(p, () => { window.__mw.saves.riley.blk = null; }); await ev(p, () => window.__mw.startBlock()); await wait(200);
     await ev(p, () => { const b = window.__mw.blk; b.goal = b.n + 4; b.goal0 = b.goal; });

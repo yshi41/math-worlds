@@ -55,6 +55,8 @@ body{overflow:auto;min-height:100%}
 .next-btn b{font-size:1.35rem}
 .next-btn small,.btn small{font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;opacity:.92}
 .btn-col{display:grid;gap:2px;text-align:left;width:100%}
+/* Yan, 12/24/2026: each tile in Up next shows when it was done today */
+.done-tag{justify-self:start;margin-top:4px;padding:2px 9px;border-radius:999px;background:#fff;color:#1f7a4d;font:800 .78rem 'Nunito',sans-serif;line-height:1.4;box-shadow:0 0 0 1.5px #1f7a4d}
 .sum-line{color:var(--ink-soft);font-weight:800;font-size:.9rem;margin:0}
 /* placement check card */
 .pre-card{border:3px solid var(--accent);display:grid;gap:10px}
@@ -970,10 +972,10 @@ g[data-tip]:hover .pv-bar{opacity:.8}
       </div>
       <div class="card next-card">
         <h3>Up next</h3>
-        <button id="nextBtn" class="btn btn-good btn-big next-btn" type="button"><b id="nextTitle">Lesson</b><small id="nextSub"></small></button>
-        <button id="reviewBtn" class="btn btn-sky btn-big btn-col" type="button"><b>Review mix</b><small id="reviewSub">10 problems from what you know, with extra practice on tricky spots</small></button>
-        <button id="ttBtn" class="btn btn-big btn-col" type="button"><b>Times tables</b><small id="ttSub">Facts from 1 × 1 to 10 × 10, and multiplication pyramids</small></button>
-        <button id="ldBtn" class="btn btn-big btn-col" type="button"><b>Long division</b><small id="ldSub">Step by step, with help that fades as you get it</small></button>
+        <button id="nextBtn" class="btn btn-good btn-big next-btn" type="button"><b id="nextTitle">Lesson</b><small id="nextSub"></small><span id="nextDone" class="done-tag" hidden>✓ Done today</span></button>
+        <button id="reviewBtn" class="btn btn-sky btn-big btn-col" type="button"><b>Review mix</b><small id="reviewSub">10 problems from what you know, with extra practice on tricky spots</small><span id="reviewDone" class="done-tag" hidden>✓ Done today</span></button>
+        <button id="ttBtn" class="btn btn-big btn-col" type="button"><b>Times tables</b><small id="ttSub">Facts from 1 × 1 to 10 × 10, and multiplication pyramids</small><span id="ttDone" class="done-tag" hidden>✓ Done today</span></button>
+        <button id="ldBtn" class="btn btn-big btn-col" type="button"><b>Long division</b><small id="ldSub">Step by step, with help that fades as you get it</small><span id="ldDone" class="done-tag" hidden>✓ Done today</span></button>
         <p id="sumLine" class="sum-line"></p>
         <p class="paper-note">✎ Keep a pencil and paper next to you. Work each problem out, then type the answer.</p>
       </div>
