@@ -128,3 +128,46 @@ export function lowersProgress(next, cur) {
   for (const id of (Array.isArray(cur.owned) ? cur.owned : [])) if (!owned.includes(id)) return true;
   return false;
 }
+
+/* ---------- the parent PIN (Yan, 12/24/2026) ----------
+   The Parent view's changes need the parent PIN. The service keeps only a hash of it, the worker secret
+   PARENT_PIN_HASH (sha256 hex of PIN_SALT + the PIN), set by tools/set-parent-pin.ps1 with the Cloudflare token, so
+   nobody can set it from the site. Typing the PIN gets an unlock that lasts UNLOCK_MS, signed with that hash; a save
+   without a good unlock keeps the stored copy's parent-only fields (keepParent). */
+export const PIN_SALT = 'math-worlds-parent:';
+export const UNLOCK_MS = 2 * 3600 * 1000;
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const enc = s => new TextEncoder().encode(s);
+export function sameText(a, b) {
+  a = String(a); b = String(b); let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0);
+  return d === 0;
+}
+export async function pinHash(pin) { return hex(await crypto.subtle.digest('SHA-256', enc(PIN_SALT + String(pin)))); }
+async function sign(key, msg) {
+  const k = await crypto.subtle.importKey('raw', enc(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', k, enc(msg)));
+}
+export async function makeUnlock(key, now) { const exp = now + UNLOCK_MS; return { tok: exp + '.' + await sign(key, 'parent:' + exp), exp }; }
+export async function unlockOK(key, tok, now) {
+  if (!key || typeof tok !== 'string' || tok.length > 200) return false;
+  const [e, sig] = tok.split('.'), exp = Number(e);
+  if (!sig || !Number.isFinite(exp) || exp < now || exp > now + UNLOCK_MS + 60000) return false;
+  return sameText(sig, await sign(key, 'parent:' + exp));
+}
+/* the parent-only parts of a save: block length and tailoring pause (pset), a parent's undo of tailoring (tune by
+   parent), an assessment a parent started (pre by parent, known by its start time t0), and the reset. Without an
+   unlock the stored copy's values are kept; a reset is refused. Older assessments without t0 carry on as before. */
+const sameJ = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+export function keepParent(next, cur) {
+  cur = isObj(cur) ? cur : {};
+  if (resetT(next) > resetT(cur)) return { refuse: true, fields: ['reset'], state: next };
+  const out = next, fields = [];
+  const put = k => { if (k in cur) out[k] = clone(cur[k]); else delete out[k]; fields.push(k); };
+  if (!sameJ(next.pset, cur.pset)) put('pset');
+  const nt = isObj(next.tune) ? next.tune : null, ct = isObj(cur.tune) ? cur.tune : null;
+  if (nt && nt.by === 'parent' && !(ct && ct.by === 'parent' && num(ct.t) === num(nt.t))) put('tune');
+  const np = isObj(next.pre) ? next.pre : null, cp = isObj(cur.pre) ? cur.pre : null;
+  if (np && np.by === 'parent' && !(cp && cp.by === 'parent' && num(cp.t0) === num(np.t0))) put('pre');
+  return { refuse: false, fields, state: out };
+}

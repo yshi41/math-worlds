@@ -4,6 +4,10 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const D = __dirname, SW = path.join(D, '..', 'spelling-worlds');
 const WORKER = 'https://math-worlds-saves.yshi41.workers.dev';
+/* the version number (Yan, 12/21/2026), by YChat's rules (Yan, 12/24/2026: the same rules in every app he makes): a minor
+   update (a fix, an improvement to something the game already does) adds to the number after the point; a major feature
+   raises the number before it. 16.5, the parent PIN, went live on top of 16.0 while 16.1 to 16.4 waited for review. */
+const VERSION = '16.5';
 const BUILD = new Date().toISOString().slice(0, 16).replace('T', ' ');
 const src = cp.execSync('git show HEAD:index.html', { cwd: SW, maxBuffer: 1 << 26 }).toString();
 const L = src.split(/\r?\n/);
@@ -18,7 +22,7 @@ const read = f => fs.readFileSync(path.join(D, 'src', f), 'utf8');
 const conceptFiles = fs.readdirSync(path.join(D, 'src', 'concepts')).filter(f => /\.js$/.test(f)).sort();
 const curriculum = [read('core.js')].concat(conceptFiles.map(f => read(path.join('concepts', f)))).join(String.fromCharCode(10));
 let body = read('template.html');
-body = body.replace('/*@@SW_CSS@@*/', () => css).replace('/*@@SW_JS@@*/', () => js).replace('/*@@CURRICULUM_JS@@*/', () => curriculum).replace('/*@@COACH_JS@@*/', () => read('engine.js')).replace('/*@@GAME_JS@@*/', () => read('game.js'));
+body = body.replace('/*@@SW_CSS@@*/', () => css).replace('/*@@SW_JS@@*/', () => js).replace('/*@@CURRICULUM_JS@@*/', () => curriculum).replace('/*@@COACH_JS@@*/', () => read('engine.js')).replace('/*@@GAME_JS@@*/', () => read('game.js')).replace('@@VERSION@@', () => VERSION);
 for (const m of body.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
 if (/localStorage|sessionStorage|indexedDB/.test(body)) throw new Error('browser storage must never be used: progress lives only on the save service');
 const title = (body.match(/<title>.*?<\/title>/) || [''])[0];
@@ -29,5 +33,5 @@ const pages = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">
   + '<style>:root{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#CFF0F1;color:#173A42}img{max-width:100%}[hidden]{display:none!important}</style>\n</head>\n<body>\n' + pagesBody + '\n</body>\n</html>\n';
 fs.writeFileSync(path.join(D, 'index.html'), pages);
 /* the page checks this to pick up a newer build by itself */
-fs.writeFileSync(path.join(D, 'version.json'), JSON.stringify({ build: BUILD }) + String.fromCharCode(10));
-console.log('index.html', pages.length, 'bytes, build', BUILD);
+fs.writeFileSync(path.join(D, 'version.json'), JSON.stringify({ version: VERSION, build: BUILD }) + String.fromCharCode(10));
+console.log('index.html', pages.length, 'bytes, version', VERSION, 'build', BUILD);

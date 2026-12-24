@@ -88,5 +88,23 @@ const assert = require('assert');
     ok(mergeState({ cur: 1, ld: lB }, { cur: 1, ld: lA }, { cur: 1 }).ld.un === 3, 'long division: the newer copy from the other device wins');
     ok(mergeState({ cur: 1, ld: lA }, { cur: 1, ld: lB }, { cur: 1 }).ld.t === 500, 'long division: the newer copy from this page wins');
     ok(mergeState({ cur: 1 }, { cur: 1, ld: lA }, { cur: 1 }).ld.un === 3, 'long division: kept when this page never had it'); }
+  /* the parent PIN (Yan, 12/24/2026) */
+  { const L = await import('../worker/src/logic.mjs'), key = await L.pinHash('5791'), now = 1e12;
+    ok(key.length === 64 && key !== await L.pinHash('5790'), 'the PIN is kept as a hash');
+    const u = await L.makeUnlock(key, now);
+    ok(await L.unlockOK(key, u.tok, now + 1000), 'an unlock works');
+    ok(!(await L.unlockOK(key, u.tok, now + L.UNLOCK_MS + 1)), 'an unlock runs out after 2 hours');
+    ok(!(await L.unlockOK(await L.pinHash('0000'), u.tok, now + 1000)), 'an unlock from another PIN does not work');
+    ok(!(await L.unlockOK(key, (now + 99 * L.UNLOCK_MS) + '.' + u.tok.split('.')[1], now)), 'an unlock cannot be stretched');
+    ok(!(await L.unlockOK(key, undefined, now)) && !(await L.unlockOK(null, u.tok, now)), 'no unlock, or no PIN set: locked');
+    const cur = { pset: { bmin: 20, t: 5 }, tune: { by: 'skill', t: 7 }, pre: { by: 'parent', t: 9, t0: 8, done: false }, cs: {}, cur: 3 };
+    let g = L.keepParent({ pset: { bmin: 60, t: 6 }, tune: { by: 'parent', t: 9 }, pre: { by: 'parent', t: 10, t0: 10 }, cs: {}, cur: 4 }, cur);
+    ok(!g.refuse && g.state.pset.bmin === 20 && g.state.tune.by === 'skill' && g.state.pre.t0 === 8 && g.state.cur === 4, 'without the PIN: block length, a parent undo and a new parent assessment are kept as stored; the rest lands');
+    g = L.keepParent({ pset: { bmin: 20, t: 5 }, tune: { by: 'skill', t: 12 }, pre: { by: 'parent', t: 20, t0: 8, done: true }, cs: {}, cur: 4 }, cur);
+    ok(!g.fields.length && g.state.tune.t === 12 && g.state.pre.done, 'the kid working through a parent assessment and the tailoring skill need no PIN');
+    ok(!L.keepParent({ pre: { by: null, t: 3, t0: 3 } }, {}).fields.length, 'a kid\u2019s own placement check needs no PIN');
+    ok(L.keepParent({ reset: { t: 50 }, cs: {} }, { cs: {} }).refuse, 'a reset without the PIN is refused');
+    ok(!L.keepParent({ reset: { t: 50 }, cs: {} }, { reset: { t: 50 }, cs: {} }).refuse, 'an earlier reset already stored is fine');
+    ok(!L.keepParent({ pre: { by: 'parent', t: 30 } }, { pre: { by: 'parent', t: 9 } }).fields.length, 'an assessment from before the PIN carries on'); }
   console.log('logic: ' + n + ' checks ok');
 })().catch(e => { console.error(e); process.exit(1); });

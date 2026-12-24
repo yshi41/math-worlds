@@ -551,6 +551,26 @@ report start at that grade straight away; no check, first or later, searches low
 moved up to it (`COACH.pretestFloor`). Memory checks spot-check those concepts a couple at a time (Earlier-grade spot
 checks, above), so any that are not really known go back on the path.
 
+## Parent PIN (12/24/2026)
+
+Yan said yes on 12/24/2026 to locking the Parent view with a PIN before the page that links to all his apps goes out.
+Kids still pick their name and play with no PIN. Tapping **Parent view** asks for the parent PIN under the button; the
+right PIN opens it for 2 hours on that page (the unlock is kept in the page only, never stored), and after that it locks
+again. The save service checks it, not only the page: it keeps only a hash of the PIN (the worker secret
+`PARENT_PIN_HASH`), and a save without a good unlock keeps the stored copy's parent-only parts: block length and
+tailoring pause (`pset`), a parent's undo of tailoring (`tune` by parent), a newly started assessment (`pre` by parent,
+known by its start time `t0`), and a reset is refused (`keepParent` in worker/src/logic.mjs). Five wrong tries from one
+address in 15 minutes, or 30 from everywhere in an hour, and the PIN waits.
+
+**Setting or changing the PIN.** Only from the PC, with the Cloudflare token, so nobody can set it from the site:
+`powershell -ExecutionPolicy Bypass -File tools\set-parent-pin.ps1`. It asks for the PIN twice and stores only its hash.
+Until it is set the Parent view stays locked for everyone ("The parent PIN is not set up yet").
+
+**What the PIN does not hide.** The game reads every kid's save from the service with no sign-in (it has to, to play),
+so someone technical can still read the saved progress itself (`/saves`, `/saves/<kid>`, `/blocks/<kid>`) and work out
+the numbers the Parent view shows, and can still write ordinary game progress. The PIN keeps the Parent view's screens
+and its changes (assessments, reset, block length, tailoring) for the parent.
+
 ## Parent view: reset and history
 
 **Reset to this assessment** (two taps, next to Start a new assessment) rebuilds the kid's progress from the latest
@@ -679,7 +699,8 @@ Sentences are regular weight; headings, numbers and buttons are bold. The layout
   - `node concepts.test.js`: every concept at every level, many times over (answers typeable, no broken text, steps and traps well formed). `--show <id>` prints samples.
   - `node engine.test.js`: the path, mastery, placement and the coach.
   - `node standards.test.js`: Common Core coverage.
-  - `node logic.test.js`: the merge rules.
+  - `node logic.test.js`: the merge rules, and the parent PIN's hash, unlock and parent-only fields.
+  - `node pin.js ../index.html`: the Parent view opens only with the PIN, and its changes need the unlock (12/24/2026).
   - `node tune.test.js`: the tailoring rules in `tools/tune.js` (strong, hard, slipping, one step at a time, undo,
     mistakes rebuilt from their seeds). `node tune-shot.js ../index.html <saves.json> <folder> [kid]` takes phone and
     laptop screenshots of the Practice blocks and Tailored cards.
