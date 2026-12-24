@@ -744,8 +744,9 @@ and emails the report when there is one. Without `--after-block` the script make
 
 ## Versions
 
-Yan, 12/21/2026: numbered versions, "do it based on the prior commits". A big new feature adds 1.0 and a fix or smaller
-change adds 0.1 (14.9 is followed by 15.0). The number is `VERSION` in build.js; it goes into version.json and the foot
+Yan, 12/21/2026: numbered versions, "do it based on the prior commits"; 12/24/2026: the same version rules as YChat in
+every app he makes. A minor update (a fix, an improvement to something the game already does) adds to the number after
+the point (16.2 to 16.3); a major feature raises the number before it (16.3 to 17.0). The number is `VERSION` in build.js; it goes into version.json and the foot
 of the parent view. Bump it with every change to the page and add a line here. Commits that changed only the README,
 tests or tools have no number of their own.
 

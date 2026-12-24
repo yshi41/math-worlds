@@ -4,8 +4,10 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const D = __dirname, SW = path.join(D, '..', 'spelling-worlds');
 const WORKER = 'https://math-worlds-saves.yshi41.workers.dev';
-/* the version number (Yan, 12/21/2026): a big new feature adds 1.0, a fix or smaller change adds 0.1 (14.9 then 15.0).
-   Bump it with every change to the page and add a line to the README's Versions list. */
+/* the version number (Yan, 12/21/2026), by YChat's rules (Yan, 12/24/2026: the same rules in every app he makes): a minor
+   update (a fix, an improvement to something the game already does) adds to the number after the point (16.2 to 16.3);
+   a major feature raises the number before it (16.3 to 17.0). Bump it in the same commit as every change to the page
+   and add a line to the README's Versions list. */
 const VERSION = '16.3';
 const BUILD = new Date().toISOString().slice(0, 16).replace('T', ' ');
 const src = cp.execSync('git show HEAD:index.html', { cwd: SW, maxBuffer: 1 << 26 }).toString();
