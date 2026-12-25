@@ -183,6 +183,11 @@ function charOf(p,k){const L=charListFor(k);const id=p&&p.char&&p.char[k];return
 /* the save service: the Math Worlds Worker. Progress lives only there, never in the browser. Each save names the revision
    and the copy it started from, so the service can merge saves from two devices. */
 const CLOUD=(typeof window.MW_CLOUD==='string'&&window.MW_CLOUD)?window.MW_CLOUD:null;
+/* the parent PIN (Yan, 12/24/2026): the Parent view opens after the PIN is typed, and the save service takes the Parent
+   view's changes (block length, tailoring, assessments, reset) only with the unlock it gives back, which lasts 2 hours.
+   The unlock is kept in this page only, never stored. Without a save service (a file opened locally) there is no PIN. */
+let PTOK=null;
+const ptokOK=()=>!!PTOK&&PTOK.exp>Date.now()+30000;
 const Net=(()=>{
   const REV={},BASE={},DIRTY={},SENDING={},TIMERS={};let LOADED=false,fails=0,retryT=null,warned=false;
   const snap=o=>JSON.parse(JSON.stringify(o));
@@ -202,7 +207,7 @@ const Net=(()=>{
         if(!x){if(REV[id]==null){REV[id]=0;BASE[id]=null}continue}if(REV[id]!==x.rev)adopt(id,x.rev,x.state)}
       if(!LOADED){LOADED=true;setReady('on')}else if(screen==='menu')renderMenu()}catch(e){failed()}}
   async function push(id){clearTimeout(TIMERS[id]);TIMERS[id]=null;if(SENDING[id]||!saves[id])return;
-    const st=snap(saves[id]);st.updated=Date.now();const body={rev:REV[id]||0,state:st,base:BASE[id]||blank()};SENDING[id]=true;DIRTY[id]=false;
+    const st=snap(saves[id]);st.updated=Date.now();const body={rev:REV[id]||0,state:st,base:BASE[id]||blank()};if(ptokOK())body.ptok=PTOK.tok;SENDING[id]=true;DIRTY[id]=false;
     try{const r=await call('POST','/saves/'+encodeURIComponent(id),body);SENDING[id]=false;fails=0;warned=false;
       if(r.conflict)adopt(id,r.rev,r.state);
       else{REV[id]=r.rev;if(r.state){const was=DIRTY[id];adopt(id,r.rev,r.state);DIRTY[id]=was}else{BASE[id]=st;Arch.sync(id)}}
@@ -526,7 +531,7 @@ function startFix(cid){if(tutFirst())return;Snd.init();Snd.click();newRound({kin
   RD.queue=fixItems(cid).map(q=>({p:q,kind:'prac',concept:cid}));RD.fixTotal=RD.queue.length;RD.mainTotal=RD.fixTotal;beginPlay()}
 /* a kid set to start at a grade (KIDS start) gets a first check that counts everything below it as known */
 const floorOf=k=>k.start?Math.min(gradeOf(k),k.start+gradeOf(k)-k.grade):0;
-function newCheck(p,id,by){applyStart(p,kid(id));const pace=p.apace||1,m=CO.masteredCount(p);return Object.assign(CO.pretestStart(gradeOf(kid(id)),{p:m?p:null,by:by||null,pace,floor:floorOf(kid(id))}),{t:Date.now()})}
+function newCheck(p,id,by){applyStart(p,kid(id));const pace=p.apace||1,m=CO.masteredCount(p),now=Date.now();return Object.assign(CO.pretestStart(gradeOf(kid(id)),{p:m?p:null,by:by||null,pace,floor:floorOf(kid(id))}),{t:now,t0:now})}
 /* once per kid (p.sg): everything below the starting grade is marked known, and a check already under way stops
    searching below it. True when the save changed. */
 function applyStart(p,k){const f=floorOf(k);if(!f||!p)return false;let ch=false;if(p.sg!==f){CO.applyFloor(p,f);p.sg=f;ch=true}if(p.pre&&!p.pre.done&&p.pre.floor!==f){CO.pretestFloor(p.pre,f);ch=true}return ch}
@@ -1633,7 +1638,7 @@ const dShort=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numer
 const savedAt=t=>{const d=new Date(t),tm=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return new Date().toDateString()===d.toDateString()?'at '+tm:dShort(t)+' at '+tm};
 const dLong=t=>new Date(t).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 function openParent(id){PV=id||PV||(KIDS.find(k=>saves[k.id]&&CO.masteredCount(saves[k.id]))||KIDS[0]).id;show('parent');applyWorld(lookOf(PV),3);renderParent();if(CLOUD){Net.refresh();KIDS.forEach(k=>Arch.load(k.id).then(()=>Arch.sync(k.id)))}}
-function renderParent(){const keep=pvKeep(),k=kid(PV),p=saves[PV]?saves[PV]:blank(),grade=gradeOf(k),R=CO.report(p,grade),O=R.overall;applyWorld(lookOf(PV),3);
+function renderParent(){if(CLOUD&&!ptokOK()&&!window.__mwNoPin){PTOK=null;if(screen==='parent'){show('menu');renderMenu();$('#pinRow').hidden=false;$('#pinMsg').textContent='The Parent view locked again. Type the PIN to open it.'}return}const keep=pvKeep(),k=kid(PV),p=saves[PV]?saves[PV]:blank(),grade=gradeOf(k),R=CO.report(p,grade),O=R.overall;applyWorld(lookOf(PV),3);
   $('#pvTabs').innerHTML=KIDS.map(x=>`<button type="button" class="tog" data-kid="${x.id}" aria-pressed="${x.id===PV}">${x.name}</button>`).join('');
   $('#pvTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{Snd.click();PV=b.dataset.kid;renderParent()});
   const out=[];const card=(h,body,cls)=>out.push(`<div class="card pv-card${cls?' '+cls:''}"><h3>${h}</h3>${body}</div>`);
@@ -1856,7 +1861,14 @@ function wireAssess(k){const b=$('#pvAssess');if(!b)return;b.onclick=()=>{Snd.cl
   const showTip=e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t||screen!=='parent'){tip.hidden=true;return}tip.textContent=t.getAttribute('data-tip');tip.hidden=false;
     const x=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,e.clientX-tip.offsetWidth/2)),y=e.clientY-tip.offsetHeight-14;tip.style.left=x+'px';tip.style.top=(y<8?e.clientY+18:y)+'px'};
   document.addEventListener('pointermove',showTip);document.addEventListener('pointerdown',showTip);window.addEventListener('scroll',()=>{tip.hidden=true},{passive:true})})();
-$('#parentBtn').onclick=()=>{Snd.init();Snd.click();openParent()};
+$('#parentBtn').onclick=()=>{Snd.init();Snd.click();if(!CLOUD||ptokOK()||window.__mwNoPin)return openParent();const f=$('#pinRow');f.hidden=false;$('#pinMsg').textContent='';$('#pinIn').value='';$('#pinIn').focus()};
+$('#pinRow').onsubmit=async e=>{e.preventDefault();const pin=$('#pinIn').value.trim(),m=$('#pinMsg'),go=$('#pinGo');if(!pin){m.textContent='Type the parent PIN.';return}
+  go.disabled=true;m.textContent='Checking…';
+  try{const r=await fetch(CLOUD+'/parent/unlock',{method:'POST',cache:'no-store',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin})}),j=await r.json().catch(()=>({}));
+    if(r.status===200&&j.tok){PTOK={tok:j.tok,exp:j.exp};$('#pinIn').value='';$('#pinRow').hidden=true;m.textContent='';openParent()}
+    else m.textContent=j.error==='wrong_pin'?'That PIN is not right.':j.error==='too_many'?`Too many tries. Wait ${j.wait||15} minutes.`:j.error==='pin_not_set'?'The parent PIN is not set up yet.':'Could not check the PIN. Try again.'}
+  catch(err){m.textContent='Could not reach the save server. Try again.'}
+  finally{go.disabled=false}};
 $('#hubParent').onclick=()=>{Snd.click();openParent(player)};
 /* ---------- review: a block's questions one at a time, as she saw them, with her answer, the right answer and the
    worked answer. Opened from any block or assessment in the parent view, all of them or only the ones not right first try ---------- */

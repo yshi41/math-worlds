@@ -567,6 +567,26 @@ report start at that grade straight away; no check, first or later, searches low
 moved up to it (`COACH.pretestFloor`). Memory checks spot-check those concepts a couple at a time (Earlier-grade spot
 checks, above), so any that are not really known go back on the path.
 
+## Parent PIN (12/24/2026)
+
+Yan said yes on 12/24/2026 to locking the Parent view with a PIN before the page that links to all his apps goes out.
+Kids still pick their name and play with no PIN. Tapping **Parent view** asks for the parent PIN under the button; the
+right PIN opens it for 2 hours on that page (the unlock is kept in the page only, never stored), and after that it locks
+again. The save service checks it, not only the page: it keeps only a hash of the PIN (the worker secret
+`PARENT_PIN_HASH`), and a save without a good unlock keeps the stored copy's parent-only parts: block length and
+tailoring pause (`pset`), a parent's undo of tailoring (`tune` by parent), a newly started assessment (`pre` by parent,
+known by its start time `t0`), and a reset is refused (`keepParent` in worker/src/logic.mjs). Five wrong tries from one
+address in 15 minutes, or 30 from everywhere in an hour, and the PIN waits.
+
+**Setting or changing the PIN.** Only from the PC, with the Cloudflare token, so nobody can set it from the site:
+`powershell -ExecutionPolicy Bypass -File tools\set-parent-pin.ps1`. It asks for the PIN twice and stores only its hash.
+Until it is set the Parent view stays locked for everyone ("The parent PIN is not set up yet").
+
+**What the PIN does not hide.** The game reads every kid's save from the service with no sign-in (it has to, to play),
+so someone technical can still read the saved progress itself (`/saves`, `/saves/<kid>`, `/blocks/<kid>`) and work out
+the numbers the Parent view shows, and can still write ordinary game progress. The PIN keeps the Parent view's screens
+and its changes (assessments, reset, block length, tailoring) for the parent.
+
 ## Parent view: reset and history
 
 **Reset to this assessment** (two taps, next to Start a new assessment) rebuilds the kid's progress from the latest
@@ -689,7 +709,10 @@ fault was the world's name in the map's top bar, which never fit beside Players 
 Yan, 12/24/2026: "Do another bug fix pass … Review everything that is committed locally but not live" (16.1 to 16.4).
 Every maker was run against the live version seed for seed (39 of 1,341 concept levels differed, each read), and
 402,300 problems were swept again: every bare sum worked out again from its text (32,972, none wrong), no trap equal
-to the answer, no broken text. What it found and changed (16.5):
+to the answer, no broken text. While it ran, the parent PIN went live as 16.5 on top of 16.0 (another session, pushed 12/24 at 5:56 pm),
+so this review was renumbered 16.6 and the live 16.5 was merged into it (its own commit, ca9b708, still says 16.5):
+the two touch different parts of the page, only the version number clashed, and every check below was run again on
+the merged page, with `node pin.js`. What it found and changed (16.6):
 
 - **A fix from the first pass broke a problem.** "Type the time for 6 minutes to 5" had lost its number and read "Type
   the time for minutes to 5", with the same hole in its worked lines (`t_minute`, hard level, 4 problems in 10). The
@@ -755,7 +778,8 @@ Sentences are regular weight; headings, numbers and buttons are bold. The layout
   - `node answers.test.js`: the makers fixed in the answer-key sweep (12/19/2026) stay fixed.
   - `node engine.test.js`: the path, mastery, placement and the coach.
   - `node standards.test.js`: Common Core coverage.
-  - `node logic.test.js`: the merge rules.
+  - `node logic.test.js`: the merge rules, and the parent PIN's hash, unlock and parent-only fields.
+  - `node pin.js ../index.html`: the Parent view opens only with the PIN, and its changes need the unlock (12/24/2026).
   - `node tune.test.js`: the tailoring rules in `tools/tune.js` (strong, hard, slipping, one step at a time, undo,
     mistakes rebuilt from their seeds). `node tune-shot.js ../index.html <saves.json> <folder> [kid]` takes phone and
     laptop screenshots of the Practice blocks and Tailored cards.
@@ -840,12 +864,13 @@ tests or tools have no number of their own.
 | 14.8 | 12/16 | 081ebee | Readable pictures, tighter help-lesson fit |
 | 14.9 | 12/16 | 17c4dd2 | No long adding in her head; hint streak fix |
 | 15.0 | 12/18 | 874ee65 | Patrick's account |
-| 16.0 | 12/18 | daf3bdf | Football Stadium world (live now) |
+| 16.0 | 12/18 | daf3bdf | Football Stadium world |
 | 16.1 | 12/19 | af4cb36 | Answer-key and phone sweep; the number itself added 12/21 (not live yet) |
 | 16.2 | 12/21 | 075d505 | A block keeps its size while she works; a fast block makes the next one bigger (not live yet) |
 | 16.3 | 12/24 | 3c8b531 | "✓ Done today" on each tile in Up next (not live yet) |
 | 16.4 | 12/24 | b5a499d | "Last full block" date on the Today's practice tile (not live yet) |
-| 16.5 | 12/24 | | Second review: the "minutes to" clock problem, next block size in the summary, Done today tags (not live yet) |
+| 16.5 | 12/24 | a021265 | The Parent view needs the parent PIN; went live on top of 16.0, without 16.1 to 16.4 (live now) |
+| 16.6 | 12/24 | ca9b708 | Second review: the "minutes to" clock problem, next block size in the summary, Done today tags; 16.1 to 16.4 and the live 16.5 together (not live yet) |
 
 ## Planned, not built yet
 

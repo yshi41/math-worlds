@@ -7,8 +7,9 @@ const WORKER = 'https://math-worlds-saves.yshi41.workers.dev';
 /* the version number (Yan, 12/21/2026), by YChat's rules (Yan, 12/24/2026: the same rules in every app he makes): a minor
    update (a fix, an improvement to something the game already does) adds to the number after the point (16.2 to 16.3);
    a major feature raises the number before it (16.3 to 17.0). Bump it in the same commit as every change to the page
-   and add a line to the README's Versions list. */
-const VERSION = '16.5';
+   and add a line to the README's Versions list. 16.5, the parent PIN, went live on top of 16.0 while 16.1 to 16.4
+   waited for review; 16.6 is the second review with all of them together. */
+const VERSION = '16.6';
 const BUILD = new Date().toISOString().slice(0, 16).replace('T', ' ');
 const src = cp.execSync('git show HEAD:index.html', { cwd: SW, maxBuffer: 1 << 26 }).toString();
 const L = src.split(/\r?\n/);
