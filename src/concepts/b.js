@@ -383,11 +383,11 @@ defs([
         traps: [tr(w * b, 'f_mixed', 'That counts the wholes. Add the ' + a + ' extra ' + plural(a, 'piece') + '.'), tr(w + a, 'f_mixed', 'Each whole is ' + b + ' pieces. Multiply the whole number by the bottom.'), tr(w * a + b, 'f_mixed', 'Multiply the whole number by the bottom, then add the top.'), slip(w, b, 1, 'Check ' + w + ' × ' + b + '.')] };
     }
     if (kind === 'whole') return { text: 'How many ' + B('wholes') + ' are in ' + frac(T, b) + '?', ans: w,
-      how: ['How many groups of ' + b + ' fit in ' + T + '? ' + b + ' × ' + w + ' = ' + (w * b) + ', and ' + b + ' × ' + (w + 1) + ' = ' + ((w + 1) * b) + ' is too many.', 'So ' + frac(T, b) + ' = ' + mixed(w, a, b) + ': ' + B(w) + ' wholes.'],
+      how: ['How many groups of ' + b + ' fit in ' + T + '? ' + b + ' × ' + w + ' = ' + (w * b) + ', and ' + b + ' × ' + (w + 1) + ' = ' + ((w + 1) * b) + ' is too many.', 'So ' + frac(T, b) + ' = ' + mixed(w, a, b) + ': ' + B(w) + ' ' + C.plural(w, 'whole') + '.'],
       steps: [st('How many ' + b + 's fit in ' + T + '?', w)],
       traps: [tr(w + 1, 'm_remain', b + ' × ' + (w + 1) + ' = ' + ((w + 1) * b) + ', which is more than ' + T + '.'), tr(T - b, 'f_mixed', 'Count how many groups of ' + b + ' fit in ' + T + '. Divide, do not take away.'), tr(a, 'f_mixed', 'That is how many pieces are left over. How many wholes?')] };
     return { text: frac(T, b) + ' = ' + w + fq('?', b), ans: a,
-      how: [w + ' wholes are ' + w + ' × ' + b + ' = ' + (w * b) + ' pieces.', T + ' ' + MINUS + ' ' + (w * b) + ' = ' + B(a) + ' ' + plural(a, 'piece') + ' left, so ' + frac(T, b) + ' = ' + mixed(w, a, b) + '.'],
+      how: [w + ' ' + C.plural(w, 'whole is', 'wholes are') + ' ' + w + ' × ' + b + ' = ' + (w * b) + ' pieces.', T + ' ' + MINUS + ' ' + (w * b) + ' = ' + B(a) + ' ' + plural(a, 'piece') + ' left, so ' + frac(T, b) + ' = ' + mixed(w, a, b) + '.'],
       steps: [st(B(w + ' × ' + b) + ' = ?', w * b), st(B(T + ' ' + MINUS + ' ' + (w * b)) + ' = ?', a)],
       traps: [tr(a + b, 'm_remain', 'The leftover must be less than ' + b + '. Another whole fits.'), tr(T - w, 'f_mixed', 'Each whole uses ' + b + ' pieces, not 1.'), tr(T - b, 'f_mixed', w + ' wholes use ' + w + ' × ' + b + ' pieces.')] };
   } },
@@ -408,12 +408,12 @@ defs([
     if (d === 0) return { text: B(w) + ' × ' + frac(a, b) + ' = ' + fq('?', b), ans: top,
       how: [w + ' × ' + frac(a, b) + ' is ' + w + ' groups of ' + frac(a, b) + ': ' + Array(w).fill(frac(a, b)).join(' + ') + '.', 'The pieces stay ' + frac(1, b) + ' size. Times the top: ' + w + ' × ' + a + ' = ' + B(top) + '.'],
       steps: [st(B(w + ' × ' + a) + ' = ?', top)],
-      traps: [tr(w + a, 'f_xwhole', w + ' groups of ' + a + ' pieces: multiply, do not add.'), tr(w * b, 'f_xwhole', 'Times the top only. The bottom is the size of the pieces.'), a > 1 ? slip(w, a) : null] };
+      traps: [tr(w + a, 'f_xwhole', w + ' groups of ' + a + ' ' + C.plural(a, 'piece') + ': multiply, do not add.'), tr(w * b, 'f_xwhole', 'Times the top only. The bottom is the size of the pieces.'), a > 1 ? slip(w, a) : null] };
     const ans = F(top, b), over = top > b ? ' That is ' + (top % b ? mixed(Math.floor(top / b), top % b, b) : num(top / b)) + '.' : '';
     return { text: B(w) + ' × ' + frac(a, b) + ' = ?', ans,
-      how: [w + ' × ' + frac(a, b) + ' is ' + w + ' groups of ' + a + ' pieces of size ' + frac(1, b) + '.', 'Times the top only: ' + w + ' × ' + a + ' = ' + top + ', so ' + B(frac(top, b)) + '.' + over],
+      how: [w + ' × ' + frac(a, b) + ' is ' + w + ' groups of ' + a + ' ' + C.plural(a, 'piece') + ' of size ' + frac(1, b) + '.', 'Times the top only: ' + w + ' × ' + a + ' = ' + top + ', so ' + B(frac(top, b)) + '.' + over],
       steps: [st(B(w + ' × ' + a) + ' = ?', top), sf('So ' + w + ' × ' + frac(a, b) + ' = ?', top, b)],
-      traps: [tr(F(top, w * b), 'f_xwhole', 'Times the top only. The pieces are still ' + frac(1, b) + ' size.'), tr(F(w + a, b), 'f_xwhole', w + ' groups of ' + a + ' pieces: multiply, do not add.'), a > 1 ? tr(F(slip(w, a).v, b), factC(w, a), 'Check ' + w + ' × ' + a + '.') : null] };
+      traps: [tr(F(top, w * b), 'f_xwhole', 'Times the top only. The pieces are still ' + frac(1, b) + ' size.'), tr(F(w + a, b), 'f_xwhole', w + ' groups of ' + a + ' ' + C.plural(a, 'piece') + ': multiply, do not add.'), a > 1 ? tr(F(slip(w, a).v, b), factC(w, a), 'Check ' + w + ' × ' + a + '.') : null] };
   } },
 
 { id: 'f_dec10', s: 'frac', g: 4, title: 'Tenths and hundredths', pre: [],
@@ -458,8 +458,8 @@ defs([
         traps: [tr(w + dv(h, 1), 'f_dec10', 'That is ' + w + ' and ' + h + ' tenths. Hundredths need two places: put a 0 in the tenths.'), tr(w * 100 + h, 'f_dec10', 'Put the point after the whole number.')] }; }
     const w = R.i(1, 9), a = R.i(1, 9), T = 10 * w + a;
     return { text: B(num(w + dv(a, 1))) + ' = ' + fq('?', 10), ans: T,
-      how: ['Each whole is 10 tenths, so ' + w + ' wholes = ' + (10 * w) + ' tenths.', (10 * w) + ' + ' + a + ' = ' + B(T) + ' tenths.'],
-      steps: [st(B(w) + ' wholes = ? tenths', 10 * w), st(B((10 * w) + ' + ' + a) + ' = ?', T)],
+      how: ['Each whole is 10 tenths, so ' + w + ' ' + C.plural(w, 'whole') + ' = ' + (10 * w) + ' tenths.', (10 * w) + ' + ' + a + ' = ' + B(T) + ' tenths.'],
+      steps: [st(B(w) + ' ' + C.plural(w, 'whole') + ' = ? tenths', 10 * w), st(B((10 * w) + ' + ' + a) + ' = ?', T)],
       traps: [tr(a, 'f_dec10', 'Count the wholes as tenths too.'), tr(w + a, 'f_whole', 'Each whole is 10 tenths.')] };
   } },
 
@@ -1012,7 +1012,7 @@ defs([
         traps: [tr(n * 11, 'f_repeat', 'Make the bottom 99: times the top and bottom by 9.'), tr(n * 10 + n, 'f_repeat', 'Make the bottom 99: ' + frac(n, 11) + ' = ' + fq('?', 99) + '.')] };
     }
     /* 0.a bbb… : one digit, then a repeating digit */
-    const a = R.i(1, 9), b = R.i(1, 8); if (a === b) return null;
+    const a = R.i(1, 9), b = R.i(0, 9); if (a === b || b === 0 || b === 9) return null; /* 0.3000… and 0.3999… are drawn again, so every other seed keeps its problem */
     const top = 10 * a + b - a, [n, dd] = reduce(top, 90), s = '0.' + a + String(b).repeat(3) + '…';
     return { text: 'Write ' + B(s) + ' as a fraction in lowest terms.', ans: F(n, dd), low: true,
       how: ['Let x = ' + s + ', so 10x = ' + a + '.' + String(b).repeat(3) + '… and 100x = ' + (10 * a + b) + '.' + String(b).repeat(3) + '…', 'Take away: 100x ' + MINUS + ' 10x = ' + (10 * a + b) + ' ' + MINUS + ' ' + a + ', so 90x = ' + top + '.', 'x = ' + frac(top, 90) + ' = ' + B(frac(n, dd)) + '.'],
@@ -1449,7 +1449,7 @@ defs([
       return { text: B(nm(N) + ' ' + small) + ' = how many ' + B(big) + '?', ans: n,
         how: ['1 ' + big + ' = ' + nm(f) + ' ' + small + '. Small unit to big unit: divide.', nm(N) + ' ÷ ' + nm(f) + ' = ' + B(n) + ' ' + big + ' (take off ' + z + ' ' + plural(z, 'zero') + ').'],
         steps: [st('How many ' + small + ' are in 1 ' + big + '?', f), st(B(nm(N) + ' ÷ ' + nm(f)) + ' = ?', n)],
-        traps: [tr(N * f, 'n_times10', 'A bigger unit means fewer of them: divide.'), tr(n * 10, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + '. Take off ' + z + ' zeros.'), tr(f > 10 ? n / 10 : null, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + '. Take off ' + z + ' zeros.')] }; }
+        traps: [tr(N * f, 'n_times10', 'A bigger unit means fewer of them: divide.'), tr(n * 10, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + '. Take off ' + z + ' ' + C.plural(z, 'zero') + '.'), tr(f > 10 ? n / 10 : null, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + '. Take off ' + z + ' ' + C.plural(z, 'zero') + '.')] }; }
     if (kind === 'mix') { const n = R.i(1, 9), e = R.i(1, f - 1), T = n * f + e;
       return { text: B(n + ' ' + big + ' ' + e + ' ' + small) + ' = how many ' + B(small) + '?', ans: T,
         how: [n + ' ' + big + ' = ' + n + ' × ' + nm(f) + ' = ' + nm(n * f) + ' ' + small + '.', nm(n * f) + ' + ' + e + ' = ' + B(nm(T)) + ' ' + small + '.'],
@@ -1461,12 +1461,12 @@ defs([
       return { text: B(num(v) + ' ' + big) + ' = how many ' + B(small) + '?', ans,
         how: ['1 ' + big + ' = ' + nm(f) + ' ' + small + '. Big to small: × ' + nm(f) + ', so the point hops ' + z + ' ' + plural(z, 'place') + ' right.', num(v) + ' → ' + B(num(ans)) + ' ' + small + '.'],
         steps: [st('To multiply by ' + nm(f) + ', how many places does the point hop right?', z), st(B(num(v) + ' × ' + nm(f)) + ' = ?', ans)],
-        traps: [tr(ans / 10, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + ': hop ' + z + ' places.'), tr(ans * 10, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + ': hop ' + z + ' places.'), tr(dv(k, p + z), 'n_times10', 'A smaller unit means more of them: the number gets bigger.')] }; }
+        traps: [tr(ans / 10, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + ': hop ' + z + ' ' + C.plural(z, 'place') + '.'), tr(ans * 10, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + ': hop ' + z + ' ' + C.plural(z, 'place') + '.'), tr(dv(k, p + z), 'n_times10', 'A smaller unit means more of them: the number gets bigger.')] }; }
     const N = k * P10[R.i(0, 1)], ans = N / f;
     return { text: B(nm(N) + ' ' + small) + ' = how many ' + B(big) + '?', ans,
       how: ['1 ' + big + ' = ' + nm(f) + ' ' + small + '. Small to big: ÷ ' + nm(f) + ', so the point hops ' + z + ' ' + plural(z, 'place') + ' left.', nm(N) + ' → ' + B(num(ans)) + ' ' + big + '.'],
       steps: [st('To divide by ' + nm(f) + ', how many places does the point hop left?', z), st(B(nm(N) + ' ÷ ' + nm(f)) + ' = ?', ans)],
-      traps: [tr(ans * 10, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + ': hop ' + z + ' places.'), tr(ans / 10, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + ': hop ' + z + ' places.'), tr(N * f, 'n_times10', 'A bigger unit means fewer of them: divide.')] };
+      traps: [tr(ans * 10, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + ': hop ' + z + ' ' + C.plural(z, 'place') + '.'), tr(ans / 10, 'g_metric', '1 ' + big + ' = ' + nm(f) + ' ' + small + ': hop ' + z + ' ' + C.plural(z, 'place') + '.'), tr(N * f, 'n_times10', 'A bigger unit means fewer of them: divide.')] };
   } },
 
 { id: 'g_areaL', s: 'meas', g: 4, title: 'Area of L-shapes', pre: [], paper: true,
@@ -1482,7 +1482,7 @@ defs([
     if (d === 2 && R.chance(0.4)) {
       const P = 2 * (W + H);
       return { text: 'Find the ' + B('perimeter') + ' of the shape. All lengths are in cm.', ans: P, unit: 'cm', vis,
-        how: ['The two missing sides are ' + W + ' ' + MINUS + ' ' + top + ' = ' + cw + ' and ' + H + ' ' + MINUS + ' ' + right + ' = ' + ch + '.', 'Add all six sides: ' + [W, H, top, ch, cw, right].join(' + ') + ' = ' + B(P) + ' cm.', 'Shortcut: the inside corner sides slide out to make a ' + W + ' by ' + H + ' rectangle, so it is 2 × (' + W + ' + ' + H + ').'],
+        how: ['The two missing sides are ' + W + ' ' + MINUS + ' ' + top + ' = ' + cw + ' and ' + H + ' ' + MINUS + ' ' + right + ' = ' + ch + '.', 'Add all six sides: ' + [W, H, top, ch, cw, right].join(' + ') + ' = ' + B(P) + ' cm.', 'Shortcut: the inside corner sides slide out to make ' + C.aNum(W) + ' by ' + H + ' rectangle, so it is 2 × (' + W + ' + ' + H + ').'],
         steps: [st('Missing side across the top: ' + B(W + ' ' + MINUS + ' ' + top) + ' = ?', cw), st('Missing side going down: ' + B(H + ' ' + MINUS + ' ' + right) + ' = ?', ch), st('Add all six sides: ' + B([W, H, top, ch, cw, right].join(' + ')) + ' = ?', P, { unit: 'cm' })],
         traps: [tr(W + H + top + right, 'g_areaL', 'There are six sides. Find the two that are not labeled.'), tr(A, 'g_areaL', 'That is the area. Perimeter goes around the edge.')] };
     }
@@ -1638,7 +1638,7 @@ defs([
   gen(d, R) {
     if (d === 0) {
       const sup = R.chance(0.5), x = sup ? R.i(20, 160) : R.i(10, 80), tot = sup ? 180 : 90, ans = tot - x;
-      return { text: 'What is the ' + B(sup ? 'supplement' : 'complement') + ' of a ' + B(deg(x)) + ' angle?', ans, unit: DEG,
+      return { text: 'What is the ' + B(sup ? 'supplement' : 'complement') + ' of ' + C.aNum(x, B(deg(x))) + ' angle?', ans, unit: DEG,
         how: [(sup ? 'Supplementary angles add to 180' : 'Complementary angles add to 90') + DEG + '.', tot + ' ' + MINUS + ' ' + x + ' = ' + B(ans) + DEG + '.'],
         steps: [st((sup ? 'Supplementary' : 'Complementary') + ' angles add to how many degrees?', tot, { unit: DEG }), st(B(tot + ' ' + MINUS + ' ' + x) + ' = ?', ans, { unit: DEG })],
         traps: [tr(sup ? (x < 90 ? 90 - x : null) : 180 - x, 'g_pairs', sup ? 'Supplementary means 180' + DEG + '. Complementary is 90' + DEG + '.' : 'Complementary means 90' + DEG + '. Supplementary is 180' + DEG + '.'), tr(360 - x, 'g_pairs', 'Angle pairs make 90' + DEG + ' or 180' + DEG + ', not 360' + DEG + '.')] };

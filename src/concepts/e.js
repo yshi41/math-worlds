@@ -588,7 +588,7 @@ defs([
     if (kind === 'crayons') {
       const g = R.i(3, 8), each = d === 2 ? R.i(12, 30) : R.i(5, 12), total = g * each, k = R.pick(d === 2 ? [24, 36, 48, 50, 64] : [8, 10, 12, 16, 24]), n = Math.ceil((total + 3) / k) + R.i(0, 2), m = n * k - total;
       if (m < 2 || m > n * k / 2) return null;
-      return { text: 'A class has ' + B(n) + ' boxes with ' + B(k) + ' crayons in each box. ' + B(m) + ' crayons are broken and thrown away. The rest are shared equally among ' + B(g) + ' tables. How many crayons does each table get?', ans: each, unit: 'crayons',
+      return { text: 'A class has ' + B(n) + ' ' + C.plural(n, 'box', 'boxes') + ' with ' + B(k) + ' crayons in each box. ' + B(m) + ' crayons are broken and thrown away. The rest are shared equally among ' + B(g) + ' tables. How many crayons does each table get?', ans: each, unit: 'crayons',
         how: ['Plan: all the crayons (multiply), take away the broken ones, then share (divide).', 'Step 1: ' + n + ' × ' + k + ' = ' + n * k + '.', 'Step 2: ' + mi(n * k, m) + ' = ' + total + '.', 'Step 3: ' + total + ' ÷ ' + g + ' = ' + B(each) + ' crayons for each table.'],
         steps: [st('Step 1: ' + B(n + ' × ' + k) + ' = ?', n * k), st('Step 2: ' + B(mi(n * k, m)) + ' = ?', total), st('Step 3: ' + B(total + ' ÷ ' + g) + ' = ?', each)],
         traps: [tr(total, 's_multistep', 'That is the crayons left. Now share them among ' + g + ' tables.'), tr(n * k, 's_multistep', 'Take away the broken crayons, then share.'), tr(Number.isInteger(n * k / g) ? n * k / g - m : null, 'x_order', 'Take away the broken crayons before sharing.')] };
@@ -850,7 +850,7 @@ defs([
         steps: [st(B(sp + ' × ' + nm(t)) + ' = ?', D)],
         traps: [tr(sp + t, 'x_rate', 'Each hour adds another ' + sp + ' ' + v[2] + ': multiply.'), tr(Number.isInteger(sp / t) ? sp / t : null, 'x_rate', 'Distance is speed times time.')] };
       if (kind === 'time') return { text: v[0] + ' goes ' + B(nm(D) + ' ' + v[2]) + ' at ' + B(sp + ' ' + v[1]) + '. How many hours does the trip take?', ans: t, unit: 'hours',
-        how: ['distance = speed × time, so time = distance ÷ speed', 't = ' + nm(D) + ' ÷ ' + sp, 't = ' + B(nm(t)) + ' hours'],
+        how: ['distance = speed × time, so time = distance ÷ speed', 't = ' + nm(D) + ' ÷ ' + sp, 't = ' + B(nm(t)) + ' ' + C.plural(t, 'hour')],
         steps: [st(B(nm(D) + ' ÷ ' + sp) + ' = ?', t)],
         traps: [tr(D * sp, 'x_rate', 'Time is distance divided by speed.'), tr(D - sp, 'x_rate', 'How many hours of ' + sp + ' ' + v[2] + ' make ' + D + '? Divide.')] };
       return { text: v[0] + ' goes ' + B(nm(D) + ' ' + v[2]) + ' in ' + B(nm(t) + ' hours') + '. What is the speed of ' + v[0].replace('A ', 'the ') + ' in ' + v[1] + '?', ans: sp, unit: v[1],
@@ -862,7 +862,7 @@ defs([
       const r1 = R.i(4, 14) * 5, r2 = R.i(4, 14) * 5, t = R.pick(d === 2 ? [1.5, 2.5, 3.5, 0.75, 1.25] : [1, 2, 3, 4, 1.5, 2.5]), D = (r1 + r2) * t;
       if (!Number.isInteger(D) || r1 === r2) return null;
       return { text: A + ' and ' + Bn + ' live in towns that are ' + B(D + ' km') + ' apart. ' + A + ' and ' + Bn + ' leave home at the same time and drive toward each other. ' + A + ' drives at ' + B(r1 + ' km/h') + '. ' + Bn + ' drives at ' + B(r2 + ' km/h') + '. After how many hours do ' + A + ' and ' + Bn + ' meet?', ans: t, unit: 'hours',
-        how: ['Toward each other, the gap closes at ' + r1 + ' + ' + r2 + ' = ' + (r1 + r2) + ' km each hour.', 'time = distance ÷ closing speed = ' + D + ' ÷ ' + (r1 + r2), 'time = ' + B(nm(t)) + ' hours'],
+        how: ['Toward each other, the gap closes at ' + r1 + ' + ' + r2 + ' = ' + (r1 + r2) + ' km each hour.', 'time = distance ÷ closing speed = ' + D + ' ÷ ' + (r1 + r2), 'time = ' + B(nm(t)) + ' ' + C.plural(t, 'hour')],
         steps: [st(A + ' and ' + Bn + ' drive toward each other at ' + B(r1 + ' km/h') + ' and ' + B(r2 + ' km/h') + '. How many km closer do ' + A + ' and ' + Bn + ' get each hour?', r1 + r2), st(B(D + ' ÷ ' + (r1 + r2)) + ' = ?', t)],
         traps: [tr(+(D / Math.abs(r1 - r2)).toFixed(4), 's_rate', 'Driving toward each other, both close the gap: add the speeds.'), tr(+(D / r1).toFixed(4), 's_rate', 'Both cars are moving. Use both speeds.'), tr(+(D / (r1 + r2) * 2).toFixed(4), 's_rate', 'Each hour the gap shrinks by both speeds together.')] };
     }
@@ -871,7 +871,7 @@ defs([
       if (!Number.isInteger(hs) || !Number.isInteger(t * 4) || t > 6) return null;
       const walk = r2 <= 5, v = walk ? 'walks' : 'bikes', u = 'miles per hour';
       return { text: A + ' ' + v + ' along a trail at ' + B(r1 + ' ' + u) + '. ' + B(nm(h) + ' ' + plural(h, 'hour')) + ' later, ' + Bn + ' starts from the same place and ' + v + ' after ' + A + ' at ' + B(r2 + ' ' + u) + '. How many hours does it take ' + Bn + ' to catch up with ' + A + '?', ans: t, unit: 'hours',
-        how: ['Head start: ' + A + ' goes ' + r1 + ' × ' + nm(h) + ' = ' + nm(hs) + ' miles before ' + Bn + ' starts.', Bn + ' closes the gap by ' + mi(r2, r1) + ' = ' + g + ' ' + plural(g, 'mile') + ' each hour.', 'time = ' + nm(hs) + ' ÷ ' + g + ' = ' + B(nm(t)) + ' hours'],
+        how: ['Head start: ' + A + ' goes ' + r1 + ' × ' + nm(h) + ' = ' + nm(hs) + ' miles before ' + Bn + ' starts.', Bn + ' closes the gap by ' + mi(r2, r1) + ' = ' + g + ' ' + plural(g, 'mile') + ' each hour.', 'time = ' + nm(hs) + ' ÷ ' + g + ' = ' + B(nm(t)) + ' ' + C.plural(t, 'hour')],
         steps: [st('Head start: ' + B(r1 + ' × ' + nm(h)) + ' = ?', hs), st('Gap closed each hour: ' + B(mi(r2, r1)) + ' = ?', g), st(B(nm(hs) + ' ÷ ' + g) + ' = ?', t)],
         traps: [tr(+(hs / (r1 + r2)).toFixed(4), 's_rate', 'They go the same way, so ' + Bn + ' only gains the difference of the speeds.'), tr(t + h, 's_rate', 'Count the hours after ' + Bn + ' starts.'), tr(+(hs / r2).toFixed(4), 's_rate', A + ' keeps moving too. Use the difference of the speeds.')] };
     }

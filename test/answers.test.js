@@ -18,6 +18,17 @@ check('"start with the bigger number" names the bigger one', 'a_make10', 1, p =>
 check('the asked In/Out is not already in the table', 'p_twostep', 1, p => st(p.vis).split(' ').filter(x => x === String(p.ans)).length > 1);
 check('"the estimate is close" is true', 'n_estimate', 1, p => /-/.test(st(p.text)) && Math.abs(p.ans - (nums(st(p.text)).slice(-2).reduce((a, b) => a - b))) >= nums(st(p.text)).slice(-2).reduce((a, b) => a - b));
 check('no "0 minutes" step', 't_elapsed', 2, p => p.steps.some(s => s.ans === 0));
+/* second review, 12/24/2026 */
+check('"minutes to" says how many minutes', 't_minute', 2, p => /Type the time for/.test(st(p.text)) && !(/for \d+ minutes? to \d+/.test(st(p.text)) && /^\d+ minutes? to \d+ means \d+ minutes? before/.test(st(p.how[0]))));
+for (const d of [1, 2]) check('a labelled flat line never has its y asked for', 'x_cross', d, p => /y = -?\d+ (?:and|are|cross)/.test(st(p.text)) && /value of y|y -coordinate/.test(st(p.text)));
+check('no flat line where the lines cross between grid points', 'x_cross', 2, p => /y = -?\d+ (?:and|cross)/.test(st(p.text)));
+check('no 0.3000… or 0.3999…', 'f_repeat', 2, p => /0\.\d(?:000|999)/.test(st(p.text)));
+check('"a" or "an" before the angle', 'g_pairs', 0, p => /\ba (?:8\d?|11|18)°/.test(st(p.text)));
+check('"a" or "an" before the rectangle', 'g_areasplit', 2, p => /\bA (?:8|11|18) by/.test(st(p.text)));
+check('no "1 boxes"', 's_multistep', 2, p => /\b1 boxes/.test(st(p.text)));
+check('no "1 hours"', 's_rate', 1, p => /\b1 hours/.test(p.how.map(st).join(' ')));
+check('no "1 liters"', 'g_massvol', 0, p => /(?:^|[^\d.])1 liters/.test(p.how.map(st).join(' ')));
+check('no "1 wholes"', 'f_mixed', 0, p => /\b1 wholes/.test(p.how.map(st).join(' ')));
 check('no "1 minutes"', 't_minute', 2, p => /\b1 minutes/.test(st(p.text) + ' ' + p.how.join(' ')));
 check('no 9 × 1 at the first level', 'm_x9', 0, p => nums(st(p.text)).includes(1));
 check('no "1 cups"', 'f_ratio', 0, p => /\b1 cups/.test(st(p.text)));
@@ -32,6 +43,7 @@ check('P(A or B) is never above 1', 'd_condformula', 2, p => { const t = st(p.te
 check('the two solutions are real', 'x_vieta', 1, p => { const m = st(p.text).match(/(\d)x\s*2\s*([+-])\s*(\d*)x\s*([+-])\s*(\d+)/); if (!m) return false; const a = +m[1], b = (m[2] === '-' ? -1 : 1) * (+m[3] || 1), c = (m[4] === '-' ? -1 : 1) * +m[5]; return b * b - 4 * a * c <= 0; });
 check('r² + s² is never negative', 'x_vieta', 2, p => /r\s*2\s*\+\s*s\s*2/.test(st(p.text)) && p.ans < 0);
 check('a decimal answer says to give a decimal', 'm_div5', 1, p => p.ans % 1 && !/as a decimal/.test(st(p.text)));
+if (C.aNum(8) !== 'an 8' || C.aNum(11) !== 'an 11' || C.aNum(85) !== 'an 85' || C.aNum(18) !== 'an 18' || C.aNum(110) !== 'a 110' || C.aNum(12) !== 'a 12') { fails++; console.log('FAIL a or an before a number'); }
 if (C.fmtD(193600) !== '$1,936.00') { fails++; console.log('FAIL money has thousands commas:', C.fmtD(193600)); }
 console.log('answers: ' + checks + ' problems, ' + (fails ? fails + ' checks failed' : 'all checks ok'));
 process.exit(fails ? 1 : 0);

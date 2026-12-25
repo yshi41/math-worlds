@@ -297,7 +297,8 @@ C.defs([
   trick: ['9 is 1 less than 10', 'Do ×10 first', 'Then take away one 7', '#9 × 7 = 70 − 7 = 63', 'Check: the digits add to 9', '#6 + 3 = 9'],
   pic: () => C.flowHTML('9 × 7', [['10 × 7', '70'], ['− 7', '63']]),
   gen(d, R) {
-    const o = d === 0 ? R.i(2, 6) : d === 1 ? R.i(6, 10) : R.i(11, 19), [a, b] = order(R, 9, o), p = 9 * o, t = 10 * o;
+    const o = d === 0 ? R.i(1, 6) : d === 1 ? R.i(6, 10) : R.i(11, 19); if (o === 1) return null; /* no 9 × 1; drawn again, so every other seed keeps its problem */
+    const [a, b] = order(R, 9, o), p = 9 * o, t = 10 * o;
     const how = ['9 is one less than 10. Do 10 × ' + o + ' first: ' + n(t) + '.'];
     if (o > 10) how.push('Take away one ' + o + ' in two hops: ' + less(t, 10) + ' = ' + (t - 10) + ', then ' + less(t - 10, o - 10) + ' = ' + B(p) + '.');
     else how.push('Take away one ' + o + ': ' + less(t, o) + ' = ' + B(p) + '.');
@@ -482,7 +483,7 @@ C.defs([
     const w = R.pick([['stickers', 'page', 'pages'], ['eggs', 'box', 'boxes'], ['kids', 'car', 'cars'], ['muffins', 'tray', 'trays'], ['cards', 'pack', 'packs']]);
     const ans = ask === 0 ? q : ask === 1 ? r : q + 1;
     const end = ask === 0 ? B(q) + ' ' + w[2] + ' are full. The ' + r + ' left over ' + (r === 1 ? 'does' : 'do') + ' not fill another ' + w[1] + '.'
-      : ask === 1 ? 'The leftover is ' + B(r) + ' ' + w[0] + '.'
+      : ask === 1 ? 'The leftover is ' + B(r) + ' ' + (r === 1 ? w[0].replace(/s$/, '') : w[0]) + '.'
       : q + ' ' + w[2] + ' are full, and the ' + r + ' left over still need a ' + w[1] + ': ' + q + ' + 1 = ' + B(q + 1) + '.';
     const traps = ask === 0 ? [{ v: q + 1, c: 'm_remain', why: 'The last ' + w[1] + ' would have only ' + r + ', so it is not full.' }, { v: r, c: 'm_remain', why: 'That is the leftover. The question asks how many ' + w[2] + ' are full.' }]
       : ask === 1 ? [{ v: q, c: 'm_remain', why: 'That is how many ' + w[2] + ' are full. The question asks how many ' + w[0] + ' are left over.' }, { v: dv - r, c: 'm_remain', why: 'Take the biggest ' + dv + 's fact that fits away from ' + v + '.' }]
@@ -740,10 +741,10 @@ C.defs([
     const h = R.i(1, 12), nx = NX(h); let m;
     if (d === 0) m = R.i(1, 5) * 5 + R.i(1, 4); else if (d === 1) { do { m = R.i(6, 58); } while (m % 5 === 0); } else { do { m = R.i(41, 59); } while (m % 5 === 0); }
     const k = Math.floor(m / 5), e = m % 5, to = 60 - m;
-    if (d === 2 && R.chance(.4)) return { type: 'time', ans: tm(h, m), text: 'Type the time for ' + B(plural(to, 'minute') + ' to ' + nx) + '.',
-      how: [plural(to, 'minute') + ' to ' + nx + ' means ' + plural(to, 'minute') + ' before ' + nx + ':00, so the hour is still ' + h + '.', '60 ' + MINUS + ' ' + to + ' = ' + m + ', so it is ' + B(fmtT(h, m)) + '.'],
+    if (d === 2 && R.chance(.4)) return { type: 'time', ans: tm(h, m), text: 'Type the time for ' + B(to + ' ' + plural(to, 'minute') + ' to ' + nx) + '.',
+      how: [to + ' ' + plural(to, 'minute') + ' to ' + nx + ' means ' + to + ' ' + plural(to, 'minute') + ' before ' + nx + ':00, so the hour is still ' + h + '.', '60 ' + MINUS + ' ' + to + ' = ' + m + ', so it is ' + B(fmtT(h, m)) + '.'],
       steps: [{ text: B('60 ' + MINUS + ' ' + to + ' = ?'), ans: m }, { type: 'time', text: 'What time is ' + m + ' minutes after ' + B(h + ':00') + '?', ans: tm(h, m) }],
-      traps: [{ v: tm(nx, m), c: 't_quarter', why: 'Before ' + nx + ' o’clock, the hour is still ' + h + '.' }, { v: tm(h, to), c: 't_minute', why: '“To” means before the next hour: 60 ' + MINUS + ' ' + to + '.' }, { v: tm(nx, to), c: 't_minute', why: 'Count back ' + plural(to, 'minute') + ' from ' + nx + ':00.' }] };
+      traps: [{ v: tm(nx, m), c: 't_quarter', why: 'Before ' + nx + ' o’clock, the hour is still ' + h + '.' }, { v: tm(h, to), c: 't_minute', why: '“To” means before the next hour: 60 ' + MINUS + ' ' + to + '.' }, { v: tm(nx, to), c: 't_minute', why: 'Count back ' + to + ' ' + plural(to, 'minute') + ' from ' + nx + ':00.' }] };
     const traps = [{ v: tm(h, m + 1), c: 't_minute', why: 'Close! Count the little marks one at a time after the ' + k + '.' }, { v: tm(h, m - 1), c: 't_minute', why: 'Close! Count the little marks one at a time after the ' + k + '.' },
                    { v: tm(h, 5 * (k + 1) + e > 59 ? m - 5 : m + 5), c: 't_five', why: 'Count by 5s to the last number the long hand has passed, then the little marks.' }];
     if (m > 30) traps.push({ v: tm(nx, m), c: 't_quarter', why: 'The short hand is close to the ' + nx + ' but has not reached it, so the hour is still ' + h + '.' });
@@ -819,7 +820,7 @@ C.defs([
       steps = [{ text: 'How many whole hours is it from ' + B(fmtT(h1, m1)) + ' to ' + B(fmtT(h2, m1)) + '?', ans: h2 - h1, unit: plural(h2 - h1, 'hour') }, { text: 'How many minutes is it from ' + B(fmtT(h2, m1)) + ' to ' + B(fmtT(h2, m2)) + '?', ans: m2 - m1, unit: 'minutes' }];
       if (m2 === m1) { how.pop(); steps.pop(); } }
     else { const mid = h2 - h1 - 1, a = 60 - m1; how = [fmtT(h1, m1) + ' → ' + (h1 + 1) + ':00 is ' + a + ' minutes.'].concat(mid ? [(h1 + 1) + ':00 → ' + h2 + ':00 is ' + mid + ' ' + plural(mid, 'hour') + '.'] : [], m2 ? [h2 + ':00 → ' + fmtT(h2, m2) + ' is ' + m2 + ' minutes.'] : []);
-      how.push('Altogether: ' + (mid ? mid + ' h + ' : '') + a + ' min + ' + m2 + ' min = ' + B(ans.h + ' h ' + ans.m + ' min') + '.');
+      how.push('Altogether: ' + (mid ? mid + ' h + ' : '') + a + ' min' + (m2 ? ' + ' + m2 + ' min' : '') + ' = ' + B(ans.h + ' h ' + ans.m + ' min') + '.');
       hops = [a, mid * 60, m2].filter(x => x);
       steps = [{ text: 'How many minutes is it from ' + B(fmtT(h1, m1)) + ' to ' + B((h1 + 1) + ':00') + '?', ans: a, unit: 'minutes' }, { text: 'How many whole hours is it from ' + B((h1 + 1) + ':00') + ' to ' + B(h2 + ':00') + '?', ans: mid, unit: plural(mid, 'hour') }, { text: 'How many minutes is it from ' + B(h2 + ':00') + ' to ' + B(fmtT(h2, m2)) + '?', ans: m2, unit: 'minutes' }].filter(s => s.ans); }
     if (m2 >= m1) how.push('Altogether: ' + B(ans.h + ' ' + plural(ans.h, 'hour') + ' ' + ans.m + ' minutes') + '.');

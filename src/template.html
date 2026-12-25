@@ -56,7 +56,10 @@ body{overflow:auto;min-height:100%}
 .next-btn small,.btn small{font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;opacity:.92}
 .btn-col{display:grid;gap:2px;text-align:left;width:100%}
 /* Yan, 12/24/2026: each tile in Up next shows when it was done today */
-.last-blk{font-weight:800!important;opacity:1!important}
+.next-btn small.last-blk{font-weight:800!important;opacity:1!important}
+/* the Up next tiles hold several lines. As full pills (radius 999px) their round ends grew with the tile and cut into the
+   title and the Done tag on a phone, so they keep a fixed corner */
+#nextBtn,#reviewBtn,#ttBtn,#ldBtn{border-radius:26px}
 .done-tag{justify-self:start;margin-top:4px;padding:2px 9px;border-radius:999px;background:#fff;color:#1f7a4d;font:800 .78rem 'Nunito',sans-serif;line-height:1.4;box-shadow:0 0 0 1.5px #1f7a4d}
 .sum-line{color:var(--ink-soft);font-weight:800;font-size:.9rem;margin:0}
 /* placement check card */

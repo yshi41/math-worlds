@@ -538,7 +538,18 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
       const d = new Date(t), key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       pl.log[key] = Object.assign(pl.log[key] || { n: 0, ok: 0, ms: 0 }, { rv: 1 }); window.__mw.openHub(); }, ago);
     await set(2 * 864e5); check(await tiles() === 'truefalsefalsefalse', 'times tables, long division and a review mix from two days ago do not count as today');
-    await set(0); check(await tiles() === 'truetruetruetrue', 'a review mix, times tables and long division done today each show Done today'); }
+    await set(0); check(await tiles() === 'truetruetruetrue', 'a review mix, times tables and long division done today each show Done today');
+    /* second review, 12/24/2026: while the top tile says "Go over your mistakes" it is not the practice tile, so it carries no Done tag and no date */
+    const tut = await ev(p, () => { const pl = window.__mw.saves.riley; pl.tut = { from: 'practice', t: Date.now(), i: 0, done: false, items: [{ id: 'a_plus9', d: 0, seed: 5, typed: '3' }] }; window.__mw.openHub();
+      const r = { title: document.querySelector('#nextTitle').textContent, done: !document.querySelector('#nextDone').hidden, last: !document.querySelector('#nextLast').hidden, others: !document.querySelector('#ttDone').hidden }; pl.tut = null; window.__mw.openHub(); return r; });
+    check(/mistakes/.test(tut.title) && !tut.done && !tut.last && tut.others, 'the "Go over your mistakes" tile does not say Done today (' + JSON.stringify(tut) + ')');
+    check(await tiles() === 'truetruetruetrue', 'the tags are back once the mistakes are gone over');
+    /* a map left open past midnight is drawn again: nothing is "done today" on the new day, and the last block was yesterday */
+    const mid = await ev(p, () => { const real = Date.now; Date.now = () => real() + 864e5; let r; try { window.__mw.hubDay(); r = { tags: ['nextDone', 'reviewDone', 'ttDone', 'ldDone'].map(id => !document.querySelector('#' + id).hidden).join(''), last: document.querySelector('#nextLast').textContent, title: document.querySelector('#nextTitle').textContent }; } finally { Date.now = real; } window.__mw.openHub(); return r; });
+    check(mid.tags === 'falsefalsefalsefalse' && mid.last === 'Last full block: yesterday' && !/done/.test(mid.title), 'a map left open past midnight is drawn again for the new day (' + JSON.stringify(mid) + ')');
+    check(await tiles() === 'truetruetruetrue', 'and today it still says Done today');
+    const tile = await ev(p, () => { const b = document.querySelector('#nextBtn'), r = b.getBoundingClientRect(), cs = getComputedStyle(b); return { h: r.height, rad: parseFloat(cs.borderTopLeftRadius), bold: +getComputedStyle(document.querySelector('#nextLast')).fontWeight }; });
+    check(tile.rad <= 30 && tile.rad < tile.h / 3 && tile.bold >= 700, 'the tall practice tile keeps a fixed corner (its text is not cut by a round end) and its date line is bold (' + JSON.stringify(tile) + ')'); }
   /* Yan, 12/24/2026: the practice tile says when she last finished a whole block; a block stopped part way does not count */
   { const last = () => ev(p, () => { const e = document.querySelector('#nextLast'); return e.hidden ? null : e.textContent; });
     check(await last() === 'Last full block: today', 'the practice tile says the last full block was today (' + await last() + ')');
@@ -552,10 +563,17 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
   /* Yan, 12/21/2026: a block going faster than planned keeps its size; the next block is planned bigger */
   { await ev(p, () => { window.__mw.saves.riley.blk = null; }); await ev(p, () => window.__mw.startBlock()); await wait(200);
     await ev(p, () => { const b = window.__mw.blk; b.goal = b.n + 4; b.goal0 = b.goal; });
+    /* her earlier blocks were slow, so this fast one must move the next block's size */
+    await ev(p, () => { const pl = window.__mw.saves.riley, CO = window.__mw.CO, e = CO.pracSec(CO.current(pl)) * 1000; window.__bh = pl.bhist; pl.bhist = [1, 2, 3].map(i => ({ t0: i, t: i + 1, goal: 20, n: 20, el: 40 * e, exp: 20 * e })); window.__g0 = CO.blockGoal(pl); });
     let g = null, grew = 0;
     for (let i = 0; i < 60; i++) { g = await ev(p, () => { const b = window.__mw.blk; return b ? { goal: b.goal, g0: b.goal0, n: b.n } : null; }) || g; if (g && g.goal !== g.g0) grew++; if (await resultsShown(p)) break;
       const c = await cur(p); if (!c) { await wait(100); continue; } if (c.phase === 'ask') await answer(p, true); await next(p); await wait(c.kind === 'aud' ? 800 : 60); }
-    check(g && !grew && g.n >= g.g0 && await resultsShown(p), 'a block going faster than planned keeps its size and ends when its problems are done (' + JSON.stringify(g) + ')'); }
+    check(g && !grew && g.n >= g.g0 && await resultsShown(p), 'a block going faster than planned keeps its size and ends when its problems are done (' + JSON.stringify(g) + ')');
+    /* second review, 12/24/2026: the summary gave the next block's size from before this block counted */
+    const nb = await ev(p, () => { const pl = window.__mw.saves.riley, b = pl.blk, m = document.querySelector('#resBlock').textContent.match(/Next block: about (\d+) problem/);
+      const r = { before: window.__g0, next: b && b.next, real: window.__mw.CO.blockGoal(pl), said: m ? +m[1] : null, kept: (pl.bhist || []).some(x => x.t0 === b.t0 && x.next === b.next) };
+      pl.bhist = window.__bh.concat(pl.bhist.filter(x => x.t0 > 3)); return r; });
+    check(nb.next > nb.before && nb.next === nb.real && nb.said === nb.real && nb.kept, 'the summary gives the size the next block really has, bigger after a fast block (' + JSON.stringify(nb) + ')'); }
   /* at the end of a block she goes over every problem she got wrong, step by step, before anything else */
   { await ev(p, () => { window.__mwNoTut = false; const pl = window.__mw.saves.riley; pl.blk = null; });
     await ev(p, () => window.__mw.startBlock()); await wait(200);

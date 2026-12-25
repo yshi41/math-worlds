@@ -337,7 +337,7 @@ C.defs([
       if (rest % 10 === 0) return null;
       const X = w * Math.pow(10, k) + rest, x = X / Math.pow(10, k);
       return { text: 'How many ' + B(PLACE[k]) + ' are in ' + B(num(x)) + '?', ans: X,
-        how: ['1 whole is ' + num(Math.pow(10, k)) + ' ' + PLACE[k] + ', so ' + w + ' wholes are ' + num(w * Math.pow(10, k)) + ' ' + PLACE[k] + '.',
+        how: ['1 whole is ' + num(Math.pow(10, k)) + ' ' + PLACE[k] + ', so ' + w + ' ' + C.plural(w, 'whole is', 'wholes are') + ' ' + num(w * Math.pow(10, k)) + ' ' + PLACE[k] + '.',
           'Add the ' + num(rest) + ' ' + PLACE[k] + ' after the point: ' + num(w * Math.pow(10, k)) + ' + ' + num(rest) + ' = ' + B(num(X)) + '. (Move the point ' + k + ' place' + (k > 1 ? 's' : '') + ' right.)'],
         steps: [st('How many ' + PLACE[k] + ' are in ' + w + ' wholes?', w * Math.pow(10, k)), st('Now add the ' + num(rest) + ' ' + (rest === 1 ? PLACE1[k] : PLACE[k]) + ' after the point. How many ' + PLACE[k] + ' are in ' + num(x) + '?', X)],
         traps: TR([tr(rest, 'n_decplace', 'The wholes count too: each whole is ' + num(Math.pow(10, k)) + ' ' + PLACE[k] + '.'), k > 1 ? tr(X / 10, 'n_times10', 'Move the point ' + k + ' places, one for each place after it.') : null, tr(X * 10, 'n_times10', 'Move the point only ' + k + ' place' + (k > 1 ? 's' : '') + '.')]) };

@@ -417,7 +417,7 @@ defs([
       let lv; do lv = step * R.i(1, cap / step - 1); while (lv % lab === 0);
       const below = Math.floor(lv / lab) * lab, k = (lv - below) / step;
       return { text: 'How many ' + B('liters') + ' of water are in the jug?', ans: lv, unit: 'liters', vis: jugSVG(cap, step, lab, lv, 'L'),
-        how: ['From ' + below + ' to ' + (below + lab) + ' there are ' + lab / step + ' jumps, so each small mark is ' + lab + ' ÷ ' + (lab / step) + ' = ' + step + ' ' + plural(step, 'liter') + '.', 'The water is ' + plural(k, '1 mark', k + ' marks') + ' above ' + below + ': ' + below + (step === 1 ? ' + ' + k : ' + ' + k + ' × ' + step) + ' = ' + B(lv) + ' liters.'],
+        how: ['From ' + below + ' to ' + (below + lab) + ' there are ' + lab / step + ' jumps, so each small mark is ' + lab + ' ÷ ' + (lab / step) + ' = ' + step + ' ' + plural(step, 'liter') + '.', 'The water is ' + plural(k, '1 mark', k + ' marks') + ' above ' + below + ': ' + below + (step === 1 ? ' + ' + k : ' + ' + k + ' × ' + step) + ' = ' + B(lv) + ' ' + plural(lv, 'liter') + '.'],
         steps: [st('From ' + below + ' to ' + (below + lab) + ' liters there are ' + lab / step + ' equal jumps. How many liters is one jump?', step), st('The top of the water is between ' + below + ' and ' + (below + lab) + ' liters. Which of the two numbers is below the water?', below), st('The water is ' + k + ' ' + plural(k, 'jump') + ' above ' + (below ? below + ' liters' : 'the bottom') + '. Each jump is ' + step + ' ' + plural(step, 'liter') + '. How many liters of water are in the jug?', lv)],
         traps: [tr(lv + step, 'n_numline', 'Count the jumps above ' + below + ', not the lines.'), step > 1 ? tr(below + k, 'n_numline', 'Each small mark is ' + step + ' liters, not 1.') : tr(lv - step, 'n_numline', 'Count every jump up to the top of the water.'), tr(cap - lv, 'g_massvol', 'Read where the top of the water is, from the bottom up.')] };
     }
@@ -426,7 +426,7 @@ defs([
       if (kind === 'add') {
         const [x, y] = R.shuffle(KG), a = R.i(2, 12), b = R.i(2, 9), s = a + b;
         if (!kg) return { text: 'A fish tank has ' + B(a + ' liters') + ' of water. ' + A + ' pours in ' + B(b + ' liters') + ' more. How many liters are in the tank now?', ans: s, unit: 'liters',
-          how: ['Pouring in more makes it bigger: add.', pl(a, b) + ' = ' + B(s) + ' liters.'], steps: [st(B(pl(a, b)) + ' = ?', s)],
+          how: ['Pouring in more makes it bigger: add.', pl(a, b) + ' = ' + B(s) + ' ' + plural(s, 'liter') + '.'], steps: [st(B(pl(a, b)) + ' = ?', s)],
           traps: [tr(Math.abs(a - b), 'g_massvol', 'Pouring water in makes more: add.'), tr(s - 1, 'a_make10', 'Count on carefully, or make a 10 first.')] };
         return { text: cap(x) + ' has a mass of ' + B(a + ' kg') + '. ' + cap(y) + ' has a mass of ' + B(b + ' kg') + '. What is their mass together?', ans: s, unit: 'kg',
           how: ['Together means put the masses together: add.', pl(a, b) + ' = ' + B(s) + ' kg.'], steps: [st(B(pl(a, b)) + ' = ?', s)],
@@ -597,7 +597,7 @@ defs([
       const h = R.i(2, 5), w1 = R.i(2, 6), w2 = R.i(1, 4), A1 = h * w1, A2 = h * w2, A = A1 + A2, part = R.chance(0.3) ? R.pick([1, 2]) : 0;
       if (part) { const [ww, AA] = part === 1 ? [w1, A1] : [w2, A2];
         return { text: 'How many squares are in the ' + B(part === 1 ? 'left' : 'right') + ' part of the rectangle?', ans: AA, unit: 'squares', vis: splitRectSVG(h, w1, w2, { grid: true }),
-          how: ['The ' + (part === 1 ? 'left' : 'right') + ' part has ' + h + ' rows of ' + ww + ' squares.', h + ' × ' + ww + ' = ' + B(AA) + ' squares.'],
+          how: ['The ' + (part === 1 ? 'left' : 'right') + ' part has ' + h + ' rows of ' + ww + ' ' + plural(ww, 'square') + '.', h + ' × ' + ww + ' = ' + B(AA) + ' squares.'],
           steps: [st('The ' + (part === 1 ? 'left' : 'right') + ' part is ' + h + ' squares tall and ' + ww + ' ' + plural(ww, 'square') + ' wide. How many rows of squares does the ' + (part === 1 ? 'left' : 'right') + ' part have?', h), st(B(h + ' × ' + ww) + ' = ?', AA)],
           traps: [tr(A, 'g_areasplit', 'That is the whole rectangle. Count only the ' + (part === 1 ? 'left' : 'right') + ' part.'), tr(h + ww, 'g_area', 'Multiply the rows by the squares in each row.')] }; }
       return { text: 'The rectangle is split into two parts. How many squares are in the ' + B('whole') + ' rectangle?', ans: A, unit: 'squares', vis: splitRectSVG(h, w1, w2, { grid: true }),
@@ -610,7 +610,7 @@ defs([
       how: ['The ' + w + ' side is split into ' + w1 + ' + ' + w2 + ', so ' + h + ' × ' + w + ' = ' + h + ' × ' + w1 + ' + ' + h + ' × ' + w2 + '.', 'Left: ' + h + ' × ' + w1 + ' = ' + A1 + '. Right: ' + h + ' × ' + w2 + ' = ' + A2 + '.', 'Whole: ' + pl(A1, A2) + ' = ' + B(A) + ' square cm.'],
       steps: [st('Left part: ' + B(h + ' × ' + w1) + ' = ?', A1), st('Right part: ' + B(h + ' × ' + w2) + ' = ?', A2), st(B(pl(A1, A2)) + ' = ?', A)],
       traps: [tr(A1 + w2, 'g_areasplit', 'Multiply both parts by ' + h + ', the right part too.'), tr(2 * (h + w), 'g_perim', 'That is the perimeter. Area is the space inside.'), tr(A2 + Math.min(h, w2), factC(h, w2) === 'm_breakapart' ? 'm_x7' : factC(h, w2), 'Check the fact ' + h + ' × ' + w2 + '.')] };
-    if (R.chance(0.5)) return { text: 'All lengths are in cm. A ' + B(h + ' by ' + w) + ' rectangle is split into two parts. The left part is ' + B(h + ' by ' + w1) + '. What is the area of the ' + B('right') + ' part?', ans: A2, unit: 'square cm', vis: splitRectSVG(h, w1, w2, { l2: '?', lh: h, l1: w1 }),
+    if (R.chance(0.5)) return { text: 'All lengths are in cm. ' + (/^an/.test(C.aNum(h)) ? 'An ' : 'A ') + B(h + ' by ' + w) + ' rectangle is split into two parts. The left part is ' + B(h + ' by ' + w1) + '. What is the area of the ' + B('right') + ' part?', ans: A2, unit: 'square cm', vis: splitRectSVG(h, w1, w2, { l2: '?', lh: h, l1: w1 }),
       how: ['The right part is ' + w + ' ' + MINUS + ' ' + w1 + ' = ' + w2 + ' cm wide.', 'Its area: ' + h + ' × ' + w2 + ' = ' + B(A2) + ' square cm.'],
       steps: [st('How wide is the right part? ' + B(mi(w, w1)) + ' = ?', w2), st(B(h + ' × ' + w2) + ' = ?', A2)],
       traps: [tr(A, 'g_areasplit', 'That is the whole rectangle. Find only the right part.'), tr(h * w1, 'g_areasplit', 'That is the left part.'), tr(h + w2, 'g_area', 'Area multiplies: ' + h + ' rows of ' + w2 + '.')] };
@@ -1018,7 +1018,7 @@ defs([
     }
     if (d === 1) {
       const b = R.i(2, 9), q = R.i(1, 9), r = R.i(1, b - 1), a = q * b + r;
-      const ctx = R.pick([['A ' + B(a + ' m') + ' rope is cut into ' + B(b) + ' equal pieces. How long is each piece?', 'm'], [B(a + ' kg') + ' of clay is shared equally by ' + B(b) + ' kids. How much clay does each kid get?', 'kg'], [B(a + ' liters') + ' of water are poured equally into ' + B(b) + ' buckets. How much water is in each bucket?', 'liters']]);
+      const ctx = R.pick([[(/^an/.test(C.aNum(a)) ? 'An ' : 'A ') + B(a + ' m') + ' rope is cut into ' + B(b) + ' equal pieces. How long is each piece?', 'm'], [B(a + ' kg') + ' of clay is shared equally by ' + B(b) + ' kids. How much clay does each kid get?', 'kg'], [B(a + ' liters') + ' of water are poured equally into ' + B(b) + ' buckets. How much water is in each bucket?', 'liters']]);
       return { text: ctx[0] + ' Type a mixed number or a fraction.', ans: F(a, b), unit: ctx[1],
         how: ['Each share is ' + a + ' ÷ ' + b + ' = ' + frac(a, b) + '.', a + ' ÷ ' + b + ' = ' + q + ' r ' + r + ': ' + q + ' whole and ' + r + ' left over.', 'The ' + r + ' left over, shared by ' + b + ', is ' + frac(r, b) + '. So each share is ' + B(mixed(q, r, b)) + ' ' + ctx[1] + '.'],
         steps: [st('Divide: ' + B(a + ' ÷ ' + b) + ' = ? (type it like 7r2)', { q, r }, { type: 'rem' }), sf('Share the leftover ' + r + ' equally among ' + b + '. What fraction is each share?', r, b)],
@@ -1093,7 +1093,7 @@ defs([
     const colsL = 'Columns: ' + used.map(v => cnt[v] + ' × ' + frac(v, 8) + ' = ' + frac(cnt[v] * v, 8)).join(', ') + '.';
     const totL = 'Total: ' + used.map(v => frac(cnt[v] * v, 8)).join(' + ') + ' = ' + frac(S, 8) + (S >= 8 || gcd(S, 8) > 1 ? ' = ' + fm(S, 8) : '') + ' L.';
     if (d === 0 || (d === 1 && R.chance(0.5))) return { text: intro + 'How much liquid is there in all the beakers together? Type a mixed number or a fraction.', ans: F(S, 8), unit: 'liters', vis,
-      how: [convL + colsL, totL, 'There are ' + B(fm(S, 8)) + ' liters in all.'],
+      how: [convL + colsL, totL, (S === 8 ? 'There is ' + B(fm(S, 8)) + ' liter in all.' : 'There are ' + B(fm(S, 8)) + ' liters in all.')],
       steps: used.slice(0, 2).map(v => sf('Column ' + fm(v, 8) + ': ' + cnt[v] + ' × ' + fm(v, 8) + ' = ?', cnt[v] * v, 8)).concat([sf('Add the columns: ' + used.map(v => frac(cnt[v] * v, 8)).join(' + ') + ' = ?', S, 8)]),
       traps: [tr(F(sum(used), 8), 'd_lineplot', 'Each X is one beaker. Count every X, not just one per column.'), tr(F(S, 8 * used.length), 'f_addunlike', 'Keep the bottom when you add: add only the tops.'), tr(N, 'd_lineplot', 'That counts the beakers. The question asks how much liquid.')] };
     if (d === 1) {

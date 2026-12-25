@@ -18,6 +18,8 @@ const fmtT = (h, m) => h + ':' + pad2(m);
 const fmtD = c => '$' + (c / 100).toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ',');
 const fmtM = c => c < 100 ? c + '¢' : fmtD(c);
 const plural = (k, one, many) => k === 1 ? one : (many || one + 's');
+/* "a" or "an" before a number, by how it is said: an 8, an 11, an 18, an 85, an 11,000; shown is what follows the word */
+const aNum = (v, shown) => { const s = String(v).replace(/,/g, ''); return (/^(?:8\d*|1[18](?:\d{3})*)(?:\.\d+)?$/.test(s) ? 'an ' : 'a ') + (shown == null ? v : shown); };
 const sum = a => a.reduce((x, y) => x + y, 0);
 const MINUS = '−';
 
@@ -559,7 +561,7 @@ function keysFor(p) {
   return out;
 }
 
-const API = { makeR, n, num, B, MINUS, pad2, fmtT, fmtM, fmtD, plural, sum, signed, par2, gcd, lcm, reduce, isPrime, factorize, factorsOf,
+const API = { makeR, n, num, B, MINUS, pad2, fmtT, fmtM, fmtD, plural, aNum, sum, signed, par2, gcd, lcm, reduce, isPrime, factorize, factorsOf,
   frac, mixed, pw, rt, PI, DEG, ord, term, poly, NAMES, ITEMS, par, T, minHops, compHow, mulHow, breakHow, seqProblem, constSeq, skipGen,
   seqHTML, hopsSVG, tenFrame, dotsSVG, rowDots, groupsSVG, blocksSVG, chartSVG, roundLine, ioTable, clockSVG, COIN, COIN_ORDER, coinSVG, coinsRow,
   greedy, coinNames, countOn, tagsHTML, rectSVG, triSVG, barSVG, fracBarSVG, numLineSVG, plotSVG, angleSVG, table, stackHTML, flowHTML, splitHTML, trickText,

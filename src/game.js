@@ -328,10 +328,15 @@ const doneToday=p=>!!(p.blk&&p.blk.done&&p.blk.day===CO.dayKey(Date.now()))
    in the day's log, which the save service merges across devices), a times-tables or long-division session finished */
 /* when she last finished a whole practice block (Yan, 12/24/2026): a block stopped part way does not count */
 function lastFullBlock(p){let t=0;for(const b of p.bhist||[])if(b&&!b.partial&&+b.t>t)t=+b.t;if(p.blk&&p.blk.done&&+p.blk.t>t)t=+p.blk.t;return t}
-function dayWord(t){const k=CO.dayKey(t);if(k===CO.dayKey(Date.now()))return 'today';if(k===CO.dayKey(Date.now()-864e5))return 'yesterday';
+function dayWord(t){const k=CO.dayKey(t);if(k===CO.dayKey(Date.now()))return 'today';const y=new Date(Date.now());y.setDate(y.getDate()-1);if(k===CO.dayKey(y.getTime()))return 'yesterday';
   return new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
 function tilesDone(p){const today=CO.dayKey(Date.now()),on=t=>!!t&&CO.dayKey(t)===today,h=d=>d&&Array.isArray(d.h)?d.h:[];
   return {block:doneToday(p)||(p.bhist||[]).some(b=>b&&!b.partial&&on(b.t)),review:((p.log||{})[today]||{}).rv>0,tt:h(p.tt).some(x=>on(x.t)),ld:h(p.ld).some(x=>on(x.t))}};
+/* a map left open past midnight is drawn again, so "Done today", "Last full block: today" and "Today’s block is done" do
+   not carry into the next day (nothing else redraws a map that no other device has changed) */
+let HUB_DAY='';
+function hubDay(){if(screen==='hub'&&player&&HUB_DAY&&HUB_DAY!==CO.dayKey(Date.now()))renderHub()}
+setInterval(hubDay,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)hubDay()});
 function startBlock(){Snd.init();if(tutPending(P())){startTut();return}const p=P(),b=ensureBlock();if(tutPending(p)){startTut();return}const nx=CO.blockNext(p,b);b.justMastered=false;
   if(nx.kind==='audit'){if(nx.focus)b.fc.push(nx.focus);b.early=(b.early|0)+(nx.early|0);startAudit(nx.ids,nx.focus);return}
   if(nx.kind==='warm'){b.warmed=1;startWarm(nx.items);return}
@@ -403,8 +408,10 @@ function renderHub(){const p=P(),k=lookOf(player),mc=CO.masteredCount(p),lv=scen
   $('#reviewSub').textContent='10 problems from concepts you have mastered, with extra practice on tricky spots';
   {const d=p.ld&&p.ld.h&&p.ld.h.length?p.ld:null;$('#ldSub').textContent=d?`${LD_ST[d.un].t} · ${LD_LV[d.lv].toLowerCase()}`:'Step by step, with help that fades as you get it'}
   {const fast=ttFastCount(p);$('#ttSub').textContent=fast?`Facts and pyramids, 1 × 1 to 10 × 10 · ${fast} of 55 facts fast`:'Facts from 1 × 1 to 10 × 10, and multiplication pyramids'}
-  {const t=lastFullBlock(p),el=$('#nextLast');el.hidden=!t;el.textContent=t?'Last full block: '+dayWord(t):''}
-  {const D=tilesDone(p);$('#nextDone').hidden=!D.block;$('#reviewDone').hidden=!D.review;$('#ttDone').hidden=!D.tt;$('#ldDone').hidden=!D.ld}
+  /* the top tile only carries them while it is the practice tile: not while it says "Go over your mistakes" or is an assessment */
+  const own=done&&!tutPending(p);
+  {const t=own?lastFullBlock(p):0,el=$('#nextLast');el.hidden=!t;el.textContent=t?'Last full block: '+dayWord(t):''}
+  {const D=tilesDone(p);HUB_DAY=CO.dayKey(Date.now());$('#nextDone').hidden=!(D.block&&own);$('#reviewDone').hidden=!D.review;$('#ttDone').hidden=!D.tt;$('#ldDone').hidden=!D.ld}
   $('#sumLine').textContent=`${mc} of ${CO.ORDER.length} concepts mastered, from 2nd to 12th grade`;
   /* tricky spots */
   const sp=$('#spots'),ml=mistList(p).slice(0,5);sp.innerHTML='';
@@ -955,7 +962,9 @@ function finishRound(early){const p=P(),k=lookOf(player);if(!RD)return;clearTime
     if(R0.masteredNow)(R0.refresh?bk.refreshed:bk.mastered).push(R0.masteredNow);
     /* a block keeps the size it started with (Yan, 12/21/2026); her pace sizes the next one when this one ends */
     bk.t=Date.now();
-    if(bk.goal&&bk.n>=bk.goal){bk.done=true;bEnd=true;CO.blockPace(p,bk);bk.next=CO.blockGoal(p);tutFromBlock(p,bk);
+    /* the next block is sized with this one in her history, so the summary gives the size the next block really has
+       (it used to be worked out first, without this block: a fast block still said the old size) */
+    if(bk.goal&&bk.n>=bk.goal){bk.done=true;bEnd=true;CO.blockPace(p,bk);blkArchive(p,bk);bk.next=CO.blockGoal(p);tutFromBlock(p,bk);
       blkArchive(p,bk)}}
   RD=null;LAST=R0;endRound();persist();
   /* a block runs straight through: while it has problems left, the end of a round is not a stop. The next thing starts
@@ -997,13 +1006,13 @@ function finishRound(early){const p=P(),k=lookOf(player);if(!RD)return;clearTime
   if(!early)setTimeout(()=>fxConfetti(R0.masteredNow||(R0.kind==='pre'&&preDone(p))?160:70),250);Snd.win()}
 let LAST=null;const AUD={};
 /* the end of a block: what it did, in plain words */
-function blockSummary(b){const mins=Math.max(1,Math.round(CO.blockMin(b))),g0=b.goal0||b.goal,L=[];
+function blockSummary(b){const mins=Math.max(1,Math.round(CO.blockMin(b))),g0=b.goal0||b.goal,L=[],plan=+b.bmin||20,took=CO.blockMin(b);
   L.push(`<div class="rb-h">Today’s block is done! ✓</div>`);
   L.push(`<div>${mins} minutes · ${b.n} problems · ${b.ok} right on the first try</div>`);
   if(b.mastered.length)L.push(`<div>Mastered: ${b.mastered.map(id=>esc(conceptName(id))).join(', ')}</div>`);
   if(b.refreshed.length)L.push(`<div>Mastered again: ${b.refreshed.map(id=>esc(conceptName(id))).join(', ')}</div>`);
   if(b.seen.length)L.push(`<div>Memory check: ${b.held|0} of ${b.seen.length} still strong${b.lapsed.length?', '+b.lapsed.length+' to refresh next time':''}</div>`);
-  if(b.next)L.push(`<div>Next block: about ${probs(b.next)}${b.next<g0?' (a bit fewer: this one took longer than planned)':b.next>g0?' (a few more: you worked fast)':''}.</div>`);
+  if(b.next)L.push(`<div>Next block: about ${probs(b.next)}${b.next<g0&&took>plan?' (a bit fewer: this one took longer than planned)':b.next>g0&&took<plan?' (a few more: you worked fast)':''}.</div>`);
   L.push('<div class="pv-soft">Take a break! Start another block from the map any time.</div>');return L.join('')}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 $('#againBtn').onclick=()=>{const L0=LAST;if(!L0)return openHub();if(L0.kind==='audit'||L0.kind==='warm')return startBlock();if(L0.kind==='learn')startLearn(L0.skill);else if(L0.kind==='test')startTest(L0.skill);else if(L0.kind==='review')startReview();else if(L0.kind==='fix')startFix(L0.concept);else startPre()};
@@ -1898,7 +1907,7 @@ function wrongFor(p){const a=p.ans;switch(p.type){case 'frac':return {n:a.n+a.d,
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;
       if(v&&v!==window.MW_BUILD&&new URLSearchParams(location.search).get('b')!==v&&free())location.replace(location.pathname+'?b='+encodeURIComponent(v))}catch(e){}}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,6e5);setTimeout(check,5000)})();
-window.__mw={get TT(){return TT},openTT,pyrMake,pyrSolve,get LD(){return LD},openLD,ldPlan,LD_ST,ldFitDia,ldMulDia,ldSubDia,snd:Snd,startBlock,startAudit,startWarm,openHub,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
+window.__mw={get TT(){return TT},openTT,pyrMake,pyrSolve,get LD(){return LD},openLD,ldPlan,LD_ST,ldFitDia,ldMulDia,ldSubDia,snd:Snd,startBlock,startAudit,startWarm,openHub,hubDay,get blk(){return blkLive(P())},get fx(){return FX.length},openParent,openHelp,get HL(){return HL},get PV(){return PV},get RD(){return RD},resumeRound,startLesson,arch:Arch,get RV(){return RV},openReview,get RVSRC(){return RVSRC},get saves(){return saves},get player(){return player},MW,CO,submit,currentValue,startLearn,startTest,startFix,startPre,startReview,openLesson,playConcept,net:Net,cloud:CLOUD,
   answerRight(){if(!RD||!RD.cur)return;if(RD.part===1)submit(RD.cur.p.first.ans,null);submit(RD.cur.p.ans,null)},goBack,noClue,
   answerWrong(){if(!RD||!RD.cur)return;const p=RD.cur.p,t=p.traps&&p.traps[0];if(RD.part===1){submit(wrongFor(p.first),null);if(RD.part!==2||RD.phase!=='ask')return}submit(t?t.v:wrongFor(p),null)},
   type(raw){if(!KP)return false;KP.raw='';for(const ch of raw)kpPress(ch);return true}};

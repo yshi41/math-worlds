@@ -213,7 +213,10 @@ It applies from the next block (each block keeps the minutes it started with, `b
 minutes", and the parent email gives the next block's size and minutes. Assessment blocks stay at about 20 minutes. A
 block is a number of problems (3 up to 4 a minute, so 80 at 20 minutes), set when it starts (`COACH.blockGoal`): the
 minutes divided by how long one problem on her current concept takes an average kid (about 45 s in her head, 100 s on
-paper, 115 s for a word problem), times her pace. No clock ever ends a block: each round is sized to the problems
+paper, 115 s for a word problem), times her pace. The summary's "Next block: about N problems" is worked out with the
+block just finished in her history, so it is the size the next block really gets, and it only gives a reason ("you
+worked fast", "this one took longer than planned") when the block's time against its planned minutes bears it out: a
+next block can also be smaller because the next concept is a written one. No clock ever ends a block: each round is sized to the problems
 left (up to 10, at least 4 unless fewer are left), and the block ends with the round that finishes them, with a
 summary that says how big the next block will be. Another block can be started from the map. The block lives in the
 online save. A block keeps up to 300 problems, and the block history keeps the problems of the newest blocks, 1500 in
@@ -226,7 +229,11 @@ a session of either was finished today (`tilesDone`). The Today's practice tile 
 whole block (Yan, 12/24/2026: "Put the last date that the kid finished an actual block"): "Last full block: today",
 "yesterday" or "Tue, Dec 22" (`lastFullBlock`). A block stopped part way does not count (every saved block is marked
 `partial` or not), and with no finished block it says nothing. A finished review mix is counted as `rv` in the day's log, which
-the save service already merges across devices, so the worker did not change.
+the save service already merges across devices, so the worker did not change. The top tile carries its tag and date only
+while it is the practice tile: not while it says "Go over your mistakes" or is an assessment. A map left open past
+midnight is drawn again for the new day (`hubDay`, checked every 30 seconds and when the page comes back into view),
+so "Done today" never carries into the next morning. The four tiles have a fixed corner (26 px), not a full pill: with
+the two extra lines the round ends grew and cut into the title and the tag on a phone.
 
 A block runs straight through (11/23/2026). The end of a round or of a concept is not a stop: when a concept is
 mastered its last problem says so ("Concept mastered", confetti, the button reads **Keep going**) and the next thing
@@ -677,6 +684,37 @@ On a phone (320 to 430 px wide, every kid, light and dark) nothing scrolls sidew
 fault was the world's name in the map's top bar, which never fit beside Players and the two counters and showed as
 "M…". Below 520 px it is hidden; the card under it names the world.
 
+## Second review (12/24/2026)
+
+Yan, 12/24/2026: "Do another bug fix pass … Review everything that is committed locally but not live" (16.1 to 16.4).
+Every maker was run against the live version seed for seed (39 of 1,341 concept levels differed, each read), and
+402,300 problems were swept again: every bare sum worked out again from its text (32,972, none wrong), no trap equal
+to the answer, no broken text. What it found and changed (16.5):
+
+- **A fix from the first pass broke a problem.** "Type the time for 6 minutes to 5" had lost its number and read "Type
+  the time for minutes to 5", with the same hole in its worked lines (`t_minute`, hard level, 4 problems in 10). The
+  "1 minutes" fix used `plural`, which gives only the word. The number is back.
+- `x_cross`: the flat line was only taken out for one of the two lines; "y = 2x + 2 and y = −5 … what is the
+  y-coordinate" still came up. No flat line at the hard level now, and at the medium level a labelled flat line asks
+  for x, since y is written in its equation.
+- Seeds: two first-pass fixes changed what was drawn (`m_x9` 2 to 6 for 1 to 6, `f_repeat` 1 to 8 for 0 to 9), so every
+  saved seed of those levels rebuilt a different problem in the block review and in going over mistakes. They now draw
+  as before and draw again on the unwanted number, so only those seeds change.
+- The end-of-block summary gave the next block's size from before the block counted: after a fast block it still said
+  the old size, and the next block then came out bigger (26 said, 38 given). It also blamed a smaller next block on
+  "this one took longer than planned" when the cause was the next concept. Both fixed (Practice blocks, above).
+- Done today: the tag and "Last full block" showed on the "Go over your mistakes" tile, a map left open overnight
+  kept "Done today" the next morning, the date line was meant to be bold and was not, "yesterday" was 24 hours back
+  instead of the day before (wrong for an hour after a clock change), and on a phone the taller tile's round ends cut
+  into its title and tag. All fixed (Done today, above).
+- Wording of the same kind the first pass fixed: "1 boxes", "1 hours", "1 liters", "1 wholes", "1 pieces", "1 zeros",
+  "1 places", "1 squares", "The leftover is 1 eggs", "+ 0 min", and "a" for "an" before 8, 11, 18 and 80 to 89 ("A 8 by
+  17 rectangle", "a 85° angle", "A 11 m rope"; `aNum` in `src/core.js`). Words only: the seeds draw the same numbers.
+
+Left as they are: fractions of an inch keep "inches" ("3/4 inches"), and `g_metric`'s hard level asks a 4th grader for
+decimals to thousandths (98 g = 0.098 kg), which is its 5th-grade standard (5.MD.A.1).
+`node test/answers.test.js` and `node test/test.js ../index.html` hold each of these.
+
 ## Look
 
 Everything is set in Verdana (built into Windows, Mac, iPhone and iPad), with Atkinson Hyperlegible on Android.
@@ -806,7 +844,8 @@ tests or tools have no number of their own.
 | 16.1 | 12/19 | af4cb36 | Answer-key and phone sweep; the number itself added 12/21 (not live yet) |
 | 16.2 | 12/21 | 075d505 | A block keeps its size while she works; a fast block makes the next one bigger (not live yet) |
 | 16.3 | 12/24 | 3c8b531 | "✓ Done today" on each tile in Up next (not live yet) |
-| 16.4 | 12/24 | | "Last full block" date on the Today's practice tile (not live yet) |
+| 16.4 | 12/24 | b5a499d | "Last full block" date on the Today's practice tile (not live yet) |
+| 16.5 | 12/24 | | Second review: the "minutes to" clock problem, next block size in the summary, Done today tags (not live yet) |
 
 ## Planned, not built yet
 

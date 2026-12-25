@@ -1236,9 +1236,9 @@ const DEFS = [
       if (Math.abs(b1) > 9 || Math.abs(b2) > 9 || (d === 0 && (X === 0 || Y === 0))) return null;
     } else {
       m1 = Q(R.i(-1, 3)); m2 = Q(m1.n - 2); b1 = R.i(-5, 5); const twoX = R.pick([-7, -5, -3, -1, 1, 3, 5, 7]); X = twoX / 2; b2 = b1 + twoX; Y = qv(m1) * X + b1;
-      if (Math.abs(Y) > 5.5 || Math.abs(b2) > 9 || m1.n === 0) return null;
+      if (Math.abs(Y) > 5.5 || Math.abs(b2) > 9 || m1.n === 0 || m2.n === 0) return null;
     }
-    const askX = R.chance(.5), ans = askX ? X : Y, lab = d > 0;
+    const lab = d > 0, flat = m1.n === 0 || m2.n === 0, askX = R.chance(.5) || (lab && flat) /* a labelled flat line y = 4 gives y away: ask for x */, ans = askX ? X : Y;
     const vis = graphSVG({ x0: -6, x1: 6, y0: -6, y1: 6, xs: 1, ys: 1, xlab: 2, ylab: 2, lines: [{ m: qv(m1), b: b1, lab: lab ? eqS(m1, b1, true) : '' }, { m: qv(m2), b: b2, lab: lab ? eqS(m2, b2, true) : '', dy: 14 }] });
     const pt = '(' + num(X) + ', ' + num(Y) + ')', word = askX ? 'x' : 'y';
     const traps = [tr(askX ? Y : X, 'x_coord', 'That is the ' + (askX ? 'y' : 'x') + ' of the crossing point. The point is ' + (d === 2 ? '(x, y)' : pt) + ': x first, then y.'), tr(b1, 'x_intercept', 'That is where a line crosses the y-axis, not where the two lines cross.'), tr(b2, 'x_intercept', 'That is where a line crosses the y-axis, not where the two lines cross.')];
