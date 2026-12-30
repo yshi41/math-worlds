@@ -579,7 +579,7 @@ known by its start time `t0`), and a reset is refused (`keepParent` in worker/sr
 address in 15 minutes, or 30 from everywhere in an hour, and the PIN waits.
 
 **Setting or changing the PIN.** Only from the PC, with the Cloudflare token, so nobody can set it from the site:
-`powershell -ExecutionPolicy Bypass -File tools\set-parent-pin.ps1`. It asks for the PIN twice and stores only its hash.
+`powershell -ExecutionPolicy Bypass -File tools\set-parent-pin.ps1`. It asks for the PIN twice and stores only its hash. The PIN is 4 digits or more, numbers only (Yan, 12/29/2026: "I only want to do 4 digits for the PIN"; the script asked for 6 before; the page and the service never set a length, and the limit on wrong tries is what guards a short PIN).
 Until it is set the Parent view stays locked for everyone ("The parent PIN is not set up yet").
 
 **What the PIN does not hide.** The game reads every kid's save from the service with no sign-in (it has to, to play),
