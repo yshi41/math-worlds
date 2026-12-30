@@ -9,7 +9,7 @@ const WORKER = 'https://math-worlds-saves.yshi41.workers.dev';
    a major feature raises the number before it (16.3 to 17.0). Bump it in the same commit as every change to the page
    and add a line to the README's Versions list. 16.5, the parent PIN, went live on top of 16.0 while 16.1 to 16.4
    waited for review; 16.6 is the second review with all of them together; 16.7 takes the PIN out again (Yan, 12/29/2026). */
-const VERSION = '16.8';
+const VERSION = '17.0';
 const BUILD = new Date().toISOString().slice(0, 16).replace('T', ' ');
 const src = cp.execSync('git show HEAD:index.html', { cwd: SW, maxBuffer: 1 << 26 }).toString();
 const L = src.split(/\r?\n/);

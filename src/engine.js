@@ -11,13 +11,16 @@ const DAY = 864e5;
    plus any listed prerequisites from other strands. The overall order goes grade by grade and takes the strands in turn,
    so a kid moves between kinds of ideas instead of doing one strand for weeks. */
 let STR = [], ORDER = [];
-const isExtra = id => !!(S[id].extra || !(S[id].cc && S[id].cc.length));
+const isExtra = id => !!(S[id].extra || S[id].shortcut || !(S[id].cc && S[id].cc.length));
+/* a trick skill keeps its place in a strand's core list, so a placement check saved before 17.0 still points at the
+   same concepts, but the check steps over it (land) and never marks it known */
+const isTrick = id => !!(S[id] && S[id].shortcut);
 function init() {
   STR = STRANDS.map(s => Object.assign({}, s, { list: LIST.filter(c => c.s === s.id).sort((a, b) => a.g - b.g || a.def - b.def).map(c => c.id) })).filter(s => s.list.length);
   /* extras (shortcuts beyond the Common Core) sit on the path and need what comes before them, but a Common Core
      concept only needs the Common Core concept before it, so an extra never holds back grade-level work */
   const rank = {}; STR.forEach((s, i) => { rank[s.id] = i; s.list.forEach((id, k) => { S[id].idx = k; let j = k - 1; if (!isExtra(id)) while (j >= 0 && isExtra(s.list[j])) j--; S[id].prev = j >= 0 ? s.list[j] : null; }); });
-  STR.forEach(s => { s.core = s.list.filter(id => !isExtra(id)); });
+  STR.forEach(s => { s.core = s.list.filter(id => !isExtra(id) || isTrick(id)); });
   const pos = {}; STR.forEach(s => { const seen = {}; s.list.forEach(id => { const g = S[id].g; seen[g] = (seen[g] || 0); pos[id] = seen[g]++; }); });
   ORDER = LIST.map(c => c.id).sort((a, b) => S[a].g - S[b].g || pos[a] - pos[b] || rank[S[a].s] - rank[S[b].s]);
   API.STR = STR; API.ORDER = ORDER;
@@ -157,7 +160,7 @@ const EARLY_CAP = 2;
 function assumedList(p) { return Object.keys(p.cs).filter(id => S[id] && assumed(p.cs[id])); }
 function earlyPick(p, max, skip, now) {
   /* not on the day they were placed: a spot check right after an assessment tells nothing */
-  skip = skip || []; const today = dayKey(now || Date.now()), A = assumedList(p).filter(id => !skip.includes(id) && dayKey(p.cs[id].m) !== today); if (!A.length || !(max > 0)) return [];
+  skip = skip || []; const today = dayKey(now || Date.now()), A = assumedList(p).filter(id => !isExtra(id) && !skip.includes(id) && dayKey(p.cs[id].m) !== today); if (!A.length || !(max > 0)) return [];
   const gaps = []; for (const id in p.cs) if (S[id] && isLapsed(p, id)) for (const q of prereqs(id)) if (A.includes(q) && !gaps.includes(q)) gaps.push(q);
   const cov = {}; for (const id in p.cs) if (S[id] && p.cs[id].pa) cov[S[id].s] = (cov[S[id].s] || 0) + 1;
   const pos = {}; ORDER.forEach((id, i) => { pos[id] = i; });
@@ -168,13 +171,13 @@ function earlyPick(p, max, skip, now) {
 }
 /* passing an assumed concept vouches for the Common Core concept just before it in its strand, if that is assumed too */
 function vouch(p, id, now) {
-  const st = STR.find(x => x.id === S[id].s), i = st ? st.core.indexOf(id) : -1, q = i > 0 ? st.core[i - 1] : null, s = q && p.cs[q];
+  const st = STR.find(x => x.id === S[id].s), i = st ? st.core.indexOf(id) : -1; let j = i - 1; while (j >= 0 && isTrick(st.core[j])) j--; const q = j >= 0 ? st.core[j] : null, s = q && p.cs[q];
   if (s && assumed(s)) { s.at = now; s.pa = 2; s.iv = 81; s.due = now + 81 * DAY; }
 }
 const struggling = (p, id) => { const s = p.cs[id]; if (!s || live(s)) return false; const n = (s.r | 0) + (s.w | 0); return (n >= 8 && s.r / n < 0.6) || (s.dn | 0) >= 1; };
 function auditPick(p, now, max, focus, skip) {
   now = now || Date.now(); max = max == null ? 3 : max; skip = skip || []; const out = [];
-  if (focus) for (const id of prereqs(focus)) { const s = p.cs[id]; if (live(s) && now - (s.at || 0) > 3 * DAY && !skip.includes(id) && !out.includes(id)) out.push(id); }
+  if (focus) for (const id of prereqs(focus)) { const s = p.cs[id]; if (live(s) && !(isExtra(id) && assumed(s)) && now - (s.at || 0) > 3 * DAY && !skip.includes(id) && !out.includes(id)) out.push(id); }
   /* due ones: shaky first, then the most overdue */
   const rank = id => { const s = p.cs[id]; return (s.sh ? 0 : 1) * 1e15 + s.due; };
   for (const id of due(p, now).sort((a, b) => rank(a) - rank(b))) if (!skip.includes(id) && !out.includes(id)) out.push(id);
@@ -328,7 +331,7 @@ function planBlocks(pre, sids) {
 const floorIdx = (s, floor) => { if (!floor) return 0; const i = s.core.findIndex(id => S[id].g >= floor); return i < 0 ? s.core.length : i; };
 function applyFloor(p, floor, now) {
   now = now || Date.now(); let n = 0; if (!floor) return 0;
-  STR.forEach(s => { const f = floorIdx(s, floor); for (let i = 0; i < f; i++) { const id = s.core[i]; if (!isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; n++; } } });
+  STR.forEach(s => { const f = floorIdx(s, floor); for (let i = 0; i < f; i++) { const id = s.core[i]; if (!isTrick(id) && !isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; n++; } } });
   return n;
 }
 function pretestFloor(pre, floor) {
@@ -347,7 +350,7 @@ function pretestStart(grade, opts) {
   if (p && p.cs) { const ge = gradeLevel(p, null); if (ge) cap = Math.min(12, Math.max(grade + 1, Math.floor(ge.ge) + 1)); }
   STR.forEach(s => { const L = capLen(s, grade, cap); if (!L) return; let e; const f = floorIdx(s, floor);
     if (f >= L) return;
-    if (p && p.cs) { e = s.core.findIndex(id => !isMastered(p, id)); if (e < 0 || e >= L) return; e = Math.max(e, f); }
+    if (p && p.cs) { e = s.core.findIndex(id => !isTrick(id) && !isMastered(p, id)); if (e < 0 || e >= L) return; e = Math.max(e, f); }
     else e = firstAt(s, grade, L, f);
     order.push(s.id); st[s.id] = { lo: f - 1, hi: L, at: e, at0: e, step: 0, done: false, log: [], ms: 0 }; });
   const pre = { v: 2, grade, cap, st, order, done: false, t: 0, by: opts.by || null, pace: opts.pace || 1, short: !!opts.short, bi: 0, bt: 0, bms: [], started: 0, floor };
@@ -371,10 +374,21 @@ function pretestFix(pre) {
   if (!pre.blocks.length) pre.blocks = [pre.order];
   return pre;
 }
+/* a check never asks a trick skill: when the search lands on one it moves to the nearest other concept still in
+   question (up first, then down); with none left, the part is settled where it stands */
+const past = (s, i) => { while (s.core[i] && isTrick(s.core[i])) i++; return i; };
+function land(s, st) {
+  if (!s || !st || st.done || !isTrick(s.core[st.at])) return;
+  let a = st.at; while (a < st.hi && isTrick(s.core[a])) a++;
+  if (a >= st.hi) { a = st.at; while (a > st.lo && isTrick(s.core[a])) a--; }
+  if (a <= st.lo || a >= st.hi) { st.done = true; st.start = st.lo + 1; st.step = 0; return; }
+  st.at = a;
+}
 const blockOf = pre => (pre.blocks && pre.blocks[pre.bi || 0]) || pre.order;
 /* the next question in the current block, or null when the block (or the whole check) is done */
 function pretestNext(pre) {
   for (const sid of blockOf(pre)) { const st = pre.st[sid], s = STR.find(x => x.id === sid); if (!st || st.done || !s) continue;
+    land(s, st); if (st.done) continue;
     return { strand: sid, skill: s.core[st.at], d: pre.short || st.step > 0 ? 2 : 1 }; }
   return null;
 }
@@ -386,10 +400,10 @@ function pretestRecord(pre, ok, ms, x) {
   st.log.push(qref([nx.skill, nx.d, ok ? 1 : 0, 0, Math.round(ms)], x, ok)); st.ms = (st.ms || 0) + ms; pre.bt = (pre.bt || 0) + ms; pre.be = (pre.be || 0) + avgSec(nx.skill) * 1000; if (!pre.started) pre.started = Date.now();
   if (!pre.short && st.step === 0 && ok) { st.step = 1; return; }
   if (ok) st.lo = Math.max(st.lo, st.at); else { st.hi = Math.min(st.hi, st.at); if (st.step === 1) st.half = st.at; }
-  settle(st, pre.short);
+  settle(st, pre.short); land(STR.find(x => x.id === nx.strand), st);
 }
 function pretestSkip(pre, ms, x) { const nx = pretestNext(pre); if (!nx) return; const st = pre.st[nx.strand]; ms = Math.max(0, Math.min(300000, ms || 0));
-  st.log.push(qref([nx.skill, nx.d, 0, 1, Math.round(ms)], x, !(x && x.ans))); st.ms = (st.ms || 0) + ms; pre.bt = (pre.bt || 0) + ms; pre.be = (pre.be || 0) + avgSec(nx.skill) * 1000; if (!pre.started) pre.started = Date.now(); st.hi = Math.min(st.hi, st.at); settle(st, pre.short); }
+  st.log.push(qref([nx.skill, nx.d, 0, 1, Math.round(ms)], x, !(x && x.ans))); st.ms = (st.ms || 0) + ms; pre.bt = (pre.bt || 0) + ms; pre.be = (pre.be || 0) + avgSec(nx.skill) * 1000; if (!pre.started) pre.started = Date.now(); st.hi = Math.min(st.hi, st.at); settle(st, pre.short); land(STR.find(x => x.id === nx.strand), st); }
 /* a block is finished: record its time, adapt to the kid's pace, move on. Returns true when another block is left. */
 function pretestAdvance(pre) {
   pretestFix(pre); const blk = blockOf(pre);
@@ -418,12 +432,12 @@ function pretestProgress(pre) { pretestFix(pre); let done = 0; pre.order.forEach
 function pretestApply(p, pre, now, doneOnly) {
   now = now || Date.now(); const out = { mastered: 0, starts: {} };
   if (pre.floor) STR.forEach(s => { const f = floorIdx(s, pre.floor);
-    for (let i = 0; i < f; i++) { const id = s.core[i]; if (!isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; out.mastered++; } } });
+    for (let i = 0; i < f; i++) { const id = s.core[i]; if (!isTrick(id) && !isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; out.mastered++; } } });
   pre.order.forEach(sid => { const st = pre.st[sid], s = STR.find(x => x.id === sid); if (!st || !s || (doneOnly && !st.done)) return;
     const upto = st.done ? st.start : st.lo + 1;
-    for (let i = 0; i < upto; i++) { const id = s.core[i]; if (!isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; out.mastered++; } }
-    const sid2 = s.core[upto]; out.starts[sid] = sid2 || null;
-    if (sid2 && st.half === upto) { const c = cs(p, sid2); if (!c.m && c.lv < 1) c.lv = 1; } });
+    for (let i = 0; i < upto; i++) { const id = s.core[i]; if (!isTrick(id) && !isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; out.mastered++; } }
+    const u2 = past(s, upto), sid2 = s.core[u2]; out.starts[sid] = sid2 || null;
+    if (sid2 && st.half === u2) { const c = cs(p, sid2); if (!c.m && c.lv < 1) c.lv = 1; } });
   pre.nm = (pre.nm | 0) + out.mastered; out.total = pre.nm; p.now = null; return out;
 }
 /* every question of a check, in order of its parts: [part, concept, level, right, skipped, ms (negative: the part's average,
@@ -607,7 +621,7 @@ function report(p, grade, now) {
     if (!trend.length || trend[trend.length - 1].t < now - 60000) trend.push({ t: now, ge: ov.ge }); }
   /* the placement check */
   const placement = pre ? { done: placed, t: pre.t, grade: pre.grade, cap: capG, by: pre.by || null, bms: pre.bms || [], nBlocks: pre.blocks ? pre.blocks.length : 1, bi: pre.bi || 0, short: !!pre.short, adapted: pre.adapted || 0, pace: pre.pace || 1, parts: pre.order.map(sid => { const x = pre.st[sid], s = STR.find(q => q.id === sid); const lg = x.log || [];
-    return { id: sid, name: s ? s.name : sid, done: !!x.done, redo: x.redo | 0, prev: x.prev || null, start: x.done && s ? s.core[x.start] || null : null, asked: lg.length, right: lg.filter(e => e[2]).length, skipped: lg.filter(e => e[3]).length }; }) } : null;
+    return { id: sid, name: s ? s.name : sid, done: !!x.done, redo: x.redo | 0, prev: x.prev || null, start: x.done && s ? s.core[past(s, x.start)] || null : null, asked: lg.length, right: lg.filter(e => e[2]).length, skipped: lg.filter(e => e[3]).length }; }) } : null;
   /* memory checks */
   const csv = Object.keys(p.cs).filter(id => S[id]).map(id => [id, p.cs[id]]);
   const pas = csv.filter(([, s]) => s.pa);

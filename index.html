@@ -6,7 +6,7 @@
 <title>Math Worlds</title>
 <meta name="theme-color" content="#9BDCE0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%239BDCE0%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Arial%20Rounded%20MT%20Bold%2CArial%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2234%22%20text-anchor%3D%22middle%22%20fill%3D%22%23E8809B%22%3E%2B%E2%88%92%3C%2Ftext%3E%3C%2Fsvg%3E">
-<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-30 20:51';</script>
+<script>window.MW_CLOUD=window.MW_CLOUD||'https://math-worlds-saves.yshi41.workers.dev';window.MW_BUILD='2026-12-30 22:11';</script>
 <style>:root{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#CFF0F1;color:#173A42}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -2450,6 +2450,9 @@ function layout(p) {
    sends its heavier problems to paper one by one: 43 × 11 stays in your head, 12 × 17 at the same level goes on paper. */
 function modes(map) { for (const id in map) { if (!S[id]) throw new Error('modes: no concept ' + id); if (!/^[hp]{3}$/.test(map[id])) throw new Error('modes: bad mode for ' + id); S[id].mode = map[id]; } }
 function heavy(map) { for (const id in map) { if (!S[id]) throw new Error('heavy: no concept ' + id); S[id].heavy = map[id]; } }
+/* shortcuts(): a trick skill that carries a Common Core code but is really one narrow trick (×25, times 11 with carrying).
+   It is taught when the path reaches it and never asked cold: the engine treats it as an extra. */
+function shortcuts(list) { for (const id of list) { if (!S[id]) throw new Error('shortcuts: no concept ' + id); S[id].shortcut = true; } }
 function paperAt(id, d) { const c = S[id]; if (!c) return false; return c.mode ? c.mode[Math.max(0, Math.min(2, d | 0))] === 'p' : !!(c.paper || c.s === 'story'); }
 function finish(p, id, d) {
   p.skill = id; p.d = d; p.type = p.type || 'num'; p.how = (p.how || []).map(minusFix); p.text = minusFix(p.text); if (p.hint) p.hint = minusFix(p.hint);
@@ -2580,7 +2583,7 @@ const API = { makeR, n, num, B, MINUS, pad2, fmtT, fmtM, fmtD, plural, aNum, sum
   frac, mixed, pw, rt, PI, DEG, ord, term, poly, NAMES, ITEMS, par, T, minHops, compHow, mulHow, breakHow, seqProblem, constSeq, skipGen,
   seqHTML, hopsSVG, tenFrame, dotsSVG, rowDots, groupsSVG, blocksSVG, chartSVG, roundLine, ioTable, clockSVG, COIN, COIN_ORDER, coinSVG, coinsRow,
   greedy, coinNames, countOn, tagsHTML, rectSVG, triSVG, barSVG, fracBarSVG, numLineSVG, plotSVG, angleSVG, table, stackHTML, flowHTML, splitHTML, trickText,
-  STRANDS, S, LIST, defs, STD, standards, align, regrade, modes, heavy, paperAt, layout, readGrade, bare, wordList, gen, parse, eqAns, rawFor, ansText, ansShow, keysFor, sayOf, TYPES };
+  STRANDS, S, LIST, defs, STD, standards, align, regrade, modes, heavy, shortcuts, paperAt, layout, readGrade, bare, wordList, gen, parse, eqAns, rawFor, ansText, ansShow, keysFor, sayOf, TYPES };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MWC = API;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -19451,14 +19454,15 @@ C.regrade({
    concepts where the answer depends on the level: one letter for the easy, medium and hard level, h = in your head,
    p = pencil and paper. The rule used to sort them:
    - in your head: a fact (the tables to 12 × 12, also with zeros on the end), reading a picture, a clock or a graph,
-     or a shortcut where every move is one easy thing (add or take away one digit or a round number, two digits and
-     two digits, double, halve, shift the zeros, the friend of 100) and there are at most three moves with one
-     number to hold;
+     or a step anyone would call mental math (add or take away one digit or a round number, two digits and two
+     digits, double, halve, shift the zeros, the friend of 100, round and adjust, two digits times one digit), at
+     most three moves with one number to hold;
    - pencil and paper: a written method, two or more results that have to be kept and put together, a list to put
-     in order or count, or numbers too big to hold. Two digits times two digits is paper unless the answer's digits
-     write themselves (43 × 11 = 4 7 3 with no carry, 35 × 35 = 12|25, 43 × 37 = 1,600 − 9). So are three digits
-     times one digit, and three digits plus or minus two or three digits when a column carries and no shortcut
-     removes the carry. 55 × 11 is paper: 550 + 55 has a carry (Yan, 12/30/2026).
+     in order or count, or numbers too big to hold. A product or square that is only quick when you know its trick
+     is not mental math (Yan, 12/30/2026: "55 x 11 is not a mental math question", "928 x 11 is not mental math"):
+     the trick is taught and the work goes on paper. So no bare two digits times two digits, three digits times
+     anything, or square past 12 × 12 in your head, and no three digits plus or minus two or three digits when a
+     column carries and no rounding removes the carry.
      A word problem is always paper: draw it or write the number sentence.
    Where one level holds both kinds, heavy() at the end of this file sorts its problems one by one.
    The game shows the mode on every problem, so a child knows before starting whether to pick up the pencil. */
@@ -19489,20 +19493,25 @@ C.modes({
   /* grade 3 */
   g_massvol: 'hhp', d_bar: 'hhp',
   /* grade 4 */
-  m_x5half: 'hhp', m_x25: 'hhp', m_halve8: 'hhp', c_x99: 'hhp', a_friend1000: 'hpp', a_thousands: 'hhp',
+  m_x5half: 'hhp', m_x25: 'hhp', m_halve8: 'hpp', c_x99: 'hhp', a_friend1000: 'hpp', a_thousands: 'hhp',
   t_convert: 'hhp', f_of: 'hhp', f_addlike: 'hhp', fa_factors: 'hhp', fa_multiples: 'hhp', fa_prime: 'hhp',
   g_custom: 'hhp', g_angles: 'hpp',
   /* grade 5 */
-  m_x11big: 'ppp', m_x99: 'hpp', m_x15: 'ppp', m_div5: 'hhp', m_x50: 'hhp', m_x37: 'hhp', m_div9: 'hhp',
+  m_x11big: 'ppp', m_x99: 'hpp', m_x15: 'ppp', m_div5: 'hhp', m_x50: 'hhp', m_x37: 'ppp', m_div9: 'hhp',
   p_triangle: 'hhp', fa_div39: 'hhp', fa_div46: 'hhp', fa_root: 'hpp',
   /* grade 6 */
-  m_teens: 'ppp', m_cross: 'ppp', m_end1: 'hpp', m_x125: 'hpp', m_x75: 'hpp',
-  p_gauss: 'ppp', p_evensum: 'hpp', p_oddsum: 'hhp', x_distribute: 'hpp', f_rate: 'hhp', n_neg: 'hhp',
+  m_teens: 'ppp', m_cross: 'ppp', m_end1: 'ppp', m_x125: 'ppp', m_x75: 'ppp',
+  p_gauss: 'ppp', p_evensum: 'hpp', p_oddsum: 'hpp', x_distribute: 'hpp', f_rate: 'hhp', n_neg: 'hhp',
   /* grades 7 and 8 */
-  f_tip: 'hpp', f_discount: 'hpp', f_twopct: 'hpp', f_constk: 'hpp', m_nearsq: 'hph', w_sqrt4: 'hhp',
+  f_tip: 'hpp', f_discount: 'hpp', f_twopct: 'hpp', f_constk: 'hpp', m_nearsq: 'ppp', w_sqrt4: 'hpp',
   d_countways: 'hpp', d_trend: 'hpp', p_geo: 'hph',
   /* high school */
-  x_matvec: 'hhp', d_normal: 'hhp', d_condformula: 'hhp', d_predict: 'hhp', g_density: 'ppp'
+  x_matvec: 'hhp', d_normal: 'hhp', d_condformula: 'hhp', d_predict: 'hhp', g_density: 'ppp',
+  /* 12/30/2026, later the same day (version 17.0). Yan: "928 x 11 is not mental math". A product or a square that is
+     only quick when you know its trick is not mental math: the trick is taught, and the work goes on paper.
+     So no two digits times two digits in your head, no three digits times anything, no squares past 12 × 12. */
+  m_x11: 'hhp', m_x101: 'ppp', m_end10: 'ppp', m_near100: 'ppp', m_diffsq: 'ppp', m_sq5: 'ppp', m_sq50: 'ppp',
+  fa_div8: 'ppp', fa_div11: 'hhp', w_cbrt: 'ppp', p_reverse: 'hpp'
 });
 /* Levels that hold both kinds: the problem's own numbers decide. Each test gets the finished problem and its level
    and answers true when this one needs paper. They read the numbers from the problem's text, so nothing about how
@@ -19510,6 +19519,7 @@ C.modes({
 const nums = p => (String(p.text).replace(/<[^>]+>/g, ' ').replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []).map(Number);
 const carries = (a, b) => { for (; a > 0 && b > 0; a = Math.floor(a / 10), b = Math.floor(b / 10)) if (a % 10 + b % 10 > 9) return true; return false; };
 const times = p => /×/.test(p.text);
+const big = n => +String(n).replace(/0+$/, '') > 12;
 C.heavy({
   /* count up: fine when the two numbers are close (1,005 − 985), paper when they are far apart (502 − 279) */
   a_countup: (p, d) => { const n = nums(p); return d >= 2 && n.length >= 2 && Math.abs(n[0] - n[1]) > 30; },
@@ -19517,25 +19527,18 @@ C.heavy({
   f_half: (p, d) => { const m = /half of\s+([\d,]+)/i.exec(String(p.text).replace(/<[^>]+>/g, ' ')), n = m ? +m[1].replace(/,/g, '') : 0; return d >= 2 && n >= 100 && n % 10 !== 0; },
   /* a missing number: three digits and two (or three) with a carry, and not from a round hundred */
   x_missing: (p, d) => { if (d < 2 || times(p) || /÷/.test(p.text)) return false; const n = nums(p).slice(0, 2).concat(+p.ans).sort((a, b) => a - b); return n.length === 3 && n[2] >= 100 && n[2] % 100 !== 0 && n[0] >= 10 && carries(n[0], n[1]); },
-  /* 43 × 11 writes itself; 12 × 17 is two results to add */
-  m_x11: (p, d) => { const n = nums(p); return d >= 2 && times(p) && n.length >= 2 && n[0] !== 11 && n[1] !== 11 && Math.max(n[0], n[1]) > 12; },
-  /* ×25: a multiple of 4 gives a whole number of hundreds (32 × 25 = 8 hundreds); 38 × 25 does not */
-  m_x25: (p, d) => { const n = nums(p), o = n[0] === 25 ? n[1] : n[0]; return d === 1 && times(p) && o > 12 && o % 4 !== 0 && o % 10 !== 0; },
   /* the gaps to 10 are facts; 18 × 19 is not */
   m_gaps10: (p, d) => { const n = nums(p); return d >= 2 && times(p) && Math.max(n[0], n[1]) > 12; },
-  /* up to 37 × 36 is 111 times a table fact (36 ÷ 3 = 12, so 1,332); 37 × 48 is 111 × 16 */
-  m_x37: (p, d) => { const n = nums(p); return d === 1 && times(p) && Math.max(n[0], n[1]) > 37; },
-  /* 72 × 78 = 56|16 and 103 × 107 = 110|21; 138 × 132 needs 13 × 14 first */
-  m_end10: (p, d) => { const n = nums(p); return d >= 2 && times(p) && Math.max(n[0], n[1]) >= 120; },
-  /* 115 squared = 132|25; 165 squared needs 16 × 17 first */
-  m_sq5: (p, d) => d >= 2 && nums(p)[0] >= 125,
-  /* 46 × 101 = 4646 and 715 × 1,001 = 715715 write themselves; 842 × 101 = 84,200 + 842 has a carry */
-  m_x101: p => { const n = nums(p); return times(p) && n.length >= 2 && (n[0] === 101 ? n[1] : n[1] === 101 ? n[0] : 0) >= 100; },
-  /* both above 100 (109 × 102 = 111|18) or both below (96 × 99 = 95|04) write themselves; 107 × 97 is 10,400 − 21 */
-  m_near100: p => { const n = nums(p); return times(p) && n.length >= 2 && (n[0] - 100) * (n[1] - 100) < 0; },
-  /* around a middle: 43 × 37 = 1,600 − 9 when the middle is a round ten; 29 × 41 has 35 in the middle */
-  m_diffsq: (p, d) => { const n = nums(p); if (!times(p) || n.length < 2) return false; const mid = (n[0] + n[1]) / 2; return mid % 10 !== 0 || Math.abs(n[0] - n[1]) > 24; }
+  /* 4 × 25 and 12 × 25 are facts and quarters; 16 × 25 and 38 × 25 are two digits times two digits */
+  m_x25: p => { const n = nums(p); return times(p) && n.length >= 2 && big(n[0]) && big(n[1]); },
+  /* 5 × 16 = 10 × 8 and 8 × 35 = 4 × 70 are one digit times two; 25 × 14 and 35 × 12 are two digits times two */
+  m_dblhalf: p => { const n = nums(p); return times(p) && n.length >= 2 && big(n[0]) && big(n[1]); }
 });
+/* Trick skills that carry a Common Core code. Yan, 12/30/2026: "these little tricks should be taught as they are
+   introduced". The placement check used to ask them cold (a medium and a hard problem of Times 11 with carrying is a
+   55 × 11 and a 928 × 11) and mark them known without a lesson. Now they behave like the other extras: never in a
+   placement check, never marked known by one, always opened by their lesson. */
+C.shortcuts(['m_x5half', 'm_dblhalf', 'm_x25', 'm_x99', 'm_div5', 'm_x15', 'm_x11big', 'm_teens']);
 })(typeof module !== 'undefined' && module.exports ? require('../core.js') : window.MWC);
 
 </script>
@@ -19553,13 +19556,16 @@ const DAY = 864e5;
    plus any listed prerequisites from other strands. The overall order goes grade by grade and takes the strands in turn,
    so a kid moves between kinds of ideas instead of doing one strand for weeks. */
 let STR = [], ORDER = [];
-const isExtra = id => !!(S[id].extra || !(S[id].cc && S[id].cc.length));
+const isExtra = id => !!(S[id].extra || S[id].shortcut || !(S[id].cc && S[id].cc.length));
+/* a trick skill keeps its place in a strand's core list, so a placement check saved before 17.0 still points at the
+   same concepts, but the check steps over it (land) and never marks it known */
+const isTrick = id => !!(S[id] && S[id].shortcut);
 function init() {
   STR = STRANDS.map(s => Object.assign({}, s, { list: LIST.filter(c => c.s === s.id).sort((a, b) => a.g - b.g || a.def - b.def).map(c => c.id) })).filter(s => s.list.length);
   /* extras (shortcuts beyond the Common Core) sit on the path and need what comes before them, but a Common Core
      concept only needs the Common Core concept before it, so an extra never holds back grade-level work */
   const rank = {}; STR.forEach((s, i) => { rank[s.id] = i; s.list.forEach((id, k) => { S[id].idx = k; let j = k - 1; if (!isExtra(id)) while (j >= 0 && isExtra(s.list[j])) j--; S[id].prev = j >= 0 ? s.list[j] : null; }); });
-  STR.forEach(s => { s.core = s.list.filter(id => !isExtra(id)); });
+  STR.forEach(s => { s.core = s.list.filter(id => !isExtra(id) || isTrick(id)); });
   const pos = {}; STR.forEach(s => { const seen = {}; s.list.forEach(id => { const g = S[id].g; seen[g] = (seen[g] || 0); pos[id] = seen[g]++; }); });
   ORDER = LIST.map(c => c.id).sort((a, b) => S[a].g - S[b].g || pos[a] - pos[b] || rank[S[a].s] - rank[S[b].s]);
   API.STR = STR; API.ORDER = ORDER;
@@ -19699,7 +19705,7 @@ const EARLY_CAP = 2;
 function assumedList(p) { return Object.keys(p.cs).filter(id => S[id] && assumed(p.cs[id])); }
 function earlyPick(p, max, skip, now) {
   /* not on the day they were placed: a spot check right after an assessment tells nothing */
-  skip = skip || []; const today = dayKey(now || Date.now()), A = assumedList(p).filter(id => !skip.includes(id) && dayKey(p.cs[id].m) !== today); if (!A.length || !(max > 0)) return [];
+  skip = skip || []; const today = dayKey(now || Date.now()), A = assumedList(p).filter(id => !isExtra(id) && !skip.includes(id) && dayKey(p.cs[id].m) !== today); if (!A.length || !(max > 0)) return [];
   const gaps = []; for (const id in p.cs) if (S[id] && isLapsed(p, id)) for (const q of prereqs(id)) if (A.includes(q) && !gaps.includes(q)) gaps.push(q);
   const cov = {}; for (const id in p.cs) if (S[id] && p.cs[id].pa) cov[S[id].s] = (cov[S[id].s] || 0) + 1;
   const pos = {}; ORDER.forEach((id, i) => { pos[id] = i; });
@@ -19710,13 +19716,13 @@ function earlyPick(p, max, skip, now) {
 }
 /* passing an assumed concept vouches for the Common Core concept just before it in its strand, if that is assumed too */
 function vouch(p, id, now) {
-  const st = STR.find(x => x.id === S[id].s), i = st ? st.core.indexOf(id) : -1, q = i > 0 ? st.core[i - 1] : null, s = q && p.cs[q];
+  const st = STR.find(x => x.id === S[id].s), i = st ? st.core.indexOf(id) : -1; let j = i - 1; while (j >= 0 && isTrick(st.core[j])) j--; const q = j >= 0 ? st.core[j] : null, s = q && p.cs[q];
   if (s && assumed(s)) { s.at = now; s.pa = 2; s.iv = 81; s.due = now + 81 * DAY; }
 }
 const struggling = (p, id) => { const s = p.cs[id]; if (!s || live(s)) return false; const n = (s.r | 0) + (s.w | 0); return (n >= 8 && s.r / n < 0.6) || (s.dn | 0) >= 1; };
 function auditPick(p, now, max, focus, skip) {
   now = now || Date.now(); max = max == null ? 3 : max; skip = skip || []; const out = [];
-  if (focus) for (const id of prereqs(focus)) { const s = p.cs[id]; if (live(s) && now - (s.at || 0) > 3 * DAY && !skip.includes(id) && !out.includes(id)) out.push(id); }
+  if (focus) for (const id of prereqs(focus)) { const s = p.cs[id]; if (live(s) && !(isExtra(id) && assumed(s)) && now - (s.at || 0) > 3 * DAY && !skip.includes(id) && !out.includes(id)) out.push(id); }
   /* due ones: shaky first, then the most overdue */
   const rank = id => { const s = p.cs[id]; return (s.sh ? 0 : 1) * 1e15 + s.due; };
   for (const id of due(p, now).sort((a, b) => rank(a) - rank(b))) if (!skip.includes(id) && !out.includes(id)) out.push(id);
@@ -19870,7 +19876,7 @@ function planBlocks(pre, sids) {
 const floorIdx = (s, floor) => { if (!floor) return 0; const i = s.core.findIndex(id => S[id].g >= floor); return i < 0 ? s.core.length : i; };
 function applyFloor(p, floor, now) {
   now = now || Date.now(); let n = 0; if (!floor) return 0;
-  STR.forEach(s => { const f = floorIdx(s, floor); for (let i = 0; i < f; i++) { const id = s.core[i]; if (!isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; n++; } } });
+  STR.forEach(s => { const f = floorIdx(s, floor); for (let i = 0; i < f; i++) { const id = s.core[i]; if (!isTrick(id) && !isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; n++; } } });
   return n;
 }
 function pretestFloor(pre, floor) {
@@ -19889,7 +19895,7 @@ function pretestStart(grade, opts) {
   if (p && p.cs) { const ge = gradeLevel(p, null); if (ge) cap = Math.min(12, Math.max(grade + 1, Math.floor(ge.ge) + 1)); }
   STR.forEach(s => { const L = capLen(s, grade, cap); if (!L) return; let e; const f = floorIdx(s, floor);
     if (f >= L) return;
-    if (p && p.cs) { e = s.core.findIndex(id => !isMastered(p, id)); if (e < 0 || e >= L) return; e = Math.max(e, f); }
+    if (p && p.cs) { e = s.core.findIndex(id => !isTrick(id) && !isMastered(p, id)); if (e < 0 || e >= L) return; e = Math.max(e, f); }
     else e = firstAt(s, grade, L, f);
     order.push(s.id); st[s.id] = { lo: f - 1, hi: L, at: e, at0: e, step: 0, done: false, log: [], ms: 0 }; });
   const pre = { v: 2, grade, cap, st, order, done: false, t: 0, by: opts.by || null, pace: opts.pace || 1, short: !!opts.short, bi: 0, bt: 0, bms: [], started: 0, floor };
@@ -19913,10 +19919,21 @@ function pretestFix(pre) {
   if (!pre.blocks.length) pre.blocks = [pre.order];
   return pre;
 }
+/* a check never asks a trick skill: when the search lands on one it moves to the nearest other concept still in
+   question (up first, then down); with none left, the part is settled where it stands */
+const past = (s, i) => { while (s.core[i] && isTrick(s.core[i])) i++; return i; };
+function land(s, st) {
+  if (!s || !st || st.done || !isTrick(s.core[st.at])) return;
+  let a = st.at; while (a < st.hi && isTrick(s.core[a])) a++;
+  if (a >= st.hi) { a = st.at; while (a > st.lo && isTrick(s.core[a])) a--; }
+  if (a <= st.lo || a >= st.hi) { st.done = true; st.start = st.lo + 1; st.step = 0; return; }
+  st.at = a;
+}
 const blockOf = pre => (pre.blocks && pre.blocks[pre.bi || 0]) || pre.order;
 /* the next question in the current block, or null when the block (or the whole check) is done */
 function pretestNext(pre) {
   for (const sid of blockOf(pre)) { const st = pre.st[sid], s = STR.find(x => x.id === sid); if (!st || st.done || !s) continue;
+    land(s, st); if (st.done) continue;
     return { strand: sid, skill: s.core[st.at], d: pre.short || st.step > 0 ? 2 : 1 }; }
   return null;
 }
@@ -19928,10 +19945,10 @@ function pretestRecord(pre, ok, ms, x) {
   st.log.push(qref([nx.skill, nx.d, ok ? 1 : 0, 0, Math.round(ms)], x, ok)); st.ms = (st.ms || 0) + ms; pre.bt = (pre.bt || 0) + ms; pre.be = (pre.be || 0) + avgSec(nx.skill) * 1000; if (!pre.started) pre.started = Date.now();
   if (!pre.short && st.step === 0 && ok) { st.step = 1; return; }
   if (ok) st.lo = Math.max(st.lo, st.at); else { st.hi = Math.min(st.hi, st.at); if (st.step === 1) st.half = st.at; }
-  settle(st, pre.short);
+  settle(st, pre.short); land(STR.find(x => x.id === nx.strand), st);
 }
 function pretestSkip(pre, ms, x) { const nx = pretestNext(pre); if (!nx) return; const st = pre.st[nx.strand]; ms = Math.max(0, Math.min(300000, ms || 0));
-  st.log.push(qref([nx.skill, nx.d, 0, 1, Math.round(ms)], x, !(x && x.ans))); st.ms = (st.ms || 0) + ms; pre.bt = (pre.bt || 0) + ms; pre.be = (pre.be || 0) + avgSec(nx.skill) * 1000; if (!pre.started) pre.started = Date.now(); st.hi = Math.min(st.hi, st.at); settle(st, pre.short); }
+  st.log.push(qref([nx.skill, nx.d, 0, 1, Math.round(ms)], x, !(x && x.ans))); st.ms = (st.ms || 0) + ms; pre.bt = (pre.bt || 0) + ms; pre.be = (pre.be || 0) + avgSec(nx.skill) * 1000; if (!pre.started) pre.started = Date.now(); st.hi = Math.min(st.hi, st.at); settle(st, pre.short); land(STR.find(x => x.id === nx.strand), st); }
 /* a block is finished: record its time, adapt to the kid's pace, move on. Returns true when another block is left. */
 function pretestAdvance(pre) {
   pretestFix(pre); const blk = blockOf(pre);
@@ -19960,12 +19977,12 @@ function pretestProgress(pre) { pretestFix(pre); let done = 0; pre.order.forEach
 function pretestApply(p, pre, now, doneOnly) {
   now = now || Date.now(); const out = { mastered: 0, starts: {} };
   if (pre.floor) STR.forEach(s => { const f = floorIdx(s, pre.floor);
-    for (let i = 0; i < f; i++) { const id = s.core[i]; if (!isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; out.mastered++; } } });
+    for (let i = 0; i < f; i++) { const id = s.core[i]; if (!isTrick(id) && !isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; out.mastered++; } } });
   pre.order.forEach(sid => { const st = pre.st[sid], s = STR.find(x => x.id === sid); if (!st || !s || (doneOnly && !st.done)) return;
     const upto = st.done ? st.start : st.lo + 1;
-    for (let i = 0; i < upto; i++) { const id = s.core[i]; if (!isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; out.mastered++; } }
-    const sid2 = s.core[upto]; out.starts[sid] = sid2 || null;
-    if (sid2 && st.half === upto) { const c = cs(p, sid2); if (!c.m && c.lv < 1) c.lv = 1; } });
+    for (let i = 0; i < upto; i++) { const id = s.core[i]; if (!isTrick(id) && !isMastered(p, id)) { master(p, id, now, DAY * (1 + (i % 7))); cs(p, id).pl = 1; out.mastered++; } }
+    const u2 = past(s, upto), sid2 = s.core[u2]; out.starts[sid] = sid2 || null;
+    if (sid2 && st.half === u2) { const c = cs(p, sid2); if (!c.m && c.lv < 1) c.lv = 1; } });
   pre.nm = (pre.nm | 0) + out.mastered; out.total = pre.nm; p.now = null; return out;
 }
 /* every question of a check, in order of its parts: [part, concept, level, right, skipped, ms (negative: the part's average,
@@ -20149,7 +20166,7 @@ function report(p, grade, now) {
     if (!trend.length || trend[trend.length - 1].t < now - 60000) trend.push({ t: now, ge: ov.ge }); }
   /* the placement check */
   const placement = pre ? { done: placed, t: pre.t, grade: pre.grade, cap: capG, by: pre.by || null, bms: pre.bms || [], nBlocks: pre.blocks ? pre.blocks.length : 1, bi: pre.bi || 0, short: !!pre.short, adapted: pre.adapted || 0, pace: pre.pace || 1, parts: pre.order.map(sid => { const x = pre.st[sid], s = STR.find(q => q.id === sid); const lg = x.log || [];
-    return { id: sid, name: s ? s.name : sid, done: !!x.done, redo: x.redo | 0, prev: x.prev || null, start: x.done && s ? s.core[x.start] || null : null, asked: lg.length, right: lg.filter(e => e[2]).length, skipped: lg.filter(e => e[3]).length }; }) } : null;
+    return { id: sid, name: s ? s.name : sid, done: !!x.done, redo: x.redo | 0, prev: x.prev || null, start: x.done && s ? s.core[past(s, x.start)] || null : null, asked: lg.length, right: lg.filter(e => e[2]).length, skipped: lg.filter(e => e[3]).length }; }) } : null;
   /* memory checks */
   const csv = Object.keys(p.cs).filter(id => S[id]).map(id => [id, p.cs[id]]);
   const pas = csv.filter(([, s]) => s.pa);
@@ -20269,7 +20286,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
     <div class="topbar2"><button id="pvBack" class="btn btn-ghost btn-sm" type="button">Players</button><div class="brand">Parent view</div><button id="pvPrint" class="btn btn-ghost btn-sm" type="button">Print</button></div>
     <div id="pvTabs" class="toggles pv-tabs" role="group" aria-label="Choose a child"></div>
     <div id="pvBody" class="pv-body"></div>
-    <p class="pv-ver">Math Worlds version 16.8</p>
+    <p class="pv-ver">Math Worlds version 17.0</p>
   </section>
 
   <section id="review" class="screen" hidden>
@@ -20309,7 +20326,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
       <div class="lesson-head"><div id="lsHero" class="axo-box"></div><div><div id="lsKicker" class="ls-kicker"></div><h2 id="lsTitle" class="ls-title"></h2><div id="lsStars"></div></div></div>
       <div class="q-tags"><div id="lsMode" class="q-mode"></div><div id="lsStd" class="ls-std"></div></div>
       <div class="trick"><div class="trick-h">The trick</div><div id="lsTip"></div></div>
-      <div class="example"><div class="trick-h">Watch one</div><div id="lsExQ" class="ex-q"></div><div id="lsExVis" class="vis-wrap"></div><ol id="lsExSteps" class="steps"></ol>
+      <div class="example"><div class="trick-h" id="lsExH">Watch one</div><div id="lsExQ" class="ex-q"></div><div id="lsExVis" class="vis-wrap"></div><ol id="lsExSteps" class="steps"></ol>
         <button id="lsStepBtn" class="btn btn-ghost btn-sm" type="button" style="margin-top:8px">Next step</button></div>
       <div id="lsLocked" class="locked-note" hidden></div>
       <div id="lsStatus" class="ls-status"></div>
@@ -20723,7 +20740,9 @@ function itemFrom(x){const q=fromRef(x.r);if(!q)return null;if(x.concept)q.conce
 function resumeRound(){const r=liveRound(P());if(!r)return;Snd.init();Snd.click();newRound({});ROUND_KEYS.forEach(k=>{if(r[k]!==undefined)RD[k]=r[k]});
   RD.missed=RD.missed||{};RD.inserted=RD.inserted||{};RD.results=RD.results||[];
   try{RD.queue=(r.queue||[]).map(itemFrom).filter(Boolean);RD.endQ=(r.endQ||[]).map(itemFrom).filter(Boolean);const c=r.cur&&itemFrom(r.cur);if(c)RD.queue.unshift(c)}catch(e){RD.queue=[];RD.endQ=[]}
-  if(RD.kind==='learn'&&RD.skill&&!CO.isMastered(P(),RD.skill))P().now=RD.skill;beginPlay()}
+  if(RD.kind==='learn'&&RD.skill&&!CO.isMastered(P(),RD.skill))P().now=RD.skill;
+  /* a round picked up again at a level whose worked example she has not seen: the lesson page first */
+  if(RD.kind==='learn'&&RD.skill&&levelNew(P(),RD.skill))RD.lvWait=RD.skill;beginPlay()}
 /* the same kid playing on two devices: the stored copy is ahead of this round when the other device has answered more
    of it (a practice round saved later, or more assessment answers in the same assessment) */
 const preCount=pr=>pr&&pr.st&&pr.order?pr.order.reduce((a,s)=>a+((pr.st[s]&&pr.st[s].log)||[]).length,0):0;
@@ -20826,7 +20845,7 @@ function setMode(el,paper,sub,pop,title){el.className='q-mode '+(paper?'paper':'
 /* a concept's mode at each level: all in your head, all on paper, or easy in your head and harder on paper */
 function conceptMode(id){const m=[0,1,2].map(d=>MW.paperAt(id,d));return m.every(x=>x)?'paper':m.some(x=>x)||(S[id]&&S[id].heavy)?'mixed':'head'}
 /* Common Core: the standards a concept practises, or an extra that goes beyond Common Core */
-const isExtra=id=>!!(S[id]&&(S[id].extra||!(S[id].cc&&S[id].cc.length)));
+const isExtra=id=>!!(S[id]&&(S[id].extra||S[id].shortcut||!(S[id].cc&&S[id].cc.length)));
 function stdLine(id){const c=S[id],cc=(c.cc||[]).filter(x=>MW.STD[x]);if(!cc.length)return {short:'★ Extra: beyond Common Core',long:'A bonus shortcut or idea that goes beyond the Common Core standards.'};
   return {short:'Common Core '+cc.join(', '),long:cc.map(x=>x+': '+MW.STD[x].text).join(String.fromCharCode(10))}}
 const pips=n=>`<span class="pips" aria-label="${n} of 3 levels">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
@@ -20847,7 +20866,13 @@ function openHub(){RD=null;CARRY=null;const p0=P();if(applyStart(p0,kid(player))
   const lines=preDone(p)?[`Hi ${kid(player).name}! Ready for a trick?`,'Mistakes show us what to practice!','Shortcuts make math fast!','Spot the pattern!']:[`Hi ${kid(player).name}! Let's find where to start.`];
   bubble($('#hubLine'),pickOne(lines))}
 /* a new concept, or one that just failed a memory check, opens on its lesson (the trick and a worked example) first */
-function playConcept(id){if(!id)return;const p=P(),s=p.cs[id];if((!CO.started(p,id)&&!CO.isMastered(p,id))||(CO.isLapsed(p,id)&&(s.t||0)<=s.lx))openLesson(id);else startLearn(id)}
+/* A new concept opens on its lesson page. So does a new level (Yan, 12/30/2026: "these little tricks should be taught as
+   they are introduced"): the first time she reaches level 2 or 3 of a concept, the lesson page comes back with a worked
+   example at that level, before the first problem that needs the new step. Once per level: ls on the concept's record
+   is the highest level whose example she has started from. Not while she masters a slipped concept again: she has
+   been through its levels, and its lesson page already opened when it slipped. */
+const levelNew=(p,id)=>{const s=p.cs[id];return !!s&&!CO.isMastered(p,id)&&!CO.isLapsed(p,id)&&(s.lv|0)>0&&(s.ls|0)<(s.lv|0)+1};
+function playConcept(id){if(!id)return;const p=P(),s=p.cs[id];if((!CO.started(p,id)&&!CO.isMastered(p,id))||(CO.isLapsed(p,id)&&(s.t||0)<=s.lx)||levelNew(p,id))openLesson(id);else startLearn(id)}
 function renderHub(){const p=P(),k=lookOf(player),mc=CO.masteredCount(p),lv=sceneLevel(p);applyWorld(k,lv);
   $('#hubBrand').textContent=WORLDS[k].brand.replace('Spelling','Math');
   $('#statCur').innerHTML=`${CUR_ICON[k]} ${p.cur}`;$('#statStars').innerHTML=`${starSvg(true)} ${mc}`;$('#statStars').title='Concepts mastered';
@@ -20934,17 +20959,19 @@ function openLesson(id){const p=P(),c=S[id],open=CO.isOpen(p,id),dn=CO.isMastere
   {const cm=conceptMode(id);setMode($('#lsMode'),cm==='paper',cm==='paper'?'Copy the example onto your paper as you go':cm==='mixed'?'Pencil and paper when it gets harder. Each problem says which.':'A shortcut you do in your head',false,cm==='mixed'?'In your head when easy':'')}
   $('#printBtn').onclick=()=>{Snd.click();printSheet(id)};$('#videoBtn').onclick=()=>{Snd.init();Snd.click();openHelp(id,false)};
   const ls=$('#lsStd'),sd=stdLine(id);ls.className='ls-std'+(isExtra(id)?' extra':'');ls.textContent=sd.short;ls.title=sd.long;
-  const ex=MW.gen(id,0,MW.makeR(hashStr(id)));$('#lsExQ').innerHTML=ex.text;$('#lsExVis').innerHTML=ex.vis||'';
+  const s0=p.cs[id],exd=!dn&&s0?Math.max(0,Math.min(2,s0.lv|0)):0,ex=MW.gen(id,exd,MW.makeR(hashStr(exd?id+'#L'+exd:id)));$('#lsExH').textContent=exd?'Watch one at level '+(exd+1):'Watch one';$('#lsExQ').innerHTML=ex.text;$('#lsExVis').innerHTML=ex.vis||'';
   const ol=$('#lsExSteps');ol.innerHTML=ex.how.map((h,i)=>`<li class="${i?'hide':''}">${stepHTML(h)}</li>`).join('')+`<li class="hide">Answer: <b>${MW.ansShow(ex)}</b></li>`;
   LS_EXVIS=ex.howVis||'';
   const sb=$('#lsStepBtn');sb.hidden=false;sb.textContent='Next step';
   sb.onclick=()=>{Snd.click();const h=ol.querySelector('li.hide');if(h)h.classList.remove('hide');if(!ol.querySelector('li.hide')&&!sb.hidden){sb.hidden=true;if(LS_EXVIS)$('#lsExVis').insertAdjacentHTML('beforeend',LS_EXVIS)}fitWide($('#lesson'))};
   requestAnimationFrame(()=>fitWide($('#lesson')));
   const s=p.cs[id];
-  $('#lsStatus').innerHTML=dn?'Mastered! Practice it any time.':CO.isLapsed(p,id)?`A memory check showed this one slipped. Master it again before anything new. Level ${s.lv+1} of 3 ${pips(s.lv)}`:open?(CO.started(p,id)?`Level ${s.lv+1} of 3 ${pips(s.lv)}`:'New concept'):'';
-  $('#lsLocked').hidden=open;$('#lsLocked').textContent=open?'':CO.whyLocked(p,id)+' Or test out: get 5 hard ones right in a row.';
-  $('#startBtn').hidden=!open;$('#startBtn').textContent=dn?'Practice':CO.started(p,id)?'Keep going':'Start';$('#startBtn').onclick=()=>startLearn(id);
-  $('#testOutBtn').hidden=open;$('#testOutBtn').onclick=()=>startTest(id);$('#starRules').hidden=!open||dn}
+  $('#lsStatus').innerHTML=dn?'Mastered! Practice it any time.':CO.isLapsed(p,id)?`A memory check showed this one slipped. Master it again before anything new. Level ${s.lv+1} of 3 ${pips(s.lv)}`:open?(levelNew(p,id)?`New level. Watch one first. Level ${s.lv+1} of 3 ${pips(s.lv)}`:CO.started(p,id)?`Level ${s.lv+1} of 3 ${pips(s.lv)}`:'New concept'):'';
+  const inRound=!!(RD&&RD.kind==='learn'&&RD.lvWait===id&&RD.skill===id&&!RD.stop);/* opened inside a round for a new level: Keep going is always there */
+  if(inRound)$('#lsStatus').innerHTML=`New level. Watch one first. Level ${s.lv+1} of 3 ${pips(s.lv)}`;
+  $('#lsLocked').hidden=open||inRound;$('#lsLocked').textContent=open||inRound?'':CO.whyLocked(p,id)+' Or test out: get 5 hard ones right in a row.';
+  $('#startBtn').hidden=!open&&!inRound;$('#startBtn').textContent=inRound?'Keep going':dn?'Practice':CO.started(p,id)?'Keep going':'Start';$('#startBtn').onclick=()=>{if(RD&&RD.kind==='learn'&&RD.lvWait===id&&RD.skill===id&&!RD.stop){Snd.init();Snd.click();levelSeen(id)}else startLearn(id)};
+  $('#testOutBtn').hidden=open||inRound;$('#testOutBtn').onclick=()=>startTest(id);$('#starRules').hidden=!open||dn}
 /* a practice sheet to print: 12 problems, easy to hard, with room to work, and an answer key with the worked solutions
    on its own page. Nothing is saved; it is for working away from the screen. */
 function printSheet(id){const c=S[id],R=MW.makeR(),pp=isPaper(id),probs=[0,0,0,0,1,1,1,1,2,2,2,2].map(d=>MW.gen(id,d,R));
@@ -20983,7 +21010,7 @@ function fixItems(id,two){return (two?[0,1]:[0,0,1,1,2,2]).map(d=>mk(id,d,id))}
 function uniqueGen(id,d){let p;for(let i=0;i<14;i++){p=mk(id,d);if(!RD.keys.has(p.key))break}RD.keys.add(p.key);return p}
 /* mistakes left to go over come first, whichever way practice is started (the map, a concept, a review mix, a tricky spot) */
 const tutFirst=()=>{if(!tutPending(P()))return false;CARRY=null;startTut();return true};
-function startLearn(id){if(tutFirst())return;Snd.init();Snd.click();const p=P();if(!CO.isMastered(p,id))p.now=id;CO.openLevel(p,id);newRound(Object.assign({kind:'learn',skill:id},carried()));beginPlay()}
+function startLearn(id){if(tutFirst())return;Snd.init();Snd.click();const p=P();if(!CO.isMastered(p,id))p.now=id;CO.openLevel(p,id);if(!CO.isMastered(p,id)){const s=CO.cs(p,id);s.ls=Math.max(s.ls|0,(s.lv|0)+1)}newRound(Object.assign({kind:'learn',skill:id},carried()));beginPlay()}
 function startTest(id){if(tutFirst())return;Snd.init();Snd.click();newRound({kind:'test',skill:id,mainTotal:5});beginPlay()}
 function startReview(){if(tutFirst())return;Snd.init();Snd.click();newRound(Object.assign({kind:'review'},carried()));beginPlay()}
 /* a memory check: two problems on each concept (medium, then hard), mixed together, with no feedback until the end */
@@ -21060,7 +21087,8 @@ function reviewProblem(){const p=P(),ml=mistList(p).slice(0,3),dl=CO.due(p);
   /* tricky spots and her focus concepts (tailoring) take a share of the mix: 35%, or what her profile says */
   CO.focusLive(p).forEach(f=>{if(!ml.some(([id])=>id===f.id))ml.push([f.id,{n:0,ok:0}])});
   if(ml.length&&Math.random()<CO.reviewWeak(p)){const [cid]=pickOne(ml);const q=mk(cid,ri(2),cid);RD.keys.add(q.key);return {p:q,kind:'main',concept:cid}}
-  const mast=Object.keys(p.cs).filter(id=>S[id]&&CO.live(p.cs[id]));
+  /* a trick she was never taught (marked known by an old placement check, never practised) is not asked cold */
+  const cold=CO.assumedList(p).filter(isExtra),mast=Object.keys(p.cs).filter(id=>S[id]&&CO.live(p.cs[id])&&!cold.includes(id));
   if(!mast.length){if(!ml.length)return null;const [cid]=ml[0];const q=mk(cid,1,cid);return {p:q,kind:'main',concept:cid}}
   const id=dl.length&&Math.random()<.7?pickOne(dl.slice(0,4)):pickWeighted(mast,x=>{const s=p.cs[x];return 1+4*s.w/(s.r+s.w+1)+Math.min(3,(Date.now()-(s.t||0))/864e5)});
   return {p:uniqueGen(id,Math.random()<.75?2:1),kind:'rev'}}
@@ -21075,7 +21103,11 @@ function nextItem(){if(RD.queue.length)return RD.queue.shift();if(RD.stop)return
 
 let KP=null,ANS=null;
 const counted=it=>it.kind==='main'||it.kind==='rev'||it.kind==='prac'||it.kind==='warm';
-function nextQ(){let it=nextItem();while(it&&it.kind==='more'&&!it.p)it=tutMore(it)||nextItem();if(!it){finishRound();return}
+/* the round is waiting on a new level's worked example: the lesson page first, then Keep going comes back here */
+function levelLesson(){if(!RD||RD.kind!=='learn'||!RD.lvWait)return false;const id=RD.lvWait;/* no more problems of the concept in this round: the page opens when its next round starts (playConcept) */
+  if(RD.stop||id!==RD.skill||!levelNew(P(),id)||RD.mainDone>=RD.mainTotal){RD.lvWait=null;return false}clearTimeout(RD.autoT);openLesson(id);return true}
+function levelSeen(id){const p=P(),s=CO.cs(p,id);s.ls=Math.max(s.ls|0,(s.lv|0)+1);if(RD)RD.lvWait=null;persist();show('play');applyWorld(lookOf(player),sceneLevel(p));$('#playHero').innerHTML=charSVG(charOf(p,lookOf(player)),'neutral');nextQ()}
+function nextQ(){if(levelLesson())return;let it=nextItem();while(it&&it.kind==='more'&&!it.p)it=tutMore(it)||nextItem();if(!it){finishRound();return}
   if(it.kind==='help'){openHelp(it.p.skill,true);return}
   disarm();RD.cur=it;RD.tries=it.tries0|0;delete it.tries0;RD.usedHint=false;RD.phase='ask';RD.t0=Date.now();KP=null;
   RD.part=it.p.first&&it.kind!=='step'&&it.kind!=='tut'?1:0;delete it.t1;delete it.ok1;
@@ -21322,7 +21354,9 @@ function onRight(el){const it=RD.cur,p=it.p,first=RD.tries===0,k=lookOf(player),
     if(first){award(it.kind==='prac'||it.kind==='fix'||it.kind==='more'||cid?6:10);if(cid)recordFix(cid);else if((it.kind==='warm'||it.kind==='more')&&pl.mist[p.skill])recordFix(p.skill)}
     if(first&&it.kind==='rev'){CO.record(pl,p.skill,true,true,RD.usedHint)}
     if(first&&RD.kind==='learn'&&it.kind==='main'){const ev=CO.record(pl,p.skill,true,true,RD.usedHint);
-      if(ev.levelUp!=null){RD.lvUps++;fanfare=true;award(15);extra=`<div><b>Level ${ev.levelUp+1} of 3!</b> The problems get a little harder now.</div>`;toast(`Level up! Level ${ev.levelUp+1} of 3`)}
+      if(ev.levelUp!=null){RD.lvUps++;fanfare=true;award(15);extra=`<div><b>Level ${ev.levelUp+1} of 3!</b> The problems get a little harder now.</div>`;toast(`Level up! Level ${ev.levelUp+1} of 3`);
+        /* the new level starts with a worked example: the lesson page comes up before the next problem (nextQ) */
+        if(levelNew(pl,p.skill)){RD.lvWait=p.skill;extra=`<div><b>Level ${ev.levelUp+1} of 3!</b> Next: watch one at the new level.</div>`}}
       if(ev.mastered){RD.masteredNow=p.skill;RD.refresh=!!ev.refreshed;RD.stop=true;RD.queue=[];fanfare=true;award(40);extra=`<div><b>${ev.refreshed?'Mastered again':'Concept mastered'}: ${esc(conceptName(p.skill))}!</b></div>`}}
     if(first&&RD.kind==='test'&&it.kind==='main'&&!RD.usedHint)RD.testRight++;
     const m=WORLDS[k].milestones&&WORLDS[k].milestones[RD.streak];if(first&&m&&(RD.streak===5||RD.streak===10)){award(m.b);toast(`${m.t} +${m.b} ${curName(k)}`)}}

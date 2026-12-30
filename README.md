@@ -143,6 +143,20 @@ A new concept opens on its lesson page: "The trick", then "Watch one" (a worked 
 trick is a picture first and words second (Yan, 12/6/2026: "use more diagrams then long sentences. break down long
 sentences into easy to follow phrases"):
 
+**A new level opens on the lesson page too** (17.0; Yan, 12/30/2026: "these little tricks should be taught as they are
+introduced"). Before 17.0 the lesson page came once, with a level 1 example; levels 2 and 3 just started ("The
+problems get a little harder now"), so a new step such as carrying was first met in a problem. Now the first time she
+reaches level 2 or 3 of a concept, the level-up note says "Next: watch one at the new level", and the lesson page
+comes back before the next problem: the trick, then "Watch one at level 2", a worked example at that level, stepped
+through with Next step, and **Keep going**, which goes back into the same round. Once per kid and level (`ls` on the
+concept's record, set when she presses Start or Keep going); the page is always one tap away on the map. A round
+picked up again on a level she has not watched opens on the page as well. Not while she masters a slipped concept
+again (its page already opened when it slipped), and not for a mastered concept. A concept that starts above level
+1 (a placement check found the medium problem right) shows its example at the level it starts on.
+Opened inside a round, the page always has Keep going, even if a memory check has locked the concept since.
+`node test/level-lesson-shots.js <folder> [id ...]` plays level 1 of a concept with the stand-in save service and
+photographs the page that opens level 2 on two phone sizes; `test/test.js` walks a concept through all three levels.
+
 - Every concept has `trick` lines and a `pic` where it is defined. `trick: ['9 is 1 less than 10', 'Add 10 first',
   'Then take 1 away', '#46 + 9 = 55']`: one short phrase to a line (at most 8 words, one idea, no second clause), and a
   line starting with `#` is one line of math, shown big on its own. `tip` is made from the lines (`trickText` in
@@ -172,34 +186,45 @@ round starts with one screen asking for pencil and paper, and the map's "Up next
 mode too.
 
 The rule: in your head is a fact (the tables to 12 × 12, also with zeros on the end), reading a picture, a clock or
-a graph, or a shortcut where every move is one easy thing (add or take away one digit or a round number, two digits
-and two digits, double, halve, shift the zeros, the friend of 100) with at most three moves and one number to hold.
+a graph, or a step anyone would call mental math: add or take away one digit or a round number, two digits and two
+digits, double, halve, shift the zeros, the friend of 100, round and adjust (598 + 51 = 600 + 49), two digits times
+one digit (23 × 4, 21 × 9, 48 × 5); at most three moves and one number to hold.
 Pencil and paper is a written method, two or more results to keep and put together, a list to put in order or count,
 or numbers too big to hold; a word problem is always paper (draw it or write the number sentence).
 
-In your head must mean in your head (Yan, 12/30/2026: "some of the mental math questions are not mental math
-questions. For exampled 55 x 11 is not a mental math question."). 55 × 11 came from Times 11 with carrying
-(`m_x11big`), which was in your head at every level. From 16.8:
-- two digits times two digits is paper unless the answer's digits write themselves: 43 × 11 = 4 7 3 with no carry,
-  32 × 101, 35 × 35 = 12|25, 38 × 32 = 12|16, 96 × 99 = 95|04, 43 × 37 = 1,600 − 9, 32 × 25 = 8 hundreds;
-- paper too: three digits times one digit, three digits plus or minus two or three digits when a column carries and
-  no shortcut removes the carry (598 + 51 is still in your head: 600 + 49), two results added with a carry
-  (55 × 11 = 550 + 55, 842 × 101, 24 × 15 = 240 + 120), more than three moves, and counting or listing (all the
+In your head must mean in your head. Yan, 12/30/2026: "some of the mental math questions are not mental math
+questions. For exampled 55 x 11 is not a mental math question.", then "928 x 11 is not mental math, that' sstupid".
+Both came from Times 11 with carrying (`m_x11big`), in your head at every level until then. The rule since 17.0
+(16.8, the same day, still kept products whose digits "write themselves", such as 43 × 11 and 35 × 35):
+- **a product or square that is only quick when you know its trick is not mental math.** The trick is taught, and the
+  work goes on paper. So nothing bare of this kind is in your head: two digits times two digits (43 × 11, 16 × 25,
+  96 × 99, 43 × 37, 12 × 17), three digits times anything (928 × 11, 842 × 101, 40 × 125), a square past 12 × 12
+  (35², 47²), a cube root of a big cube, 666 ÷ 37. Round numbers are facts with zeros: 40 × 70 and 25 × 20 stay;
+- paper too: three digits plus or minus two or three digits when a column carries and no rounding removes the carry,
+  two results added with a carry (24 × 15 = 240 + 120), more than three moves, and counting or listing (all the
   factors of 96, the sum 1 + 2 + … + 28);
-- 86 levels in 58 concepts moved to paper (705 levels are still in your head, of 791). Nothing about how a problem is drawn changed, only its label, so a
-  saved round, an unfinished block and a mistakes list still hold the same problems, steps, hints and answers
-  (53,640 problems made from the same seeds in 16.7 and 16.8: none differs).
-  Whole concepts on paper now: Times 11 with carrying, Times 15, Teens times teens, Criss-cross multiplying, the
-  sum 1 to n, a sample scaled up, density. The rest keep their easy level (and often the medium one) in your head;
-- where one level holds both kinds (12 concepts), `C.heavy({...})` at the end of `z_modes.js` looks at the problem's own numbers:
-  43 × 11 in your head and 12 × 17 on paper (`m_x11`), 32 × 25 and 38 × 25, 7 × 8 and 18 × 19 (`m_gaps10`),
-  46 × 101 and 842 × 101, 115² and 165², 103 × 107 and 138 × 132, 109 × 102 and 107 × 97, 43 × 37 and 29 × 41,
-  1,005 − 985 and 502 − 279, half of 370 and half of 316, 285 − ? = 242 and 226 − ? = 51. Such a concept's page
-  says "Pencil and paper when it gets harder. Each problem says which.";
+- 124 levels in 69 concepts moved to paper since 16.7 (667 levels are still in your head, of 791). Nothing about how
+  a problem is drawn changed, only its label, so a saved round, an unfinished block and a mistakes list still hold
+  the same problems, steps, hints and answers (53,640 problems made from the same seeds in 16.7 and 17.0: none
+  differs);
+- whole concepts on paper now (20): Times 11 with carrying, Times 15, Times 101, 37 × 3 = 111, Times 125, Times 75,
+  Teens times teens, Same tens and ones make 10, Two numbers ending in 1, Criss-cross multiplying, Numbers near 100,
+  Around a middle, Squares ending in 5, Squares near a known square, Squares from 41 to 59, Add a long list,
+  Divisible by 8, Cube roots of big cubes, Density, Predict from a sample;
+- kept in your head, and why: ×9 as ×10 take one away, ×4 and ×8 by doubling, ×5 as half of ×10, ×50 and Double and
+  half with one digit (two digits times one digit, one or two easy moves); Add 9, Add 99, Round and adjust,
+  Same-difference, Take away from 100 (rounding moves, the mental strategies the Common Core names); last digits,
+  remainders, odd or even and estimates that show 84 × 52 but never ask for the product; "30 × 30 = 900, use it to
+  find 31 × 31" (two additions); Difference of squares in Algebra 1 (`x_diffsq`, 87 × 93 = 90² − 3², whose own text
+  says "Work it out in your head");
+- where one level holds both kinds (6 concepts), `C.heavy({...})` at the end of `z_modes.js` looks at the problem's
+  own numbers: 4 × 25 in your head and 16 × 25 on paper (`m_x25`), 8 × 35 and 25 × 14 (`m_dblhalf`), 7 × 8 and
+  18 × 19 (`m_gaps10`), 1,005 − 985 and 502 − 279, half of 370 and half of 316, 285 − ? = 242 and 226 − ? = 51.
+  Such a concept's page says "Pencil and paper when it gets harder. Each problem says which.";
 - a concept that is on paper at all three levels is paced and printed as a paper concept (fewer problems in a block,
   room to show work on the practice sheet);
-- `test/answers.test.js` fails if a bare two-digit times two-digit problem is in your head outside those shortcuts, or
-  if a ×11 with a carry is in your head anywhere.
+- `test/answers.test.js` fails if a bare two-digit times two-digit problem, a three-digit times anything, or a square
+  past 12 × 12 is in your head anywhere.
 No long adding (Yan, 12/16/2026: "don't do too much super tedious problems like making her add 6 numbers in her
 head. These are not productive questions"): a problem never asks her to add more than 4 numbers in her head or 5 on
 paper. Add a list fast is one friendly pair and one more number at the easy level, then two friendly pairs; numbers
@@ -221,6 +246,19 @@ On top of that, 64 extras go beyond the Common Core: mental shortcuts such as 43
 cube roots from the last digit, casting out nines and the 142857 cycle, plus patterns like Fibonacci and last-digit
 cycles. Extras are marked ★ on the map and their pages. They sit on the path and need what comes before them, but a
 Common Core concept never waits on an extra, and the placement check only tests Common Core concepts.
+
+**Trick skills with a Common Core code** (17.0). Eight shortcut skills carry a Common Core code (4.NBT.B.5 and
+5.NBT.B.6) but are one narrow trick each: ×5 is ×10 then half, Double and half, ×25, Times 9, 99 and 999, Divide by 5
+and by 25, Times 15, Times 11 with carrying, Teens times teens (`C.shortcuts([...])` at the end of
+`src/concepts/z_modes.js`; the flag is `shortcut`). Until 17.0 the placement check asked them cold: a medium and a
+hard problem of Times 11 with carrying is a 55 × 11 and a 928 × 11, with no lesson before it, and passing marked the
+trick known without it ever being taught. Now they count as extras (★): a check never asks one (when its search lands
+on one it moves to the nearest other concept, `land` in `src/engine.js`), a check or a starting grade never marks
+one known, and a Common Core concept never waits on one. Each is taught by its lesson page when the path reaches it.
+They keep their place in the strand's list, so a check saved before 17.0 still points at the same concepts. A trick
+skill that an earlier check marked known stays marked (nothing is taken away), but a memory check, an earlier-grade
+spot check and the review mix never ask it cold; once she has practised it, it is checked like any other. The other
+64 extras were already handled this way.
 
 ## Mastery
 
@@ -890,7 +928,8 @@ tests or tools have no number of their own.
 | 16.5 | 12/24 | a021265 | The Parent view needs the parent PIN; went live on top of 16.0, without 16.1 to 16.4; taken out again in 16.7 |
 | 16.6 | 12/24 | ca9b708 | Second review: the "minutes to" clock problem, next block size in the summary, Done today tags; 16.1 to 16.4 and the live 16.5 together (live 12/24, merge 8ebe2ce) |
 | 16.7 | 12/29 | d7d871a | Parent PIN removed from the page and the save service: Parent view opens straight away again (live 12/29) |
-| 16.8 | 12/30 | | In your head means in your head: 55 × 11 and 86 levels moved to pencil and paper (not live yet) |
+| 16.8 | 12/30 | 6537db9 | In your head means in your head: 55 × 11 and 86 levels moved to pencil and paper (not live yet) |
+| 17.0 | 12/30 | | Tricks are taught, not asked cold: no trick product in your head (124 levels on paper since 16.7), a new level opens on its lesson page with a worked example, and trick skills are out of the placement check (not live yet) |
 
 ## Planned, not built yet
 

@@ -252,7 +252,9 @@ function itemFrom(x){const q=fromRef(x.r);if(!q)return null;if(x.concept)q.conce
 function resumeRound(){const r=liveRound(P());if(!r)return;Snd.init();Snd.click();newRound({});ROUND_KEYS.forEach(k=>{if(r[k]!==undefined)RD[k]=r[k]});
   RD.missed=RD.missed||{};RD.inserted=RD.inserted||{};RD.results=RD.results||[];
   try{RD.queue=(r.queue||[]).map(itemFrom).filter(Boolean);RD.endQ=(r.endQ||[]).map(itemFrom).filter(Boolean);const c=r.cur&&itemFrom(r.cur);if(c)RD.queue.unshift(c)}catch(e){RD.queue=[];RD.endQ=[]}
-  if(RD.kind==='learn'&&RD.skill&&!CO.isMastered(P(),RD.skill))P().now=RD.skill;beginPlay()}
+  if(RD.kind==='learn'&&RD.skill&&!CO.isMastered(P(),RD.skill))P().now=RD.skill;
+  /* a round picked up again at a level whose worked example she has not seen: the lesson page first */
+  if(RD.kind==='learn'&&RD.skill&&levelNew(P(),RD.skill))RD.lvWait=RD.skill;beginPlay()}
 /* the same kid playing on two devices: the stored copy is ahead of this round when the other device has answered more
    of it (a practice round saved later, or more assessment answers in the same assessment) */
 const preCount=pr=>pr&&pr.st&&pr.order?pr.order.reduce((a,s)=>a+((pr.st[s]&&pr.st[s].log)||[]).length,0):0;
@@ -355,7 +357,7 @@ function setMode(el,paper,sub,pop,title){el.className='q-mode '+(paper?'paper':'
 /* a concept's mode at each level: all in your head, all on paper, or easy in your head and harder on paper */
 function conceptMode(id){const m=[0,1,2].map(d=>MW.paperAt(id,d));return m.every(x=>x)?'paper':m.some(x=>x)||(S[id]&&S[id].heavy)?'mixed':'head'}
 /* Common Core: the standards a concept practises, or an extra that goes beyond Common Core */
-const isExtra=id=>!!(S[id]&&(S[id].extra||!(S[id].cc&&S[id].cc.length)));
+const isExtra=id=>!!(S[id]&&(S[id].extra||S[id].shortcut||!(S[id].cc&&S[id].cc.length)));
 function stdLine(id){const c=S[id],cc=(c.cc||[]).filter(x=>MW.STD[x]);if(!cc.length)return {short:'★ Extra: beyond Common Core',long:'A bonus shortcut or idea that goes beyond the Common Core standards.'};
   return {short:'Common Core '+cc.join(', '),long:cc.map(x=>x+': '+MW.STD[x].text).join(String.fromCharCode(10))}}
 const pips=n=>`<span class="pips" aria-label="${n} of 3 levels">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
@@ -376,7 +378,13 @@ function openHub(){RD=null;CARRY=null;const p0=P();if(applyStart(p0,kid(player))
   const lines=preDone(p)?[`Hi ${kid(player).name}! Ready for a trick?`,'Mistakes show us what to practice!','Shortcuts make math fast!','Spot the pattern!']:[`Hi ${kid(player).name}! Let's find where to start.`];
   bubble($('#hubLine'),pickOne(lines))}
 /* a new concept, or one that just failed a memory check, opens on its lesson (the trick and a worked example) first */
-function playConcept(id){if(!id)return;const p=P(),s=p.cs[id];if((!CO.started(p,id)&&!CO.isMastered(p,id))||(CO.isLapsed(p,id)&&(s.t||0)<=s.lx))openLesson(id);else startLearn(id)}
+/* A new concept opens on its lesson page. So does a new level (Yan, 12/30/2026: "these little tricks should be taught as
+   they are introduced"): the first time she reaches level 2 or 3 of a concept, the lesson page comes back with a worked
+   example at that level, before the first problem that needs the new step. Once per level: ls on the concept's record
+   is the highest level whose example she has started from. Not while she masters a slipped concept again: she has
+   been through its levels, and its lesson page already opened when it slipped. */
+const levelNew=(p,id)=>{const s=p.cs[id];return !!s&&!CO.isMastered(p,id)&&!CO.isLapsed(p,id)&&(s.lv|0)>0&&(s.ls|0)<(s.lv|0)+1};
+function playConcept(id){if(!id)return;const p=P(),s=p.cs[id];if((!CO.started(p,id)&&!CO.isMastered(p,id))||(CO.isLapsed(p,id)&&(s.t||0)<=s.lx)||levelNew(p,id))openLesson(id);else startLearn(id)}
 function renderHub(){const p=P(),k=lookOf(player),mc=CO.masteredCount(p),lv=sceneLevel(p);applyWorld(k,lv);
   $('#hubBrand').textContent=WORLDS[k].brand.replace('Spelling','Math');
   $('#statCur').innerHTML=`${CUR_ICON[k]} ${p.cur}`;$('#statStars').innerHTML=`${starSvg(true)} ${mc}`;$('#statStars').title='Concepts mastered';
@@ -463,17 +471,19 @@ function openLesson(id){const p=P(),c=S[id],open=CO.isOpen(p,id),dn=CO.isMastere
   {const cm=conceptMode(id);setMode($('#lsMode'),cm==='paper',cm==='paper'?'Copy the example onto your paper as you go':cm==='mixed'?'Pencil and paper when it gets harder. Each problem says which.':'A shortcut you do in your head',false,cm==='mixed'?'In your head when easy':'')}
   $('#printBtn').onclick=()=>{Snd.click();printSheet(id)};$('#videoBtn').onclick=()=>{Snd.init();Snd.click();openHelp(id,false)};
   const ls=$('#lsStd'),sd=stdLine(id);ls.className='ls-std'+(isExtra(id)?' extra':'');ls.textContent=sd.short;ls.title=sd.long;
-  const ex=MW.gen(id,0,MW.makeR(hashStr(id)));$('#lsExQ').innerHTML=ex.text;$('#lsExVis').innerHTML=ex.vis||'';
+  const s0=p.cs[id],exd=!dn&&s0?Math.max(0,Math.min(2,s0.lv|0)):0,ex=MW.gen(id,exd,MW.makeR(hashStr(exd?id+'#L'+exd:id)));$('#lsExH').textContent=exd?'Watch one at level '+(exd+1):'Watch one';$('#lsExQ').innerHTML=ex.text;$('#lsExVis').innerHTML=ex.vis||'';
   const ol=$('#lsExSteps');ol.innerHTML=ex.how.map((h,i)=>`<li class="${i?'hide':''}">${stepHTML(h)}</li>`).join('')+`<li class="hide">Answer: <b>${MW.ansShow(ex)}</b></li>`;
   LS_EXVIS=ex.howVis||'';
   const sb=$('#lsStepBtn');sb.hidden=false;sb.textContent='Next step';
   sb.onclick=()=>{Snd.click();const h=ol.querySelector('li.hide');if(h)h.classList.remove('hide');if(!ol.querySelector('li.hide')&&!sb.hidden){sb.hidden=true;if(LS_EXVIS)$('#lsExVis').insertAdjacentHTML('beforeend',LS_EXVIS)}fitWide($('#lesson'))};
   requestAnimationFrame(()=>fitWide($('#lesson')));
   const s=p.cs[id];
-  $('#lsStatus').innerHTML=dn?'Mastered! Practice it any time.':CO.isLapsed(p,id)?`A memory check showed this one slipped. Master it again before anything new. Level ${s.lv+1} of 3 ${pips(s.lv)}`:open?(CO.started(p,id)?`Level ${s.lv+1} of 3 ${pips(s.lv)}`:'New concept'):'';
-  $('#lsLocked').hidden=open;$('#lsLocked').textContent=open?'':CO.whyLocked(p,id)+' Or test out: get 5 hard ones right in a row.';
-  $('#startBtn').hidden=!open;$('#startBtn').textContent=dn?'Practice':CO.started(p,id)?'Keep going':'Start';$('#startBtn').onclick=()=>startLearn(id);
-  $('#testOutBtn').hidden=open;$('#testOutBtn').onclick=()=>startTest(id);$('#starRules').hidden=!open||dn}
+  $('#lsStatus').innerHTML=dn?'Mastered! Practice it any time.':CO.isLapsed(p,id)?`A memory check showed this one slipped. Master it again before anything new. Level ${s.lv+1} of 3 ${pips(s.lv)}`:open?(levelNew(p,id)?`New level. Watch one first. Level ${s.lv+1} of 3 ${pips(s.lv)}`:CO.started(p,id)?`Level ${s.lv+1} of 3 ${pips(s.lv)}`:'New concept'):'';
+  const inRound=!!(RD&&RD.kind==='learn'&&RD.lvWait===id&&RD.skill===id&&!RD.stop);/* opened inside a round for a new level: Keep going is always there */
+  if(inRound)$('#lsStatus').innerHTML=`New level. Watch one first. Level ${s.lv+1} of 3 ${pips(s.lv)}`;
+  $('#lsLocked').hidden=open||inRound;$('#lsLocked').textContent=open||inRound?'':CO.whyLocked(p,id)+' Or test out: get 5 hard ones right in a row.';
+  $('#startBtn').hidden=!open&&!inRound;$('#startBtn').textContent=inRound?'Keep going':dn?'Practice':CO.started(p,id)?'Keep going':'Start';$('#startBtn').onclick=()=>{if(RD&&RD.kind==='learn'&&RD.lvWait===id&&RD.skill===id&&!RD.stop){Snd.init();Snd.click();levelSeen(id)}else startLearn(id)};
+  $('#testOutBtn').hidden=open||inRound;$('#testOutBtn').onclick=()=>startTest(id);$('#starRules').hidden=!open||dn}
 /* a practice sheet to print: 12 problems, easy to hard, with room to work, and an answer key with the worked solutions
    on its own page. Nothing is saved; it is for working away from the screen. */
 function printSheet(id){const c=S[id],R=MW.makeR(),pp=isPaper(id),probs=[0,0,0,0,1,1,1,1,2,2,2,2].map(d=>MW.gen(id,d,R));
@@ -512,7 +522,7 @@ function fixItems(id,two){return (two?[0,1]:[0,0,1,1,2,2]).map(d=>mk(id,d,id))}
 function uniqueGen(id,d){let p;for(let i=0;i<14;i++){p=mk(id,d);if(!RD.keys.has(p.key))break}RD.keys.add(p.key);return p}
 /* mistakes left to go over come first, whichever way practice is started (the map, a concept, a review mix, a tricky spot) */
 const tutFirst=()=>{if(!tutPending(P()))return false;CARRY=null;startTut();return true};
-function startLearn(id){if(tutFirst())return;Snd.init();Snd.click();const p=P();if(!CO.isMastered(p,id))p.now=id;CO.openLevel(p,id);newRound(Object.assign({kind:'learn',skill:id},carried()));beginPlay()}
+function startLearn(id){if(tutFirst())return;Snd.init();Snd.click();const p=P();if(!CO.isMastered(p,id))p.now=id;CO.openLevel(p,id);if(!CO.isMastered(p,id)){const s=CO.cs(p,id);s.ls=Math.max(s.ls|0,(s.lv|0)+1)}newRound(Object.assign({kind:'learn',skill:id},carried()));beginPlay()}
 function startTest(id){if(tutFirst())return;Snd.init();Snd.click();newRound({kind:'test',skill:id,mainTotal:5});beginPlay()}
 function startReview(){if(tutFirst())return;Snd.init();Snd.click();newRound(Object.assign({kind:'review'},carried()));beginPlay()}
 /* a memory check: two problems on each concept (medium, then hard), mixed together, with no feedback until the end */
@@ -589,7 +599,8 @@ function reviewProblem(){const p=P(),ml=mistList(p).slice(0,3),dl=CO.due(p);
   /* tricky spots and her focus concepts (tailoring) take a share of the mix: 35%, or what her profile says */
   CO.focusLive(p).forEach(f=>{if(!ml.some(([id])=>id===f.id))ml.push([f.id,{n:0,ok:0}])});
   if(ml.length&&Math.random()<CO.reviewWeak(p)){const [cid]=pickOne(ml);const q=mk(cid,ri(2),cid);RD.keys.add(q.key);return {p:q,kind:'main',concept:cid}}
-  const mast=Object.keys(p.cs).filter(id=>S[id]&&CO.live(p.cs[id]));
+  /* a trick she was never taught (marked known by an old placement check, never practised) is not asked cold */
+  const cold=CO.assumedList(p).filter(isExtra),mast=Object.keys(p.cs).filter(id=>S[id]&&CO.live(p.cs[id])&&!cold.includes(id));
   if(!mast.length){if(!ml.length)return null;const [cid]=ml[0];const q=mk(cid,1,cid);return {p:q,kind:'main',concept:cid}}
   const id=dl.length&&Math.random()<.7?pickOne(dl.slice(0,4)):pickWeighted(mast,x=>{const s=p.cs[x];return 1+4*s.w/(s.r+s.w+1)+Math.min(3,(Date.now()-(s.t||0))/864e5)});
   return {p:uniqueGen(id,Math.random()<.75?2:1),kind:'rev'}}
@@ -604,7 +615,11 @@ function nextItem(){if(RD.queue.length)return RD.queue.shift();if(RD.stop)return
 
 let KP=null,ANS=null;
 const counted=it=>it.kind==='main'||it.kind==='rev'||it.kind==='prac'||it.kind==='warm';
-function nextQ(){let it=nextItem();while(it&&it.kind==='more'&&!it.p)it=tutMore(it)||nextItem();if(!it){finishRound();return}
+/* the round is waiting on a new level's worked example: the lesson page first, then Keep going comes back here */
+function levelLesson(){if(!RD||RD.kind!=='learn'||!RD.lvWait)return false;const id=RD.lvWait;/* no more problems of the concept in this round: the page opens when its next round starts (playConcept) */
+  if(RD.stop||id!==RD.skill||!levelNew(P(),id)||RD.mainDone>=RD.mainTotal){RD.lvWait=null;return false}clearTimeout(RD.autoT);openLesson(id);return true}
+function levelSeen(id){const p=P(),s=CO.cs(p,id);s.ls=Math.max(s.ls|0,(s.lv|0)+1);if(RD)RD.lvWait=null;persist();show('play');applyWorld(lookOf(player),sceneLevel(p));$('#playHero').innerHTML=charSVG(charOf(p,lookOf(player)),'neutral');nextQ()}
+function nextQ(){if(levelLesson())return;let it=nextItem();while(it&&it.kind==='more'&&!it.p)it=tutMore(it)||nextItem();if(!it){finishRound();return}
   if(it.kind==='help'){openHelp(it.p.skill,true);return}
   disarm();RD.cur=it;RD.tries=it.tries0|0;delete it.tries0;RD.usedHint=false;RD.phase='ask';RD.t0=Date.now();KP=null;
   RD.part=it.p.first&&it.kind!=='step'&&it.kind!=='tut'?1:0;delete it.t1;delete it.ok1;
@@ -851,7 +866,9 @@ function onRight(el){const it=RD.cur,p=it.p,first=RD.tries===0,k=lookOf(player),
     if(first){award(it.kind==='prac'||it.kind==='fix'||it.kind==='more'||cid?6:10);if(cid)recordFix(cid);else if((it.kind==='warm'||it.kind==='more')&&pl.mist[p.skill])recordFix(p.skill)}
     if(first&&it.kind==='rev'){CO.record(pl,p.skill,true,true,RD.usedHint)}
     if(first&&RD.kind==='learn'&&it.kind==='main'){const ev=CO.record(pl,p.skill,true,true,RD.usedHint);
-      if(ev.levelUp!=null){RD.lvUps++;fanfare=true;award(15);extra=`<div><b>Level ${ev.levelUp+1} of 3!</b> The problems get a little harder now.</div>`;toast(`Level up! Level ${ev.levelUp+1} of 3`)}
+      if(ev.levelUp!=null){RD.lvUps++;fanfare=true;award(15);extra=`<div><b>Level ${ev.levelUp+1} of 3!</b> The problems get a little harder now.</div>`;toast(`Level up! Level ${ev.levelUp+1} of 3`);
+        /* the new level starts with a worked example: the lesson page comes up before the next problem (nextQ) */
+        if(levelNew(pl,p.skill)){RD.lvWait=p.skill;extra=`<div><b>Level ${ev.levelUp+1} of 3!</b> Next: watch one at the new level.</div>`}}
       if(ev.mastered){RD.masteredNow=p.skill;RD.refresh=!!ev.refreshed;RD.stop=true;RD.queue=[];fanfare=true;award(40);extra=`<div><b>${ev.refreshed?'Mastered again':'Concept mastered'}: ${esc(conceptName(p.skill))}!</b></div>`}}
     if(first&&RD.kind==='test'&&it.kind==='main'&&!RD.usedHint)RD.testRight++;
     const m=WORLDS[k].milestones&&WORLDS[k].milestones[RD.streak];if(first&&m&&(RD.streak===5||RD.streak===10)){award(m.b);toast(`${m.t} +${m.b} ${curName(k)}`)}}

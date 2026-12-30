@@ -29,7 +29,9 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
   const ev = (p, f, ...a) => p.evaluate(f, ...a);
   const state = (p, id) => ev(p, id => JSON.parse(JSON.stringify(window.__mw.saves[id] || null)), id);
   const answer = async (p, right) => { await ev(p, r => r ? window.__mw.answerRight() : window.__mw.answerWrong(), right); await wait(50); };
-  const next = async p => { await ev(p, () => { const b = document.querySelector('#nextQBtn'); if (!b.hidden) b.click(); }); await wait(50); };
+  /* Next; and when that opens a new level's lesson page (17.0), Keep going, so a loop of answers plays on */
+  const lvLesson = p => ev(p, () => !document.querySelector('#lesson').hidden && /^New level/.test(document.querySelector('#lsStatus').textContent));
+  const next = async (p, stay) => { await ev(p, () => { const b = document.querySelector('#nextQBtn'); if (!b.hidden) b.click(); }); await wait(50); if (!stay && await lvLesson(p)) { await ev(p, () => document.querySelector('#startBtn').click()); await wait(120); } };
   const resultsShown = p => ev(p, () => !document.querySelector('#results').hidden);
   const audOver = p => ev(p, () => !document.querySelector('#results').hidden || !window.__mw.RD || window.__mw.RD.kind !== 'audit');
   const cur = p => ev(p, () => { const R = window.__mw.RD; if (!R || !R.cur) return null; return { kind: R.cur.kind, skill: R.cur.p.skill, d: R.cur.p.d, type: R.cur.p.type, steps: (R.cur.p.steps || []).length, phase: R.phase, tries: R.tries, qlen: R.queue.length, endQ: R.endQ.length, roundKind: R.kind, nx: R.cur.nx || null }; });
@@ -65,7 +67,7 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
     if (await resultsShown(p)) { if (await ev(p, () => window.__mw.saves.riley.pre.done)) break; blocksSeen++;
       check(await ev(p, n => Number(document.querySelector('#rRight').textContent) === n && document.querySelector('#rCur').textContent === '+' + 2 * n, sitRight), 'the end of a block shows how many were right (' + sitRight + ')'); sitRight = 0;
       check(blocksSeen > 1 || await ev(p, () => /^Block 1 of [0-9]+ done/.test(document.querySelector('#resTitle').textContent) && document.querySelector('#againBtn').textContent === 'Next block'), 'a block ends with a break and Next block');
-      check(await ev(p, () => { const pl = window.__mw.saves.riley, pre = pl.pre, CO = window.COACH; return pre.order.every(sid => { const st = pre.st[sid], s = CO.STR.find(x => x.id === sid); return !st.done || s.core.slice(0, st.start).every(id => CO.isMastered(pl, id)); }); }), 'after each block, the parts it finished already count in the report');
+      check(await ev(p, () => { const pl = window.__mw.saves.riley, pre = pl.pre, CO = window.COACH; return pre.order.every(sid => { const st = pre.st[sid], s = CO.STR.find(x => x.id === sid); return !st.done || s.core.slice(0, st.start).every(id => window.MWC.S[id].shortcut || CO.isMastered(pl, id)); }); }), 'after each block, the parts it finished already count in the report');
       await ev(p, () => document.querySelector('#againBtn').click()); await wait(200); }
   }
   await until(() => resultsShown(p), 5000);
@@ -108,13 +110,18 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
   if (c0.steps) check(await ev(p, () => /break it down/i.test(document.querySelector('#nextQBtn').textContent)), 'the button says Let\'s break it down');
   await next(p);
   if (c0.steps) check((await cur(p)).kind === 'step', 'the next question is a step');
-  let mains = 1, stepsSeen = 0, levelSeen = new Set(), masteredFb = '';
-  for (let i = 0; i < 80; i++) { const c = await cur(p); if (!c || c.roundKind !== 'learn' || c.skill !== nextId) break; if (c.phase !== 'ask') { await next(p); continue; } if (c.kind === 'main') { mains++; levelSeen.add(c.d); } if (c.kind === 'step') stepsSeen++; await answer(p, true);
-    const fb = await ev(p, () => document.querySelector('#feedback').textContent + ' | ' + document.querySelector('#nextQBtn').textContent); if (/Concept mastered/.test(fb)) masteredFb = fb;
-    await next(p); if (await resultsShown(p)) break; }
+  let mains = 1, stepsSeen = 0, levelSeen = new Set(), masteredFb = '', lvLessons = [], lvUpFb = '';
+  for (let i = 0; i < 120; i++) {
+    /* a new level opens on the lesson page, with a worked example at that level */
+    if (await ev(p, () => !document.querySelector('#lesson').hidden)) { if (!(await ev(p, () => /^New level/.test(document.querySelector('#lsStatus').textContent)))) break; lvLessons.push(await ev(p, id => document.querySelector('#lsExH').textContent + ' | ' + document.querySelector('#lsStatus').textContent + ' | ' + document.querySelector('#startBtn').textContent + ' | steps ' + document.querySelectorAll('#lsExSteps li').length + ' | ls ' + (window.__mw.saves.riley.cs[id].ls | 0), nextId)); await ev(p, () => document.querySelector('#startBtn').click()); await wait(200); continue; }
+    const c = await cur(p); if (!c || c.roundKind !== 'learn' || c.skill !== nextId) break; if (c.phase !== 'ask') { await next(p, true); continue; } if (c.kind === 'main') { mains++; levelSeen.add(c.d); } if (c.kind === 'step') stepsSeen++; await answer(p, true);
+    const fb = await ev(p, () => document.querySelector('#feedback').textContent + ' | ' + document.querySelector('#nextQBtn').textContent); if (/Concept mastered/.test(fb)) masteredFb = fb; if (/watch one at the new level/.test(fb)) lvUpFb = fb;
+    await next(p, true); if (await resultsShown(p)) break; }
   await wait(200);
   check(stepsSeen === c0.steps, 'every step was asked (' + stepsSeen + ')');
   check(levelSeen.has(1) && levelSeen.has(2), 'the problems got harder: levels ' + [...levelSeen].join(','));
+  check(lvLessons.length === 2 && /^Watch one at level 2 \| New level\. Watch one first\. Level 2 of 3.*\| Keep going \| steps [2-9]/.test(lvLessons[0]) && /^Watch one at level 3 \| New level\. Watch one first\. Level 3 of 3/.test(lvLessons[1]), 'each new level opens on the lesson page with a worked example at that level: ' + lvLessons.join(' // '));
+  check(/ls 1$/.test(lvLessons[0]) && /ls 2$/.test(lvLessons[1]) && /Level 2 of 3|Level 3 of 3/.test(lvUpFb), 'the level-up says to watch one first, and each level\'s example is shown once');
   check(/Concept mastered/.test(masteredFb) && /\| Keep going$/.test(masteredFb), 'nine right in a row masters the concept, and the button says Keep going (' + mains + ' problems)');
   const on4 = await ev(p, () => ({ res: !document.querySelector('#results').hidden, lesson: !document.querySelector('#lesson').hidden, play: !document.querySelector('#play').hidden, kind: window.__mw.RD && window.__mw.RD.kind, skill: window.__mw.RD && window.__mw.RD.skill, blk: !!window.__mw.blk }));
   check(!on4.res && on4.blk && (on4.lesson || (on4.play && on4.skill !== nextId)), 'the block does not stop at the end of a concept: it goes straight on to what comes next (' + JSON.stringify(on4) + ')');

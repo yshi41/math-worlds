@@ -45,25 +45,25 @@ check('r² + s² is never negative', 'x_vieta', 2, p => /r\s*2\s*\+\s*s\s*2/.tes
 check('a decimal answer says to give a decimal', 'm_div5', 1, p => p.ans % 1 && !/as a decimal/.test(st(p.text)));
 if (C.aNum(8) !== 'an 8' || C.aNum(11) !== 'an 11' || C.aNum(85) !== 'an 85' || C.aNum(18) !== 'an 18' || C.aNum(110) !== 'a 110' || C.aNum(12) !== 'a 12') { fails++; console.log('FAIL a or an before a number'); }
 if (C.fmtD(193600) !== '$1,936.00') { fails++; console.log('FAIL money has thousands commas:', C.fmtD(193600)); }
-/* In your head must mean in your head (Yan, 12/30/2026: "55 x 11 is not a mental math question"). */
+/* In your head must mean in your head (Yan, 12/30/2026: "55 x 11 is not a mental math question", "928 x 11 is not
+   mental math"). A product or square that is only quick with its trick is taught, then worked on paper. */
 const prod = p => { const m = st(p.text).replace(/,(\d{3})/g, '$1').match(/^(?:What is )?(\d+) × (\d+)(?: = \?| \?)?$/); return m ? [+m[1], +m[2]] : null; };
+const sq = p => { const m = String(p.text).replace(/,/g, '').match(/^(?:What is )?\s*(?:<[^>]+>\s*)*(\d+(?:\.\d+)?)\s*(?:<\/[^>]+>\s*)*<sup>2<\/sup>(?:\s|<[^>]+>|= \?|\?)*$/); return m ? +m[1] : null; };
 const core = n => +String(n).replace(/0+$/, '');
 for (const d of [0, 1, 2]) check('times 11 with a carry is pencil and paper', 'm_x11big', d, p => !p.paper);
-check('43 × 11 is in your head, 12 × 17 is on paper', 'm_x11', 2, p => { const f = prod(p); return f && p.paper !== !f.includes(11); });
-check('842 × 101 is on paper, 46 × 101 is in your head', 'm_x101', 2, p => { const f = prod(p); return f && f.includes(101) && p.paper !== (Math.max(...f) > 101 || Math.min(...f) >= 100); });
+check('3 × 11 is in your head', 'm_x11', 0, p => p.paper);
+check('43 × 11 and 12 × 17 are on paper', 'm_x11', 2, p => !p.paper);
 check('18 × 19 is on paper, 7 × 8 is in your head', 'm_gaps10', 2, p => { const f = prod(p); return f && p.paper !== Math.max(...f) > 12; });
-check('165 squared is on paper', 'm_sq5', 2, p => { const n = nums(st(p.text))[0]; return n >= 125 && !p.paper; });
+check('4 × 25 is in your head, 16 × 25 is on paper', 'm_x25', 0, p => { const f = prod(p); return f && p.paper !== (core(f[0]) > 12 && core(f[1]) > 12); });
 check('502 − 279 is on paper', 'a_countup', 2, p => { const n = nums(st(p.text)); return Math.abs(n[0] - n[1]) > 30 && !p.paper; });
-{ /* everywhere: a bare two-digit times two-digit is in your head only in the shortcuts whose answers write themselves,
-     and a ×11 with a carry never is */
-  const SHORT = ['m_x11', 'm_x101', 'm_x25', 'm_dblhalf', 'm_x37', 'm_x125', 'm_x75', 'm_end10', 'm_end1', 'm_near100', 'm_diffsq'];
+{ /* everywhere: no bare two digits times two digits, three digits times anything, or square past 12 × 12 in your head */
   const bad = {};
   for (const c of C.LIST) for (let d = 0; d < 3; d++) for (let k = 0; k < 120; k++) {
-    const p = C.gen(c.id, d, C.makeR(k * 131 + 17)); checks++; if (p.paper) continue; const f = prod(p); if (!f) continue;
-    const o = f[0] === 11 ? f[1] : f[1] === 11 ? f[0] : 0;
-    if (o > 9 && o < 100 && (o % 10) + Math.floor(o / 10) > 9 && c.id !== 'm_end10' /* 11 × 19 = 1 × 2 | 09 writes itself there */) bad[c.id + ' d' + d] = st(p.text) + ' (×11 with a carry)';
-    else if (core(f[0]) > 12 && core(f[1]) > 12 && !SHORT.includes(c.id)) bad[c.id + ' d' + d] = st(p.text);
+    const p = C.gen(c.id, d, C.makeR(k * 131 + 17)); checks++; if (p.paper) continue; const f = prod(p), q = sq(p);
+    if (f && ((core(f[0]) > 12 && core(f[1]) > 12) || (Math.max(core(f[0]), core(f[1])) > 99 && Math.min(core(f[0]), core(f[1])) > 1))) bad[c.id + ' d' + d] = st(p.text);
+    if (q != null && (q > 12 || q % 1) && core(q) > 12) bad[c.id + ' d' + d] = st(p.text) + ' (a square)';
   }
+  if (sq(C.gen('m_sq5', 0, C.makeR(3))) == null || !prod(C.gen('m_x11big', 0, C.makeR(3)))) { fails++; console.log('FAIL the guard no longer reads a bare square or product'); }
   for (const k in bad) { fails++; console.log('FAIL in your head, but it needs paper (' + k + '):', bad[k]); }
 }
 console.log('answers: ' + checks + ' problems, ' + (fails ? fails + ' checks failed' : 'all checks ok'));

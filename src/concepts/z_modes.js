@@ -3,14 +3,15 @@
    concepts where the answer depends on the level: one letter for the easy, medium and hard level, h = in your head,
    p = pencil and paper. The rule used to sort them:
    - in your head: a fact (the tables to 12 × 12, also with zeros on the end), reading a picture, a clock or a graph,
-     or a shortcut where every move is one easy thing (add or take away one digit or a round number, two digits and
-     two digits, double, halve, shift the zeros, the friend of 100) and there are at most three moves with one
-     number to hold;
+     or a step anyone would call mental math (add or take away one digit or a round number, two digits and two
+     digits, double, halve, shift the zeros, the friend of 100, round and adjust, two digits times one digit), at
+     most three moves with one number to hold;
    - pencil and paper: a written method, two or more results that have to be kept and put together, a list to put
-     in order or count, or numbers too big to hold. Two digits times two digits is paper unless the answer's digits
-     write themselves (43 × 11 = 4 7 3 with no carry, 35 × 35 = 12|25, 43 × 37 = 1,600 − 9). So are three digits
-     times one digit, and three digits plus or minus two or three digits when a column carries and no shortcut
-     removes the carry. 55 × 11 is paper: 550 + 55 has a carry (Yan, 12/30/2026).
+     in order or count, or numbers too big to hold. A product or square that is only quick when you know its trick
+     is not mental math (Yan, 12/30/2026: "55 x 11 is not a mental math question", "928 x 11 is not mental math"):
+     the trick is taught and the work goes on paper. So no bare two digits times two digits, three digits times
+     anything, or square past 12 × 12 in your head, and no three digits plus or minus two or three digits when a
+     column carries and no rounding removes the carry.
      A word problem is always paper: draw it or write the number sentence.
    Where one level holds both kinds, heavy() at the end of this file sorts its problems one by one.
    The game shows the mode on every problem, so a child knows before starting whether to pick up the pencil. */
@@ -41,20 +42,25 @@ C.modes({
   /* grade 3 */
   g_massvol: 'hhp', d_bar: 'hhp',
   /* grade 4 */
-  m_x5half: 'hhp', m_x25: 'hhp', m_halve8: 'hhp', c_x99: 'hhp', a_friend1000: 'hpp', a_thousands: 'hhp',
+  m_x5half: 'hhp', m_x25: 'hhp', m_halve8: 'hpp', c_x99: 'hhp', a_friend1000: 'hpp', a_thousands: 'hhp',
   t_convert: 'hhp', f_of: 'hhp', f_addlike: 'hhp', fa_factors: 'hhp', fa_multiples: 'hhp', fa_prime: 'hhp',
   g_custom: 'hhp', g_angles: 'hpp',
   /* grade 5 */
-  m_x11big: 'ppp', m_x99: 'hpp', m_x15: 'ppp', m_div5: 'hhp', m_x50: 'hhp', m_x37: 'hhp', m_div9: 'hhp',
+  m_x11big: 'ppp', m_x99: 'hpp', m_x15: 'ppp', m_div5: 'hhp', m_x50: 'hhp', m_x37: 'ppp', m_div9: 'hhp',
   p_triangle: 'hhp', fa_div39: 'hhp', fa_div46: 'hhp', fa_root: 'hpp',
   /* grade 6 */
-  m_teens: 'ppp', m_cross: 'ppp', m_end1: 'hpp', m_x125: 'hpp', m_x75: 'hpp',
-  p_gauss: 'ppp', p_evensum: 'hpp', p_oddsum: 'hhp', x_distribute: 'hpp', f_rate: 'hhp', n_neg: 'hhp',
+  m_teens: 'ppp', m_cross: 'ppp', m_end1: 'ppp', m_x125: 'ppp', m_x75: 'ppp',
+  p_gauss: 'ppp', p_evensum: 'hpp', p_oddsum: 'hpp', x_distribute: 'hpp', f_rate: 'hhp', n_neg: 'hhp',
   /* grades 7 and 8 */
-  f_tip: 'hpp', f_discount: 'hpp', f_twopct: 'hpp', f_constk: 'hpp', m_nearsq: 'hph', w_sqrt4: 'hhp',
+  f_tip: 'hpp', f_discount: 'hpp', f_twopct: 'hpp', f_constk: 'hpp', m_nearsq: 'ppp', w_sqrt4: 'hpp',
   d_countways: 'hpp', d_trend: 'hpp', p_geo: 'hph',
   /* high school */
-  x_matvec: 'hhp', d_normal: 'hhp', d_condformula: 'hhp', d_predict: 'hhp', g_density: 'ppp'
+  x_matvec: 'hhp', d_normal: 'hhp', d_condformula: 'hhp', d_predict: 'hhp', g_density: 'ppp',
+  /* 12/30/2026, later the same day (version 17.0). Yan: "928 x 11 is not mental math". A product or a square that is
+     only quick when you know its trick is not mental math: the trick is taught, and the work goes on paper.
+     So no two digits times two digits in your head, no three digits times anything, no squares past 12 × 12. */
+  m_x11: 'hhp', m_x101: 'ppp', m_end10: 'ppp', m_near100: 'ppp', m_diffsq: 'ppp', m_sq5: 'ppp', m_sq50: 'ppp',
+  fa_div8: 'ppp', fa_div11: 'hhp', w_cbrt: 'ppp', p_reverse: 'hpp'
 });
 /* Levels that hold both kinds: the problem's own numbers decide. Each test gets the finished problem and its level
    and answers true when this one needs paper. They read the numbers from the problem's text, so nothing about how
@@ -62,6 +68,7 @@ C.modes({
 const nums = p => (String(p.text).replace(/<[^>]+>/g, ' ').replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []).map(Number);
 const carries = (a, b) => { for (; a > 0 && b > 0; a = Math.floor(a / 10), b = Math.floor(b / 10)) if (a % 10 + b % 10 > 9) return true; return false; };
 const times = p => /×/.test(p.text);
+const big = n => +String(n).replace(/0+$/, '') > 12;
 C.heavy({
   /* count up: fine when the two numbers are close (1,005 − 985), paper when they are far apart (502 − 279) */
   a_countup: (p, d) => { const n = nums(p); return d >= 2 && n.length >= 2 && Math.abs(n[0] - n[1]) > 30; },
@@ -69,23 +76,16 @@ C.heavy({
   f_half: (p, d) => { const m = /half of\s+([\d,]+)/i.exec(String(p.text).replace(/<[^>]+>/g, ' ')), n = m ? +m[1].replace(/,/g, '') : 0; return d >= 2 && n >= 100 && n % 10 !== 0; },
   /* a missing number: three digits and two (or three) with a carry, and not from a round hundred */
   x_missing: (p, d) => { if (d < 2 || times(p) || /÷/.test(p.text)) return false; const n = nums(p).slice(0, 2).concat(+p.ans).sort((a, b) => a - b); return n.length === 3 && n[2] >= 100 && n[2] % 100 !== 0 && n[0] >= 10 && carries(n[0], n[1]); },
-  /* 43 × 11 writes itself; 12 × 17 is two results to add */
-  m_x11: (p, d) => { const n = nums(p); return d >= 2 && times(p) && n.length >= 2 && n[0] !== 11 && n[1] !== 11 && Math.max(n[0], n[1]) > 12; },
-  /* ×25: a multiple of 4 gives a whole number of hundreds (32 × 25 = 8 hundreds); 38 × 25 does not */
-  m_x25: (p, d) => { const n = nums(p), o = n[0] === 25 ? n[1] : n[0]; return d === 1 && times(p) && o > 12 && o % 4 !== 0 && o % 10 !== 0; },
   /* the gaps to 10 are facts; 18 × 19 is not */
   m_gaps10: (p, d) => { const n = nums(p); return d >= 2 && times(p) && Math.max(n[0], n[1]) > 12; },
-  /* up to 37 × 36 is 111 times a table fact (36 ÷ 3 = 12, so 1,332); 37 × 48 is 111 × 16 */
-  m_x37: (p, d) => { const n = nums(p); return d === 1 && times(p) && Math.max(n[0], n[1]) > 37; },
-  /* 72 × 78 = 56|16 and 103 × 107 = 110|21; 138 × 132 needs 13 × 14 first */
-  m_end10: (p, d) => { const n = nums(p); return d >= 2 && times(p) && Math.max(n[0], n[1]) >= 120; },
-  /* 115 squared = 132|25; 165 squared needs 16 × 17 first */
-  m_sq5: (p, d) => d >= 2 && nums(p)[0] >= 125,
-  /* 46 × 101 = 4646 and 715 × 1,001 = 715715 write themselves; 842 × 101 = 84,200 + 842 has a carry */
-  m_x101: p => { const n = nums(p); return times(p) && n.length >= 2 && (n[0] === 101 ? n[1] : n[1] === 101 ? n[0] : 0) >= 100; },
-  /* both above 100 (109 × 102 = 111|18) or both below (96 × 99 = 95|04) write themselves; 107 × 97 is 10,400 − 21 */
-  m_near100: p => { const n = nums(p); return times(p) && n.length >= 2 && (n[0] - 100) * (n[1] - 100) < 0; },
-  /* around a middle: 43 × 37 = 1,600 − 9 when the middle is a round ten; 29 × 41 has 35 in the middle */
-  m_diffsq: (p, d) => { const n = nums(p); if (!times(p) || n.length < 2) return false; const mid = (n[0] + n[1]) / 2; return mid % 10 !== 0 || Math.abs(n[0] - n[1]) > 24; }
+  /* 4 × 25 and 12 × 25 are facts and quarters; 16 × 25 and 38 × 25 are two digits times two digits */
+  m_x25: p => { const n = nums(p); return times(p) && n.length >= 2 && big(n[0]) && big(n[1]); },
+  /* 5 × 16 = 10 × 8 and 8 × 35 = 4 × 70 are one digit times two; 25 × 14 and 35 × 12 are two digits times two */
+  m_dblhalf: p => { const n = nums(p); return times(p) && n.length >= 2 && big(n[0]) && big(n[1]); }
 });
+/* Trick skills that carry a Common Core code. Yan, 12/30/2026: "these little tricks should be taught as they are
+   introduced". The placement check used to ask them cold (a medium and a hard problem of Times 11 with carrying is a
+   55 × 11 and a 928 × 11) and mark them known without a lesson. Now they behave like the other extras: never in a
+   placement check, never marked known by one, always opened by their lesson. */
+C.shortcuts(['m_x5half', 'm_dblhalf', 'm_x25', 'm_x99', 'm_div5', 'm_x15', 'm_x11big', 'm_teens']);
 })(typeof module !== 'undefined' && module.exports ? require('../core.js') : window.MWC);

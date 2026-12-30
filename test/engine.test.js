@@ -263,7 +263,7 @@ const rb = E.report(blank(), 4); ok(rb.confidence === 'none' && rb.trend.length 
   ok(E.pretestAdvance(pre), 'per-block apply: the check has more blocks');
   const doneP = pre.order.filter(s => pre.st[s].done), openP = pre.order.filter(s => !pre.st[s].done);
   const r1 = E.pretestApply(p, pre, 1e12, true);
-  ok(doneP.length && doneP.every(sid => { const st = pre.st[sid], s = E.STR.find(x => x.id === sid); return s.core.slice(0, st.start).every(id => E.isMastered(p, id)); }), 'per-block apply: finished parts count');
+  ok(doneP.length && doneP.every(sid => { const st = pre.st[sid], s = E.STR.find(x => x.id === sid); return s.core.slice(0, st.start).every(id => S[id].shortcut ? !E.isMastered(p, id) : E.isMastered(p, id)); }), 'per-block apply: finished parts count (a trick skill is never marked known)');
   ok(openP.every(sid => !E.STR.find(x => x.id === sid).core.some(id => E.isMastered(p, id))), 'per-block apply: parts not finished yet count nothing');
   ok(E.pretestApply(p, pre, 1e12, true).mastered === 0 && pre.nm === r1.mastered, 'per-block apply: running it again adds nothing');
   k = 0; while (k < 800) { if (!E.pretestNext(pre) && !E.pretestAdvance(pre)) break; E.pretestRecord(pre, true, 40000); k++; }
@@ -373,5 +373,36 @@ const rb = E.report(blank(), 4); ok(rb.confidence === 'none' && rb.trend.length 
   /* nothing else moves: the report and the path read the same with and without a profile */
   const r0 = E.report(g, 3).overall.ge, gt = JSON.parse(JSON.stringify(g)); gt.tune = { t: T, strand: { add: { up: 5, iv: 0.5 } }, focus: [{ id: f1, n: 3 }] };
   ok(E.report(gt, 3).overall.ge === r0 && E.current(gt) === E.current(g) && E.masteredCount(gt) === E.masteredCount(g), 'a profile never changes what is mastered or the path');
+}
+/* Trick skills (Yan, 12/30/2026: "these little tricks should be taught as they are introduced"): a shortcut with a
+   Common Core code is taught by its lesson when the path reaches it. A check never asks it, a check or a starting
+   grade never marks it known, and one an old check marked known is not asked cold in a memory check. */
+{ const SC = C.LIST.filter(c => S[c.id].shortcut).map(c => c.id);
+  ok(SC.length === 8 && SC.includes('m_x11big') && SC.includes('m_x25'), 'the trick skills with a Common Core code are flagged (' + SC.length + ')');
+  ok(SC.every(id => E.isExtra(id)), 'a trick skill counts as an extra');
+  ok(C.LIST.every(c => E.isExtra(c.id) || !S[c.id].prev || !E.isExtra(S[c.id].prev)), 'a Common Core concept never waits on a trick skill');
+  ok(C.LIST.every(c => E.isExtra(c.id) || (c.pre || []).every(q => !S[q] || !S[q].shortcut)), 'no Common Core concept is built on a trick skill');
+  const mul = E.STR.find(x => x.id === 'mul');
+  ok(SC.every(id => S[id].s !== 'mul' || mul.core.includes(id)), 'a trick skill keeps its place in the strand list (a saved check still points at the same concepts)');
+  let asked = 0, cold = 0;
+  for (const grade of [3, 4, 5, 6]) for (const K of [1, 2, 3, 4, 5, 6, 7]) for (const short of [false, true]) {
+    const pre = E.pretestStart(grade, { short }), p = blank();
+    for (let k = 0; k < 900; k++) { const nx = E.pretestNext(pre); if (!nx) { if (!E.pretestAdvance(pre)) break; continue; } asked++; if (S[nx.skill].shortcut) cold++; E.pretestRecord(pre, S[nx.skill].g <= K, 40000); }
+    ok(pre.done || !E.pretestNext(pre), 'grade ' + grade + ', knows to ' + K + ': the check finishes');
+    E.pretestApply(p, pre);
+    ok(SC.every(id => !E.isMastered(p, id)), 'grade ' + grade + ', knows to ' + K + ': no trick skill is marked known');
+    const st = pre.st.mul; if (st) { const fi = mul.core.findIndex(id => !S[id].shortcut && S[id].g > K), L = E.capLen(mul, grade), top = fi < 0 ? L : Math.min(L, fi);
+      ok(short || mul.core.slice(0, top).every(id => S[id].shortcut || E.isMastered(p, id)), 'grade ' + grade + ', knows to ' + K + ': everything else below her level is still placed'); } }
+  ok(asked > 500 && cold === 0, 'a placement check never asks a trick skill (' + asked + ' questions)');
+  /* a check saved before 17.0, waiting on a trick skill: it moves to the next concept instead */
+  { const pre = E.pretestStart(5), st = pre.st.mul, i = mul.core.indexOf('m_x11big'); st.lo = i - 2; st.hi = Math.min(st.hi, i + 3); st.at = i; st.step = 0;
+    for (const sid of pre.order) if (sid !== 'mul') pre.st[sid].done = true; pre.blocks = [pre.order]; pre.bi = 0;
+    const nx = E.pretestNext(pre); ok(nx && nx.strand === 'mul' && !S[nx.skill].shortcut, 'a saved check waiting on Times 11 with carrying asks ' + (nx && nx.skill) + ' instead'); }
+  { const p = blank(); E.applyFloor(p, 7, 1e12); ok(SC.every(id => !E.isMastered(p, id)) && E.isMastered(p, 'm_std'), 'starting at 7th grade does not mark the trick skills known'); }
+  /* marked known by an old check, never practised: not asked cold; once she has practised it, it is checked like any other */
+  { const p = blank(), t = 1e12; E.applyFloor(p, 4, t); E.master(p, 'm_x25', t, E.DAY); p.cs.m_x25.pl = 1; E.master(p, 'm_dblhalf', t, E.DAY); p.cs.m_dblhalf.pl = 1;
+    let seen = 0; for (let k = 0; k < 60; k++) { const ids = E.earlyPick(p, 2, [], t + (k + 2) * E.DAY); if (ids.some(id => S[id].shortcut)) seen++; ids.forEach(id => E.auditResult(p, id, [true, true], t + (k + 2) * E.DAY)); }
+    ok(seen === 0, 'a trick skill an old check marked known is never spot-checked cold');
+    ok(E.assumedList(p).includes('m_x25'), 'it stays marked known (nothing is taken away)'); }
 }
 console.log('engine: ' + n + ' checks ok' + (warns ? ', ' + warns + ' warnings' : '') + '; ' + C.LIST.length + ' concepts');

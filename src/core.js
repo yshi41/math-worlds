@@ -437,6 +437,9 @@ function layout(p) {
    sends its heavier problems to paper one by one: 43 × 11 stays in your head, 12 × 17 at the same level goes on paper. */
 function modes(map) { for (const id in map) { if (!S[id]) throw new Error('modes: no concept ' + id); if (!/^[hp]{3}$/.test(map[id])) throw new Error('modes: bad mode for ' + id); S[id].mode = map[id]; } }
 function heavy(map) { for (const id in map) { if (!S[id]) throw new Error('heavy: no concept ' + id); S[id].heavy = map[id]; } }
+/* shortcuts(): a trick skill that carries a Common Core code but is really one narrow trick (×25, times 11 with carrying).
+   It is taught when the path reaches it and never asked cold: the engine treats it as an extra. */
+function shortcuts(list) { for (const id of list) { if (!S[id]) throw new Error('shortcuts: no concept ' + id); S[id].shortcut = true; } }
 function paperAt(id, d) { const c = S[id]; if (!c) return false; return c.mode ? c.mode[Math.max(0, Math.min(2, d | 0))] === 'p' : !!(c.paper || c.s === 'story'); }
 function finish(p, id, d) {
   p.skill = id; p.d = d; p.type = p.type || 'num'; p.how = (p.how || []).map(minusFix); p.text = minusFix(p.text); if (p.hint) p.hint = minusFix(p.hint);
@@ -567,6 +570,6 @@ const API = { makeR, n, num, B, MINUS, pad2, fmtT, fmtM, fmtD, plural, aNum, sum
   frac, mixed, pw, rt, PI, DEG, ord, term, poly, NAMES, ITEMS, par, T, minHops, compHow, mulHow, breakHow, seqProblem, constSeq, skipGen,
   seqHTML, hopsSVG, tenFrame, dotsSVG, rowDots, groupsSVG, blocksSVG, chartSVG, roundLine, ioTable, clockSVG, COIN, COIN_ORDER, coinSVG, coinsRow,
   greedy, coinNames, countOn, tagsHTML, rectSVG, triSVG, barSVG, fracBarSVG, numLineSVG, plotSVG, angleSVG, table, stackHTML, flowHTML, splitHTML, trickText,
-  STRANDS, S, LIST, defs, STD, standards, align, regrade, modes, heavy, paperAt, layout, readGrade, bare, wordList, gen, parse, eqAns, rawFor, ansText, ansShow, keysFor, sayOf, TYPES };
+  STRANDS, S, LIST, defs, STD, standards, align, regrade, modes, heavy, shortcuts, paperAt, layout, readGrade, bare, wordList, gen, parse, eqAns, rawFor, ansText, ansShow, keysFor, sayOf, TYPES };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MWC = API;
 })(typeof window !== 'undefined' ? window : this);
