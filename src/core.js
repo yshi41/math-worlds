@@ -433,8 +433,10 @@ function layout(p) {
 }
 /* in your head, or pencil and paper? A concept is one or the other (paper: true, and every word problem), unless
    modes() gives it a letter for each level: 'hhp' is in your head at the easy and medium levels and on paper at the
-   hard level. A problem can also say so itself (paper: true or false from its maker). */
+   hard level. A problem can also say so itself (paper: true or false from its maker), and heavy() gives a concept a test that
+   sends its heavier problems to paper one by one: 43 × 11 stays in your head, 12 × 17 at the same level goes on paper. */
 function modes(map) { for (const id in map) { if (!S[id]) throw new Error('modes: no concept ' + id); if (!/^[hp]{3}$/.test(map[id])) throw new Error('modes: bad mode for ' + id); S[id].mode = map[id]; } }
+function heavy(map) { for (const id in map) { if (!S[id]) throw new Error('heavy: no concept ' + id); S[id].heavy = map[id]; } }
 function paperAt(id, d) { const c = S[id]; if (!c) return false; return c.mode ? c.mode[Math.max(0, Math.min(2, d | 0))] === 'p' : !!(c.paper || c.s === 'story'); }
 function finish(p, id, d) {
   p.skill = id; p.d = d; p.type = p.type || 'num'; p.how = (p.how || []).map(minusFix); p.text = minusFix(p.text); if (p.hint) p.hint = minusFix(p.hint);
@@ -443,7 +445,7 @@ function finish(p, id, d) {
   if (p.type === 'frac' && p.ans && p.ans.d < 0) p.ans = { n: -p.ans.n, d: -p.ans.d };
   p.say = p.say || sayOf(p.text);
   p.key = p.key || (p.text + '|' + hashStr(p.vis || ''));
-  p.paper = p.paper != null ? !!p.paper : paperAt(id, d);
+  p.paper = p.paper != null ? !!p.paper : paperAt(id, d) || !!(S[id] && S[id].heavy && S[id].heavy(p, d));
   layout(p);
   return p;
 }
@@ -565,6 +567,6 @@ const API = { makeR, n, num, B, MINUS, pad2, fmtT, fmtM, fmtD, plural, aNum, sum
   frac, mixed, pw, rt, PI, DEG, ord, term, poly, NAMES, ITEMS, par, T, minHops, compHow, mulHow, breakHow, seqProblem, constSeq, skipGen,
   seqHTML, hopsSVG, tenFrame, dotsSVG, rowDots, groupsSVG, blocksSVG, chartSVG, roundLine, ioTable, clockSVG, COIN, COIN_ORDER, coinSVG, coinsRow,
   greedy, coinNames, countOn, tagsHTML, rectSVG, triSVG, barSVG, fracBarSVG, numLineSVG, plotSVG, angleSVG, table, stackHTML, flowHTML, splitHTML, trickText,
-  STRANDS, S, LIST, defs, STD, standards, align, regrade, modes, paperAt, layout, readGrade, bare, wordList, gen, parse, eqAns, rawFor, ansText, ansShow, keysFor, sayOf, TYPES };
+  STRANDS, S, LIST, defs, STD, standards, align, regrade, modes, heavy, paperAt, layout, readGrade, bare, wordList, gen, parse, eqAns, rawFor, ansText, ansShow, keysFor, sayOf, TYPES };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MWC = API;
 })(typeof window !== 'undefined' ? window : this);

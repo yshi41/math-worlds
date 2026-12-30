@@ -171,15 +171,42 @@ top edge takes the same color, the strip pops when the mode changes from one pro
 round starts with one screen asking for pencil and paper, and the map's "Up next" line and each concept's page say the
 mode too.
 
-The rule: in your head is a fact, a shortcut, or one step with numbers a child of that grade can hold (reading a
-picture, a clock or a graph counts). Pencil and paper is a written method, two or more steps to keep track of, a list
-to put in order, or numbers too big to hold; a word problem is always paper (draw it or write the number sentence).
+The rule: in your head is a fact (the tables to 12 × 12, also with zeros on the end), reading a picture, a clock or
+a graph, or a shortcut where every move is one easy thing (add or take away one digit or a round number, two digits
+and two digits, double, halve, shift the zeros, the friend of 100) with at most three moves and one number to hold.
+Pencil and paper is a written method, two or more results to keep and put together, a list to put in order or count,
+or numbers too big to hold; a word problem is always paper (draw it or write the number sentence).
+
+In your head must mean in your head (Yan, 12/30/2026: "some of the mental math questions are not mental math
+questions. For exampled 55 x 11 is not a mental math question."). 55 × 11 came from Times 11 with carrying
+(`m_x11big`), which was in your head at every level. From 16.8:
+- two digits times two digits is paper unless the answer's digits write themselves: 43 × 11 = 4 7 3 with no carry,
+  32 × 101, 35 × 35 = 12|25, 38 × 32 = 12|16, 96 × 99 = 95|04, 43 × 37 = 1,600 − 9, 32 × 25 = 8 hundreds;
+- paper too: three digits times one digit, three digits plus or minus two or three digits when a column carries and
+  no shortcut removes the carry (598 + 51 is still in your head: 600 + 49), two results added with a carry
+  (55 × 11 = 550 + 55, 842 × 101, 24 × 15 = 240 + 120), more than three moves, and counting or listing (all the
+  factors of 96, the sum 1 + 2 + … + 28);
+- 86 levels in 58 concepts moved to paper (705 levels are still in your head, of 791). Nothing about how a problem is drawn changed, only its label, so a
+  saved round, an unfinished block and a mistakes list still hold the same problems, steps, hints and answers
+  (53,640 problems made from the same seeds in 16.7 and 16.8: none differs).
+  Whole concepts on paper now: Times 11 with carrying, Times 15, Teens times teens, Criss-cross multiplying, the
+  sum 1 to n, a sample scaled up, density. The rest keep their easy level (and often the medium one) in your head;
+- where one level holds both kinds (12 concepts), `C.heavy({...})` at the end of `z_modes.js` looks at the problem's own numbers:
+  43 × 11 in your head and 12 × 17 on paper (`m_x11`), 32 × 25 and 38 × 25, 7 × 8 and 18 × 19 (`m_gaps10`),
+  46 × 101 and 842 × 101, 115² and 165², 103 × 107 and 138 × 132, 109 × 102 and 107 × 97, 43 × 37 and 29 × 41,
+  1,005 − 985 and 502 − 279, half of 370 and half of 316, 285 − ? = 242 and 226 − ? = 51. Such a concept's page
+  says "Pencil and paper when it gets harder. Each problem says which.";
+- a concept that is on paper at all three levels is paced and printed as a paper concept (fewer problems in a block,
+  room to show work on the practice sheet);
+- `test/answers.test.js` fails if a bare two-digit times two-digit problem is in your head outside those shortcuts, or
+  if a ×11 with a carry is in your head anywhere.
 No long adding (Yan, 12/16/2026: "don't do too much super tedious problems like making her add 6 numbers in her
 head. These are not productive questions"): a problem never asks her to add more than 4 numbers in her head or 5 on
 paper. Add a list fast is one friendly pair and one more number at the easy level, then two friendly pairs; numbers
 close together, a mean and mean absolute deviation stop at 4 in her head and 5 on paper.
 A concept is one or the other (`paper: true` where it is defined) unless `src/concepts/z_modes.js` gives it a letter
 for each level: `t_ampm: 'hpp'` is in your head at the easy level and on paper at the medium and hard levels.
+A maker can also set `paper` on one problem, and `C.heavy` (above) decides problem by problem.
 
 ## Common Core, plus extras
 
@@ -862,7 +889,8 @@ tests or tools have no number of their own.
 | 16.4 | 12/24 | b5a499d | "Last full block" date on the Today's practice tile (live 12/24 with 16.6) |
 | 16.5 | 12/24 | a021265 | The Parent view needs the parent PIN; went live on top of 16.0, without 16.1 to 16.4; taken out again in 16.7 |
 | 16.6 | 12/24 | ca9b708 | Second review: the "minutes to" clock problem, next block size in the summary, Done today tags; 16.1 to 16.4 and the live 16.5 together (live 12/24, merge 8ebe2ce) |
-| 16.7 | 12/29 | | Parent PIN removed from the page and the save service: Parent view opens straight away again |
+| 16.7 | 12/29 | d7d871a | Parent PIN removed from the page and the save service: Parent view opens straight away again (live 12/29) |
+| 16.8 | 12/30 | | In your head means in your head: 55 × 11 and 86 levels moved to pencil and paper (not live yet) |
 
 ## Planned, not built yet
 

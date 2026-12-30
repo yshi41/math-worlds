@@ -346,14 +346,14 @@ function startBlock(){Snd.init();if(tutPending(P())){startTut();return}const p=P
 function recordFix(id){const m=P().mist[id];if(!m||m.ok>=3)return;m.ok++;m.t=Date.now();if(m.ok>=3){toast(`Tricky spot fixed: ${conceptName(id)}!`);Snd.win()}}
 /* every concept is either a pencil-and-paper concept (written methods, word problems, most algebra and up) or a
    shortcut done in your head; the game says which on every problem */
-const isPaper=id=>!!(S[id]&&(S[id].paper||S[id].s==='story'));
+const isPaper=id=>!!(S[id]&&(S[id].paper||S[id].s==='story'||S[id].mode==='ppp'));
 const IC_HEAD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 15.5a4 4 0 0 1-.6-7.9 5 5 0 0 1 9.5-.9 4.2 4.2 0 0 1 .9 8.8z"/><circle cx="7.2" cy="19.2" r="1.2"/><circle cx="4.6" cy="21.6" r=".7"/></svg>';
 const IC_PAPER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.4L16.6 4.2a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.4 18.8z"/><path d="M14.6 6.2l3.2 3.2"/></svg>';
 /* the mode strip: what it is and what to do, the same words and colors everywhere */
 function modeHTML(paper,sub,title){return `<span class="qm-ic">${paper?IC_PAPER:IC_HEAD}</span><span class="qm-t"><b>${title||(paper?'Pencil and paper':'In your head')}</b><small>${sub||(paper?'Work it out on paper, then type your answer':'No pencil needed')}</small></span>`}
 function setMode(el,paper,sub,pop,title){el.className='q-mode '+(paper?'paper':'head')+(pop?' pop':'');el.innerHTML=modeHTML(paper,sub,title)}
 /* a concept's mode at each level: all in your head, all on paper, or easy in your head and harder on paper */
-function conceptMode(id){const m=[0,1,2].map(d=>MW.paperAt(id,d));return m.every(x=>x)?'paper':m.some(x=>x)?'mixed':'head'}
+function conceptMode(id){const m=[0,1,2].map(d=>MW.paperAt(id,d));return m.every(x=>x)?'paper':m.some(x=>x)||(S[id]&&S[id].heavy)?'mixed':'head'}
 /* Common Core: the standards a concept practises, or an extra that goes beyond Common Core */
 const isExtra=id=>!!(S[id]&&(S[id].extra||!(S[id].cc&&S[id].cc.length)));
 function stdLine(id){const c=S[id],cc=(c.cc||[]).filter(x=>MW.STD[x]);if(!cc.length)return {short:'★ Extra: beyond Common Core',long:'A bonus shortcut or idea that goes beyond the Common Core standards.'};

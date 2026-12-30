@@ -304,7 +304,7 @@ const deeper = id => prereqs(id)[0] || null;
 const BLOCK_MS = 20 * 60000;
 function capLen(st, grade, cap) { const top = cap != null ? cap : grade + 1; let k = 0; while (k < st.core.length && S[st.core[k]].g <= top) k++; return k; }
 /* how long an average kid takes on one placement problem: about 35 s in her head, 75 s on paper, 90 s for a word problem */
-const avgSec = id => S[id].s === 'story' ? 90 : S[id].paper ? 75 : 35;
+const avgSec = id => S[id].s === 'story' ? 90 : S[id].paper || S[id].mode === 'ppp' ? 75 : 35;
 
 function strandEstimate(pre, sid) {
   const st = pre.st[sid], s = STR.find(x => x.id === sid); if (!st || !s || st.done) return 0;
