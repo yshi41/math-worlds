@@ -833,11 +833,6 @@ body{background:var(--bg)!important}
 
 /* parent view */
 .parent-row{margin-top:18px}
-/* the parent PIN (Yan, 12/24/2026): asked before the Parent view opens */
-.pin-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
-.pin-row label{font-weight:800}
-.pin-row input{width:9em;font-size:1.1rem;padding:8px 10px;border-radius:12px;border:2px solid var(--ink-soft);background:#fff;color:#173A42;text-align:center;letter-spacing:.2em}
-.pin-msg{flex-basis:100%;text-align:center;min-height:1.2em}
 .pv-tabs{margin:0 0 14px}
 .pv-body{display:grid;gap:14px}
 .pv-card{min-width:0}
@@ -957,8 +952,7 @@ g[data-tip]:hover .pv-bar{opacity:.8}
     <div id="kids" class="profile-grid"></div>
     <p id="saveNote" class="save-note">Loading saves…</p>
     <button id="saveRetry" class="btn btn-ghost btn-sm" type="button" hidden style="margin-top:10px">Try again</button>
-    <div class="parent-row"><button id="parentBtn" class="btn btn-ghost" type="button">Parent view: progress reports</button>
-      <form id="pinRow" class="pin-row" hidden autocomplete="off"><label for="pinIn">Parent PIN</label><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="40"><button id="pinGo" class="btn btn-good btn-sm" type="submit">Open</button><small id="pinMsg" class="pin-msg" role="status"></small></form></div>
+    <div class="parent-row"><button id="parentBtn" class="btn btn-ghost" type="button">Parent view: progress reports</button></div>
   </section>
 
   <section id="hub" class="screen" hidden>

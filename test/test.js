@@ -809,6 +809,10 @@ const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (Date.now
     await ev(q, () => window.__mw.net.refresh()); await until(() => ev(q, () => { const t = window.__mw.saves.riley.tune; return t && t.why === 'Newer from the coach.'; }), 8000);
     check(await ev(q, () => window.__mw.saves.riley.tune.review.weak === 0.5), 'a newer profile from the coach reaches the page');
     await q.close(); }
+  /* no parent PIN (Yan, 12/29/2026: 'Remove the pin from all the apps'): the menu's Parent view button opens it straight away */
+  { const mt = create(); const q = await newPage(mt); await until(() => ev(q, () => !document.querySelector('.profile-card').disabled)); await ev(q, () => document.querySelector('#parentBtn').click()); await wait(300);
+    const r = await ev(q, () => ({ scr: [...document.querySelectorAll('.screen')].find(x => !x.hidden).id, pin: !!document.querySelector('#pinRow, #pinIn'), cards: document.querySelectorAll('#pvBody .pv-card').length, ver: document.querySelector('.pv-ver').textContent }));
+    check(r.scr === 'parent' && !r.pin && r.cards > 0 && /version \d+\.\d+$/.test(r.ver), 'Parent view opens from the menu with no PIN (' + JSON.stringify(r) + ')'); await q.close(); }
   check(errs.length === 0, 'no page errors: ' + errs.slice(0, 5).join(' | '));
   await browser.close();
   console.log(`${n - failed} of ${n} checks passed${failed ? ', ' + failed + ' FAILED' : ''}`);
